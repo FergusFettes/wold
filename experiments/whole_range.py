@@ -216,6 +216,34 @@ def check(*paths):
     print("root mean square: place, points; slope and thinning, by ratio", np.sqrt(np.nanmean(np.array(miss) ** 2, 0)).round(2).tolist())
 
 
+def scored(ground, rivals, out, store, countries, folder, tenths, sample, whole, points):
+    """The draws grown on all the ground, by the marks. R0's line: its saved whole arms at 0.4, 0.7 and 1.2, and the sample's beyond them."""
+    import whole_stand as ws
+
+    t = Told(rivals, out, store, countries, tenths, ground, sample, points)
+    s, g, n, on = t.s, t.g, t.n, t.s.known
+    cut, every = np.where(s.scots, 0.5, 0.4)[:, None], np.ones(len(on), bool)
+    P, Y, deg = (g["pr"] - g["sun"]).sum(1), g["tas"].mean(1), np.degrees(np.arctan(g["slope"]))
+    ok = (g["sampled"] & (P > 900) & (P < 1700) & (Y > 7) & (Y < 9))[:, None] & g["there"]
+    near, has = g["near"], (g["near"] >= 0).any(1)
+
+    def found(deep):
+        b = (deep[n] >= cut).mean(1) * s.free
+        return 100 * b[on].mean(), 200 * (b * s.deep)[on].sum() / (b[on].sum() + s.deep[on].sum()), b
+
+    line = [found(np.load(Path(folder) / f"reading-R0-{x}.npz")["deep"])[:2] for x in (0.4, 0.7, 1.2)]
+    few = [t.placed(np.load(p)["deep"])[0] for p in Path(whole).glob("r0-*.npz")]
+    line = sorted([*line, *[v for v in few if not min(a for a, _ in line) - 0.5 < v[0] < max(a for a, _ in line) + 0.5]])
+    for p in sorted(Path(whole).glob("full-*.npz")):
+        z = np.load(p)
+        a, f, b = found(z["deep"])
+        q = ok & (z["deep"] >= peat.BOG_M)
+        v = {k: 100 * b[h(every)].mean() for k, h in t.groups.items()} | {"slope": b[t.wet[1]].mean() / b[t.wet[0]].mean(), "thinning": np.exp(su.shape(z["deep"][q], deg[q]))[2], "place": f - np.interp(a, *zip(*line, strict=True))}
+        v["dates"] = 100 * (np.where(near[..., None] >= 0, z["start"][np.maximum(near, 0)], 0) > g["near_age"][:, None, None]).any((1, 2))[has].mean()
+        off = {k: float(ws.miss(k, ws.scaled(k, v[k]), 0, t.mapped)) for k in MARKS}
+        print(f"  {p.stem[5:]}: gap {max(off.values()):.2f}; " + ", ".join(f"{k} {v[k]:.2f}" + (f" (out by {off[k]:.2f})" if off[k] else "") for k in MARKS))
+
+
 if __name__ == "__main__":
     what, *a = sys.argv[1:]
     if what == "grow":
@@ -229,6 +257,8 @@ if __name__ == "__main__":
         run(*a[:4], [(f"c{j:04d}", u) for j, u in enumerate(np.load(a[4])["u"])])
     elif what == "full":
         full(*a)
+    elif what == "scored":
+        scored(*a)
     elif what == "check":
         check(*a)
     else:

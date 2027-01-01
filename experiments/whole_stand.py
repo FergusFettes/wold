@@ -14,6 +14,7 @@ from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import RBF, ConstantKernel, WhiteKernel
 
 MARK, MORE = tuple(wr.MARKS), ("Britain", "store", "start", "start_hill", "depth_wet", "water_10")
+NEARNESS = 0.75  # half widths
 LEARN, CORES = 300, 6  # first-wave draws taught; the rest of that wave try the stand-in
 PLAIN = ("place", "dates", "start", "start_hill", "water_10")  # learnt as they are, the rest as logs
 READ = {  # precision, 5 to 95 % either side: a ratio, or in the thing's own unit
@@ -76,7 +77,7 @@ def warm(u):
 
 
 def gather(t, folder):
-    files = sorted([p for c in "abc" for p in Path(folder).glob(f"{c}*.npz")])
+    files = sorted([p for c in "abc" for p in Path(folder).glob(f"{c}[0-9]*.npz")])
     u, rows = [], []
     for p in files:
         z = dict(np.load(p))
@@ -175,6 +176,7 @@ def final(pool, first, u, x, y, rows, m):
         print(f"  {gap[0][j]:.2f}: " + ", ".join(f"{k} {rows[j][0][k]:.2f}" for k in MARK) + " | " + ", ".join(f"{k} {v:.3g}" for k, v in wr.values(u[j]).items()))
     print("which marks the twelve nearest miss: " + ", ".join(f"{k} {(~zero[k, 0][o]).sum()}" for k in MARK))
 
+    grown(u, x, y, m)
     keys = list(y)
     if (~first).any():  # the stand-in tried again where it matters: each fifth of the second wave by one taught on all the rest
         fold = np.full(len(x), -1)
@@ -226,6 +228,48 @@ def final(pool, first, u, x, y, rows, m):
         print(f"  {k}: " + " | ".join(", ".join(f"{a:.3g}" for a in say(k, np.quantile(z, (0.05, 0.5, 0.95)))) for z in (got[k, 0], answer[k])))
 
     worth(far, got, gaps, every, v, pick, answer)
+
+
+def grown(u, x, y, m, many=2000):
+    """What is left and what a reading is worth, from the grown Britains alone, each weighted by its nearness to the marks; order and its error by drawing the Britains again."""
+    gap, v, asked = joint(y, 0, m), wr.values(u), ("Britain", "store", "start")
+    w = np.exp(-(gap**2) / (2 * NEARNESS**2))
+    print(f"GROWN BRITAINS ALONE, weight exp(-gap2 / 2 x {NEARNESS}2): as good as {w.sum() ** 2 / (w**2).sum():.0f} of {len(w)}")
+    o = np.argsort(gap)[:30]
+    print("  the 30 nearest, gap to " + f"{gap[o[-1]]:.2f}: least, middle, most of each input; its width over the whole range: " + "; ".join(f"{k} " + ", ".join(f"{a:.3g}" for a in np.quantile(v[k][o], (0.05, 0.5, 0.95))) + f" ({np.ptp(np.quantile(x[o, j], (0.05, 0.95))) / 0.9:.2f})" for j, k in enumerate(wr.NAMES)))
+    c = np.corrcoef(np.apply_along_axis(rankdata, 0, x[o][:, :-1]).T)
+    print("  links of ranks over 0.46, the 1 % line for 30: " + ", ".join(f"{wr.NAMES[a]} & {wr.NAMES[b]} {c[a, b]:+.2f}" for a, b in combinations(range(len(c)), 2) if abs(c[a, b]) > 0.46))
+    print("  answers among them, 5, 50, 95 %: " + "; ".join(f"{k} " + ", ".join(f"{a:.3g}" for a in (lambda q: q if k in PLAIN else np.exp(q))(np.nanquantile(y[k, 0][o], (0.05, 0.5, 0.95)))) for k in MORE))
+    names, cols, errs = [], [], []
+    for k, near in READ.items():
+        ratio = k == "depth_wet" or (k not in MORE and k != "warm" and wr.INPUTS[k][2])
+        z = y[k, 0] if k in MORE else x[:, -1] if k == "warm" else np.log(v[k]) if ratio else v[k]
+        names.append(k), cols.append(z), errs.append((np.log(near) if ratio else near) / 1.645)
+    q, a, errs = np.array(cols), np.array([y[k, 0] for k in asked]), np.array(errs)
+    good = np.isfinite(q).all(0) & np.isfinite(a).all(0)
+
+    def left(i):
+        """Spread left over spread now, by what a straight line tells, chance taken off."""
+        i = i[good[i]]
+        b = w[i] / w[i].sum()
+        n = 1 / (np.bincount(i, b) ** 2).sum()
+        dq, da = q[:, i] - (q[:, i] @ b)[:, None], a[:, i] - (a[:, i] @ b)[:, None]
+        vq, va = dq**2 @ b, da**2 @ b
+        r2 = ((dq * b) @ da.T) ** 2 / (np.maximum(vq, 1e-12)[:, None] * va)
+        r2 = np.clip(1 - (1 - r2) * (n - 1) / max(n - 2, 1), 0, 1) * (vq / (vq + errs**2))[:, None]
+        return np.sqrt(1 - r2)
+
+    real, rng = left(np.arange(len(w))), np.random.default_rng(911)
+    again = np.array([left(rng.integers(len(w), size=len(w))) for _ in range(many)])
+    mean, means = np.exp(np.log(np.maximum(real, 1e-3)).mean(1)), np.exp(np.log(np.maximum(again, 1e-3)).mean(2))
+    rank = np.argsort(np.argsort(means, 1), 1) + 1
+    print("  worth of a reading: spread left over spread now, of deep bog in Britain, all its peat, its middle start; their mean (5 to 95 %) | rank (5 to 95 %), in the first three of so many % | least gap, five nearest, in lowest, middle, top third of its range")
+    for j in np.argsort(mean):
+        third = np.digitize(q[j], np.nanquantile(x[:, -1], (1 / 3, 2 / 3))) if names[j] == "warm" else np.digitize(q[j], np.nanquantile(q[j], (1 / 3, 2 / 3))) if names[j] in MORE else np.minimum((x[:, wr.NAMES.index(names[j])] * 3).astype(int), 2)
+        g3 = [np.sort(gap[third == t])[:5].mean() if (third == t).sum() > 4 else np.nan for t in range(3)]
+        print(f"    {names[j]}: " + ", ".join(f"{b:.2f}" for b in real[j]) + f"; {mean[j]:.2f} ({np.quantile(means[:, j], 0.05):.2f} to {np.quantile(means[:, j], 0.95):.2f}) | {np.quantile(rank[:, j], 0.05):.0f} to {np.quantile(rank[:, j], 0.95):.0f}, {100 * (rank[:, j] <= 3).mean():.0f} % | " + ", ".join(f"{b:.2f}" for b in g3))
+    pairs = np.argsort(mean)
+    print("  one before the next in so many % of redraws: " + ", ".join(f"{names[i]}<{names[j]} {100 * (means[:, i] < means[:, j]).mean():.0f}" for i, j in zip(pairs[:8], pairs[1:9], strict=True)))
 
 
 def worth(far, got, gaps, every, v, pick, answer):

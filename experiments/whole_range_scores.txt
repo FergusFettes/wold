@@ -1,0 +1,256 @@
+THE SAMPLE OF GROUND
+1,900 fifths on 1,583 squares, of 39,125; blocks in each half [72, 74]
+England: effective fifths 566; mapped deep in the halves [np.float64(3.8), np.float64(3.1)]; sample less the whole, by arm kept out (its own amount): R0-0.4 -0.15 (2.2), R0-1.2 +0.01 (1.0), R2-0.1 +0.64 (5.7), R2-0.4 +0.04 (4.2), R2-1.2 -0.02 (1.9), R2-4.8 +0.01 (0.4), R2-0.7-cores -0.04 (7.2), R2-0.4-side-6 +0.04 (2.7), R1-0.7 -0.36 (7.9), U1 -0.02 (2.0), R2-0.7-seed-1 +0.06 (3.0)
+  root mean square 0.23, in the halves [0.33, 0.33]
+Wales: effective fifths 540; mapped deep in the halves [np.float64(4.1), np.float64(5.0)]; sample less the whole, by arm kept out (its own amount): R0-0.4 -0.38 (14.4), R0-1.2 -0.31 (7.3), R2-0.1 -0.06 (27.2), R2-0.4 +0.33 (24.1), R2-1.2 -0.32 (12.8), R2-4.8 +0.51 (2.9), R2-0.7-cores -0.31 (30.4), R2-0.4-side-6 +0.15 (15.3), R1-0.7 +0.16 (29.4), U1 -0.03 (12.4), R2-0.7-seed-1 +0.02 (20.2)
+  root mean square 0.28, in the halves [0.27, 0.65]
+Scotland: effective fifths 403; mapped deep in the halves [np.float64(26.0), np.float64(20.7)]; sample less the whole, by arm kept out (its own amount): R0-0.4 +0.30 (33.0), R0-1.2 -0.78 (20.0), R2-0.1 +1.07 (51.0), R2-0.4 +1.49 (43.1), R2-1.2 +0.13 (30.8), R2-4.8 -0.06 (3.9), R2-0.7-cores +0.29 (70.6), R2-0.4-side-6 +0.50 (33.7), R1-0.7 +3.19 (58.3), U1 +0.54 (28.6), R2-0.7-seed-1 +0.49 (37.3)
+  root mean square 1.17, in the halves [1.22, 1.55]
+dates, R0-0.7: 56 % of all fifths, 56 by 2
+dates, R2-0.7-side-6: 61 % of all fifths, 61 by 2
+dates, U2-cores: 89 % of all fifths, 88 by 2
+dates, U3-cores: 89 % of all fifths, 88 by 2
+dates, U3: 61 % of all fifths, 61 by 2
+dates, R2-0.2: 86 % of all fifths, 86 by 2
+dates, R2-2.4: 35 % of all fifths, 34 by 2
+dates, R0-0.4: 67 % of all fifths, 67 by 2
+dates, R0-1.2: 39 % of all fifths, 39 by 2
+dates, R2-0.1: 87 % of all fifths, 87 by 2
+dates, R2-0.4: 82 % of all fifths, 82 by 2
+dates, R2-1.2: 55 % of all fifths, 55 by 2
+dates, R2-4.8: 22 % of all fifths, 22 by 2
+dates, R2-0.7-cores: 89 % of all fifths, 89 by 2
+dates, R2-0.4-side-6: 77 % of all fifths, 77 by 2
+dates, R1-0.7: 86 % of all fifths, 86 by 2
+dates, U1: 61 % of all fifths, 61 by 2
+dates, R2-0.7-seed-1: 75 % of all fifths, 74 by 2
+thinning: fifths by class [120, 120, 120, 120]
+2,614 fifths to grow for each Britain
+
+THE STAND-IN ON THE FIRST WAVE'S LAST 60
+360 draws of the first wave, 0 of the second; mapped in the halves England 3.44, Wales 4.48, Scotland 23.00, slope 0.58; England 3.76, Wales 4.14, Scotland 25.99, slope 0.48; England 3.12, Wales 5.02, Scotland 20.74, slope 0.67
+the stand-in on 60 draws it has not seen: root mean square, and near the mark (within one half width of it), in half widths; calls right, %; of draws called in, how many are; more: share of variance told
+  whole: England 0.56, 0.52 (22), 92 %, 9 of 11; Wales 0.77, 1.35 (3), 100 %, 0 of 0; Scotland 0.68, 0.85 (10), 93 %, 3 of 6; slope 0.74, 0.61 (54), 70 %, 20 of 28; thinning 0.23, 0.61 (7), 98 %, 0 of 0; place 1.16, 1.09 (33), 87 %, 18 of 22; dates 0.47, 0.43 (54), 97 %, 50 of 51
+  filter half: England 0.69, 0.73 (24), 92 %, 10 of 14; Wales 0.72, 0.76 (1), 100 %, 0 of 0; Scotland 0.70, 0.77 (11), 97 %, 5 of 7; slope 0.87, 0.60 (54), 82 %, 19 of 23; thinning 0.20, 0.39 (12), 98 %, 0 of 0; place 1.26, 1.10 (28), 85 %, 15 of 20; dates 0.51, 0.47 (55), 98 %, 54 of 55
+  test half: England 0.47, 0.45 (25), 93 %, 12 of 15; Wales 0.95, 1.45 (7), 90 %, 0 of 3; Scotland 0.78, 0.98 (10), 90 %, 3 of 8; slope 1.18, 0.73 (53), 65 %, 26 of 33; thinning 0.38, 1.20 (5), 97 %, 0 of 0; place 1.27, 1.12 (37), 92 %, 21 of 24; dates 0.60, 0.47 (51), 98 %, 48 of 48
+  Britain 0.86 (rms 0.223); store 0.98 (rms 0.114); start 0.73 (rms 379); start_hill 0.81 (rms 517); depth_wet 0.98 (rms 0.0937); water_10 0.35 (rms 2.02)
+65,536 draws by the stand-in, filter half: all marks met by 0; least gap 0.89; the 2,000 nearest reach 2.15
+
+THE STAND-IN OF THE FIRST WAVE ON THE SECOND
+360 draws of the first wave, 0 of the second; mapped in the halves England 3.44, Wales 4.48, Scotland 23.00, slope 0.58; England 3.76, Wales 4.14, Scotland 25.99, slope 0.48; England 3.12, Wales 5.02, Scotland 20.74, slope 0.67
+360 draws of the first wave, 150 of the second; mapped in the halves England 3.44, Wales 4.48, Scotland 23.00, slope 0.58; England 3.76, Wales 4.14, Scotland 25.99, slope 0.48; England 3.12, Wales 5.02, Scotland 20.74, slope 0.67
+the stand-in on 150 draws it has not seen: root mean square, and near the mark (within one half width of it), in half widths; calls right, %; of draws called in, how many are; more: share of variance told
+  whole: England 0.56, 0.49 (139), 72 %, 54 of 68; Wales 0.87, 0.77 (66), 83 %, 4 of 18; Scotland 1.19, 1.07 (116), 66 %, 41 of 70; slope 1.31, 0.91 (122), 76 %, 44 of 64; thinning 0.46, 0.70 (54), 98 %, 0 of 0; place 1.49, 1.36 (122), 66 %, 73 of 109; dates 0.98, 1.12 (34), 95 %, 11 of 13
+  filter half: England 0.97, 0.87 (129), 67 %, 42 of 55; Wales 0.92, 1.07 (19), 97 %, 0 of 1; Scotland 1.15, 1.07 (109), 65 %, 45 of 79; slope 1.39, 0.84 (122), 69 %, 35 of 59; thinning 0.57, 0.77 (43), 99 %, 0 of 0; place 1.81, 1.61 (117), 67 %, 70 of 97; dates 0.84, 0.81 (64), 90 %, 31 of 39
+  test half: England 0.47, 0.46 (148), 69 %, 59 of 82; Wales 1.27, 1.18 (124), 54 %, 32 of 59; Scotland 1.44, 1.35 (117), 67 %, 45 of 71; slope 1.92, 1.53 (115), 67 %, 19 of 55; thinning 0.54, 0.73 (58), 95 %, 0 of 2; place 1.40, 1.28 (123), 71 %, 88 of 117; dates 1.28, 0.81 (12), 99 %, 5 of 6
+  Britain 0.50 (rms 0.353); store 0.91 (rms 0.16); start 0.56 (rms 870); start_hill 0.77 (rms 846); depth_wet 0.91 (rms 0.16); water_10 0.37 (rms 3.38)
+
+ALL THREE WAVES
+360 draws of the first wave, 300 of the second; mapped in the halves England 3.44, Wales 4.48, Scotland 23.00, slope 0.58; England 3.76, Wales 4.14, Scotland 25.99, slope 0.48; England 3.12, Wales 5.02, Scotland 20.74, slope 0.67
+first wave, 360 whole Britains. Pass each mark, %, on the whole, filter half, test half: England 17, 17, 17; Wales 2, 2, 4; Scotland 10, 10, 10; slope 45, 36, 68; thinning 1, 1, 1; place 37, 31, 42; dates 84, 89, 79
+  each pair, number, on the whole: England & Wales 0; England & Scotland 11; England & slope 21; England & thinning 0; England & place 37; England & dates 34; Wales & Scotland 2; Wales & slope 0; Wales & thinning 0; Wales & place 6; Wales & dates 1; Scotland & slope 8; Scotland & thinning 3; Scotland & place 16; Scotland & dates 17; slope & thinning 1; slope & place 68; slope & dates 150; thinning & place 2; thinning & dates 0; place & dates 108
+  whole: draws that pass 7, 6, 5, 4 marks: [0, 0, 2, 20]; least gap 0.97 half widths; the three amounts 0
+  filter half: draws that pass 7, 6, 5, 4 marks: [0, 0, 2, 24]; least gap 1.07 half widths; the three amounts 0
+  test half: draws that pass 7, 6, 5, 4 marks: [0, 0, 1, 21]; least gap 1.02 half widths; the three amounts 2
+second and third waves, 300 whole Britains. Pass each mark, %, on the whole, filter half, test half: England 57, 50, 62; Wales 12, 3, 49; Scotland 44, 45, 45; slope 48, 45, 37; thinning 5, 4, 7; place 73, 75, 78; dates 21, 49, 7
+  each pair, number, on the whole: England & Wales 1; England & Scotland 55; England & slope 84; England & thinning 4; England & place 119; England & dates 49; Wales & Scotland 13; Wales & slope 13; Wales & thinning 6; Wales & place 29; Wales & dates 1; Scotland & slope 72; Scotland & thinning 14; Scotland & place 100; Scotland & dates 27; slope & thinning 5; slope & place 129; slope & dates 38; thinning & place 9; thinning & dates 1; place & dates 61
+  whole: draws that pass 7, 6, 5, 4 marks: [0, 0, 13, 58]; least gap 0.36 half widths; the three amounts 0
+  filter half: draws that pass 7, 6, 5, 4 marks: [0, 1, 12, 70]; least gap 0.90 half widths; the three amounts 0
+  test half: draws that pass 7, 6, 5, 4 marks: [0, 0, 18, 82]; least gap 0.34 half widths; the three amounts 27
+pass all on the filter half: 0; of them on the test half: none to test
+nearest whole Britains: gap; marks; inputs
+  0.36: England 1.22, Wales 4.72, Scotland 20.37, slope 0.92, thinning 0.09, place -0.56, dates 57.97 | leak 3.96, side 0.783, side_under 1.68, thin_days 58.3, deep_days 3.02e+03, moss_level 0.73, moss_slope 0.047, moss_rot 0.0614, other_rot 0.565, other_warmth 2.16, old_rot 8.37e-05, air_rot 0.0121, density 96.6, washed 3.81, thirst_ground 1.03, thirst_bog 1.1, rain 0.961, depth 0.251, young 9.88, past 0.46, finer 0.0151, warm 0
+  0.42: England 1.26, Wales 5.09, Scotland 16.69, slope 0.36, thinning 0.31, place 7.26, dates 57.97 | leak 2.37, side 0.251, side_under 0.07, thin_days 64, deep_days 1.49e+04, moss_level 0.859, moss_slope 0.0458, moss_rot 0.13, other_rot 0.57, other_warmth 2.27, old_rot 0.000212, air_rot 0.0113, density 102, washed 4.84, thirst_ground 0.988, thirst_bog 0.826, rain 1.04, depth 0.25, young 6.14, past 0.991, finer 0.947, warm 0
+  0.47: England 1.25, Wales 4.73, Scotland 22.52, slope 1.05, thinning 0.20, place -0.56, dates 57.97 | leak 2.37, side 0.313, side_under 0.147, thin_days 56.8, deep_days 7.56e+04, moss_level 0.512, moss_slope 0.0245, moss_rot 0.0755, other_rot 0.499, other_warmth 1.87, old_rot 0.000102, air_rot 0.0194, density 93.2, washed 4.08, thirst_ground 0.924, thirst_bog 0.978, rain 1.03, depth 0.263, young 1.62, past 0.858, finer 0.149, warm 0
+  0.49: England 1.56, Wales 4.86, Scotland 26.75, slope 0.99, thinning 0.27, place -0.93, dates 58.45 | leak 4.31, side 0.159, side_under 0.124, thin_days 68.1, deep_days 9.95e+04, moss_level 0.819, moss_slope 0.0319, moss_rot 0.0717, other_rot 0.57, other_warmth 2.34, old_rot 0.000383, air_rot 0.0378, density 115, washed 1.5, thirst_ground 0.838, thirst_bog 1.1, rain 1.15, depth 0.261, young 3.21, past 0.075, finer 0.62, warm 0
+  0.63: England 1.39, Wales 5.30, Scotland 21.76, slope 0.48, thinning 0.40, place 6.25, dates 56.52 | leak 3.65, side 0.09, side_under 0.128, thin_days 306, deep_days 4.8e+03, moss_level 0.681, moss_slope 0.0282, moss_rot 0.128, other_rot 0.388, other_warmth 1.99, old_rot 0.000303, air_rot 0.0249, density 99, washed 4.67, thirst_ground 0.8, thirst_bog 1.11, rain 1.13, depth 0.259, young 5.59, past 1.12, finer 0.491, warm 0
+  0.79: England 2.07, Wales 4.81, Scotland 28.64, slope 0.51, thinning 0.44, place 4.05, dates 57.00 | leak 2.76, side 5.36, side_under 0.721, thin_days 146, deep_days 7.07e+04, moss_level 0.753, moss_slope 0.0322, moss_rot 0.129, other_rot 0.438, other_warmth 1.94, old_rot 0.000228, air_rot 0.0336, density 102, washed 4.19, thirst_ground 0.823, thirst_bog 1.14, rain 1.1, depth 0.359, young 2.09, past 0.0939, finer 0.987, warm 0
+  0.80: England 2.10, Wales 5.69, Scotland 22.84, slope 0.44, thinning 0.40, place 4.58, dates 64.25 | leak 4.51, side 0.124, side_under 1.62, thin_days 67, deep_days 9.11e+04, moss_level 0.737, moss_slope 0.0541, moss_rot 0.0826, other_rot 0.426, other_warmth 2.07, old_rot 0.000455, air_rot 0.0142, density 116, washed 1.4, thirst_ground 0.832, thirst_bog 0.921, rain 1.14, depth 0.269, young 1.45, past 0.976, finer 0.142, warm 0
+  0.81: England 2.74, Wales 5.71, Scotland 29.10, slope 0.54, thinning 0.43, place 4.36, dates 57.49 | leak 2.36, side 3.7, side_under 5, thin_days 59.4, deep_days 2.24e+04, moss_level 0.626, moss_slope 0.036, moss_rot 0.0821, other_rot 0.533, other_warmth 2.07, old_rot 0.000311, air_rot 0.0376, density 102, washed 1.24, thirst_ground 0.914, thirst_bog 0.796, rain 1.14, depth 0.282, young 3.01, past 0.165, finer 0.192, warm 0
+  0.82: England 2.09, Wales 5.73, Scotland 29.25, slope 0.51, thinning 0.36, place 3.39, dates 59.90 | leak 2.5, side 0.216, side_under 4.05, thin_days 61.4, deep_days 3.74e+04, moss_level 0.732, moss_slope 0.0475, moss_rot 0.116, other_rot 0.481, other_warmth 2.07, old_rot 0.000196, air_rot 0.015, density 91.2, washed 4.12, thirst_ground 0.812, thirst_bog 0.854, rain 0.951, depth 0.324, young 1.09, past 0.327, finer 0.17, warm 0
+  0.83: England 1.68, Wales 5.75, Scotland 19.59, slope 0.39, thinning 0.31, place 7.04, dates 65.22 | leak 1.62, side 1.59, side_under 6, thin_days 617, deep_days 3.22e+03, moss_level 0.537, moss_slope 0.047, moss_rot 0.082, other_rot 0.473, other_warmth 2.32, old_rot 0.000433, air_rot 0.0353, density 94.9, washed 2.19, thirst_ground 0.833, thirst_bog 1.15, rain 0.95, depth 0.25, young 6, past 1.07, finer 0.272, warm 0
+  0.88: England 1.21, Wales 4.69, Scotland 19.07, slope 0.78, thinning 0.30, place 4.19, dates 55.07 | leak 1.98, side 2.39, side_under 0.603, thin_days 62.8, deep_days 5.03e+03, moss_level 0.555, moss_slope 0.0256, moss_rot 0.0979, other_rot 0.437, other_warmth 2.29, old_rot 6.96e-05, air_rot 0.0347, density 124, washed 5.49, thirst_ground 0.913, thirst_bog 1.14, rain 1.07, depth 0.409, young 5.7, past 1.07, finer 0.142, warm 0
+  0.92: England 1.89, Wales 5.90, Scotland 23.19, slope 0.37, thinning 0.36, place 7.00, dates 67.15 | leak 1.63, side 0.877, side_under 4.49, thin_days 715, deep_days 3.79e+03, moss_level 0.592, moss_slope 0.0453, moss_rot 0.0864, other_rot 0.505, other_warmth 2.29, old_rot 0.000441, air_rot 0.0406, density 94.4, washed 2.36, thirst_ground 0.828, thirst_bog 1.11, rain 0.951, depth 0.256, young 5.4, past 0.973, finer 0.214, warm 0
+which marks the twelve nearest miss: England 5, Wales 12, Scotland 3, slope 6, thinning 10, place 3, dates 9
+GROWN BRITAINS ALONE, weight exp(-gap2 / 2 x 0.752): as good as 87 of 660
+  the 30 nearest, gap to 1.08: least, middle, most of each input; its width over the whole range: leak 1.1, 2.44, 4.27 (0.27); side 0.135, 0.825, 5.5 (0.98); side_under 0.0861, 0.503, 5.45 (1.03); thin_days 58.8, 132, 756 (1.02); deep_days 3.11e+03, 2.13e+04, 8.92e+04 (1.06); moss_level 0.534, 0.7, 0.862 (0.87); moss_slope 0.0259, 0.0371, 0.053 (0.77); moss_rot 0.0606, 0.0944, 0.128 (1.08); other_rot 0.364, 0.49, 0.57 (0.87); other_warmth 1.88, 2.1, 2.34 (1.02); old_rot 7.83e-05, 0.000281, 0.000481 (0.95); air_rot 0.0114, 0.0227, 0.0395 (1.00); density 91, 100, 127 (1.05); washed 1.45, 4.47, 5.44 (1.01); thirst_ground 0.813, 0.892, 1.14 (0.90); thirst_bog 0.8, 1.07, 1.15 (0.97); rain 0.951, 1.04, 1.14 (1.08); depth 0.25, 0.269, 0.485 (1.04); young 1.17, 5.63, 10 (0.99); past 0.0655, 0.757, 1.27 (0.89); finer 0.0915, 0.405, 0.948 (0.95); warm 0, 0, 0.172 (0.00)
+  links of ranks over 0.46, the 1 % line for 30: leak & side -0.55, leak & moss_level +0.55, side & thirst_ground +0.48, thin_days & old_rot +0.50, deep_days & depth +0.54, moss_level & other_rot +0.49, moss_rot & washed +0.60, moss_rot & finer +0.56, other_rot & washed -0.47, other_rot & past -0.47
+  answers among them, 5, 50, 95 %: Britain 6.79, 9.65, 13.9; store 0.0786, 0.125, 0.24; start 9.67e+03, 1.1e+04, 1.14e+04; start_hill 8.56e+03, 1.08e+04, 1.14e+04; depth_wet 0.245, 0.351, 0.775; water_10 17.5, 20, 25.7
+  worth of a reading: spread left over spread now, of deep bog in Britain, all its peat, its middle start; their mean (5 to 95 %) | rank (5 to 95 %), in the first three of so many % | least gap, five nearest, in lowest, middle, top third of its range
+    depth_wet: 0.71, 0.25, 0.94; 0.55 (0.51 to 0.59) | 1 to 1, 100 % | 0.69, 0.59, 1.21
+    start_hill: 0.96, 0.92, 0.38; 0.70 (0.65 to 0.74) | 2 to 2, 100 % | 0.94, 0.70, 0.61
+    past: 0.89, 0.89, 0.94; 0.90 (0.87 to 0.94) | 3 to 4, 80 % | 0.65, 0.72, 0.86
+    moss_level: 0.92, 0.91, 0.98; 0.94 (0.90 to 0.98) | 3 to 8, 12 % | 0.78, 0.68, 0.78
+    moss_rot: 0.98, 0.88, 0.96; 0.94 (0.91 to 0.97) | 3 to 8, 5 % | 0.65, 0.85, 0.73
+    leak: 0.96, 0.90, 0.99; 0.95 (0.92 to 0.97) | 4 to 8, 2 % | 2.97, 1.37, 0.47
+    depth: 1.00, 0.96, 0.92; 0.96 (0.93 to 0.98) | 5 to 9, 1 % | 0.47, 1.00, 1.00
+    side: 1.00, 0.99, 0.92; 0.97 (0.95 to 0.99) | 6 to 11, 0 % | 0.56, 0.85, 0.86
+    thirst_ground: 0.95, 0.99, 1.00; 0.98 (0.96 to 1.00) | 7 to 17, 0 % | 0.63, 0.77, 1.03
+    washed: 0.98, 0.97, 0.99; 0.98 (0.96 to 1.00) | 7 to 18, 0 % | 0.77, 0.92, 0.63
+    water_10: 0.97, 1.00, 1.00; 0.99 (0.97 to 1.00) | 8 to 16, 0 % | 1.09, 0.87, 0.51
+    other_rot: 1.00, 0.97, 1.00; 0.99 (0.97 to 1.00) | 8 to 20, 0 % | 0.98, 0.88, 0.51
+    young: 1.00, 0.98, 0.99; 0.99 (0.98 to 1.00) | 9 to 19, 0 % | 0.78, 0.88, 0.62
+    thin_days: 0.99, 0.99, 1.00; 0.99 (0.98 to 1.00) | 10 to 19, 0 % | 0.51, 0.91, 0.95
+    air_rot: 1.00, 0.99, 1.00; 1.00 (0.98 to 1.00) | 10 to 23, 0 % | 0.68, 0.85, 0.76
+    old_rot: 1.00, 0.99, 1.00; 1.00 (0.98 to 1.00) | 10 to 22, 0 % | 0.73, 0.81, 0.71
+    density: 1.00, 1.00, 1.00; 1.00 (0.99 to 1.00) | 11 to 25, 0 % | 0.53, 0.91, 0.93
+    warm: 1.00, 1.00, 1.00; 1.00 (1.00 to 1.00) | 16 to 25, 0 % | nan, 0.47, 1.83
+    moss_slope: 1.00, 1.00, 1.00; 1.00 (0.99 to 1.00) | 13 to 25, 0 % | 0.64, 0.67, 1.01
+    finer: 1.00, 1.00, 1.00; 1.00 (0.99 to 1.00) | 13 to 24, 0 % | 0.65, 0.81, 0.84
+    deep_days: 1.00, 1.00, 1.00; 1.00 (0.99 to 1.00) | 15 to 25, 0 % | 0.72, 0.86, 0.67
+    side_under: 1.00, 1.00, 1.00; 1.00 (1.00 to 1.00) | 15 to 25, 0 % | 0.59, 0.95, 0.73
+    other_warmth: 1.00, 1.00, 1.00; 1.00 (1.00 to 1.00) | 15 to 24, 0 % | 0.78, 0.76, 0.71
+    rain: 1.00, 1.00, 1.00; 1.00 (0.99 to 1.00) | 14 to 25, 0 % | 0.79, 0.75, 0.70
+    thirst_bog: 1.00, 1.00, 1.00; 1.00 (0.99 to 1.00) | 14 to 25, 0 % | 0.83, 0.84, 0.62
+  one before the next in so many % of redraws: depth_wet<start_hill 100, start_hill<past 100, past<moss_level 87, moss_level<moss_rot 53, moss_rot<leak 60, leak<depth 73, depth<side 80, side<thirst_ground 79
+taught on all but the fifth of the second wave it is tried on, the stand-in on 300 draws it has not seen: root mean square, and near the mark (within one half width of it), in half widths; calls right, %; of draws called in, how many are; more: share of variance told
+  whole: England 0.42, 0.34 (276), 84 %, 143 of 162; Wales 0.57, 0.61 (135), 91 %, 19 of 31; Scotland 0.77, 0.64 (237), 81 %, 108 of 141; slope 0.96, 0.64 (253), 82 %, 105 of 121; thinning 0.42, 0.52 (124), 95 %, 3 of 6; place 1.06, 0.98 (268), 85 %, 209 of 242; dates 0.52, 0.49 (142), 95 %, 54 of 61
+  filter half: England 0.73, 0.50 (256), 86 %, 123 of 139; Wales 0.54, 0.74 (39), 98 %, 6 of 9; Scotland 0.75, 0.67 (231), 78 %, 111 of 152; slope 1.02, 0.63 (255), 74 %, 84 of 109; thinning 0.51, 0.57 (115), 95 %, 0 of 3; place 1.34, 1.24 (258), 86 %, 209 of 237; dates 0.45, 0.39 (196), 91 %, 136 of 152
+  test half: England 0.40, 0.37 (292), 81 %, 162 of 196; Wales 0.90, 0.80 (246), 72 %, 105 of 148; Scotland 0.86, 0.71 (236), 80 %, 102 of 129; slope 1.26, 0.89 (244), 71 %, 71 of 119; thinning 0.50, 0.57 (127), 92 %, 5 of 13; place 1.05, 0.97 (271), 85 %, 219 of 249; dates 0.79, 0.74 (46), 97 %, 20 of 29
+  Britain 0.80 (rms 0.229); store 0.98 (rms 0.0801); start 0.86 (rms 409); start_hill 0.93 (rms 392); depth_wet 0.98 (rms 0.0826); water_10 0.50 (rms 4.62)
+stand-in taught on all 660: of 131,072 draws, all marks met by 0 (0.000 %); least gap 0.60. Each mark alone, %: England 17, Wales 3, Scotland 10, slope 41, thinning 0, place 34, dates 83
+  left without one mark: England 0 (least gap 0.60), Wales 0 (least gap 0.47), Scotland 0 (least gap 0.60), slope 0 (least gap 0.52), thinning 1 (least gap 0.00), place 0 (least gap 0.60), dates 0 (least gap 0.46)
+  least gap of each pair: England & thinning 0.38, Wales & thinning 0.35, Scotland & thinning 0.33, slope & thinning 0.35, thinning & place 0.32, thinning & dates 0.33 (the rest 0)
+  sets of three that no draw meets: England & Wales & thinning 0.46; England & Scotland & thinning 0.38; England & slope & thinning 0.43; England & thinning & place 0.38; England & thinning & dates 0.38; Wales & Scotland & thinning 0.41; Wales & slope & thinning 0.35; Wales & thinning & place 0.35; Wales & thinning & dates 0.52; Scotland & slope & thinning 0.41; Scotland & thinning & place 0.33; Scotland & thinning & dates 0.33; slope & thinning & place 0.35; slope & thinning & dates 0.40; thinning & place & dates 0.33
+soft marks: as good as 59 draws of 131,072; the best draw's misfit 13.0 on 7 marks
+what is left of each input, 5, 50, 95 %, and its width over what it was (in the scale it was drawn in)
+  leak: 1.48, 2.66, 3.79; 0.19
+  side: 0.116, 0.645, 5.25; 1.01
+  side_under: 0.141, 1.25, 5.7; 0.92
+  thin_days: 52, 129, 590; 0.97
+  deep_days: 3.71e+03, 1.74e+04, 8.33e+04; 0.99
+  moss_level: 0.522, 0.722, 0.888; 0.98
+  moss_slope: 0.0248, 0.0356, 0.0598; 1.00
+  moss_rot: 0.0695, 0.0995, 0.127; 0.87
+  other_rot: 0.343, 0.459, 0.562; 0.95
+  other_warmth: 1.87, 2.03, 2.32; 0.98
+  old_rot: 0.000113, 0.000322, 0.000499; 0.77
+  air_rot: 0.0112, 0.016, 0.0347; 0.91
+  density: 91.3, 112, 126; 1.01
+  washed: 1.39, 3.52, 5.3; 0.99
+  thirst_ground: 0.806, 0.882, 1.05; 0.68
+  thirst_bog: 0.808, 0.978, 1.12; 0.87
+  rain: 0.953, 1.02, 1.13; 0.96
+  depth: 0.254, 0.286, 0.406; 0.68
+  young: 1.26, 4.1, 10.4; 0.97
+  past: 0.0271, 0.355, 1.31; 0.95
+  finer: 0.0111, 0.317, 0.924; 1.01
+  warm: no limit in 0 %
+inputs that trade against each other, link of ranks: leak & thirst_ground -0.51, moss_level & old_rot +0.47, thin_days & moss_rot +0.41, leak & old_rot +0.40, moss_level & moss_rot +0.39, moss_level & thirst_bog +0.35, other_rot & old_rot -0.34, leak & moss_rot -0.32, side_under & moss_rot -0.30, washed & rain +0.30
+the answer's spread, 5, 50, 95 %, before | after the marks
+  Britain: 5.19, 25.8, 48.4 | 6.63, 9.46, 12.2
+  store: 0.0798, 0.337, 1.13 | 0.0905, 0.121, 0.155
+  start: 9.19e+03, 1.13e+04, 1.17e+04 | 9.88e+03, 1.1e+04, 1.15e+04
+  start_hill: 8.02e+03, 1.12e+04, 1.18e+04 | 9.04e+03, 1.1e+04, 1.14e+04
+  depth_wet: 0.241, 0.839, 2.43 | 0.264, 0.355, 0.463
+  water_10: 16.4, 18.3, 21.8 | 17.3, 20.2, 31.1
+  England: 1.01, 6.25, 24 | 1.2, 1.67, 2.32
+  Wales: 4.96, 24.4, 80.4 | 3.65, 4.89, 6.27
+  Scotland: 10.7, 56.6, 87.5 | 16.2, 23.2, 31.1
+  slope: 0.0914, 0.821, 1.26 | 0.314, 0.472, 0.8
+  thinning: 0.444, 0.528, 0.627 | 0.403, 0.465, 0.527
+  place: -12.5, -1.68, 4.11 | 2.2, 4.04, 5.4
+  dates: 36.2, 83, 95.7 | 51.5, 58.6, 65.5
+what a reading is worth, best first: spread left over spread now, of deep bog in Britain, of all its peat, of its middle start; their mean | least gap (20 best draws) in the lowest, middle, top third | share of what is left in each third, %
+  start_hill, +-300: 0.97, 0.98, 0.35; 0.69 | 0.81, 0.79, 1.16 | 39, 59, 2
+  depth_wet, within 1.15 times: 0.77, 0.50, 0.99; 0.72 | 0.74, 1.16, 1.47 | 100, 0, 0
+  side, within 2 times: 0.99, 1.00, 0.87; 0.95 | 0.82, 0.85, 0.83 | 37, 33, 31
+  moss_level, +-0.05: 0.99, 0.98, 0.93; 0.97 | 0.82, 0.81, 0.88 | 34, 33, 33
+  past, +-0.25: 0.96, 0.98, 0.96; 0.97 | 0.85, 0.79, 0.86 | 64, 24, 12
+  leak, within 1.5 times: 0.97, 0.96, 0.97; 0.97 | 2.08, 1.47, 0.74 | 0, 0, 100
+  old_rot, within 1.5 times: 0.99, 1.00, 0.92; 0.97 | 0.95, 0.79, 0.84 | 8, 35, 57
+  rain, +-0.03: 0.96, 0.97, 1.00; 0.97 | 0.78, 0.86, 0.90 | 51, 32, 17
+  depth, +-0.05: 0.99, 0.98, 0.96; 0.98 | 0.75, 0.91, 1.01 | 80, 16, 4
+  moss_rot, within 1.15 times: 0.98, 0.96, 1.00; 0.98 | 0.94, 0.83, 0.79 | 14, 44, 43
+  washed, +-1: 0.98, 0.97, 0.99; 0.98 | 0.92, 0.82, 0.80 | 19, 41, 40
+  air_rot, within 1.3 times: 0.98, 0.98, 0.98; 0.98 | 0.79, 0.83, 0.91 | 60, 26, 14
+  thin_days, within 1.5 times: 0.96, 0.99, 0.99; 0.98 | 0.78, 0.83, 0.98 | 45, 35, 19
+  deep_days, within 2 times: 0.98, 0.97, 0.99; 0.98 | 0.83, 0.83, 0.84 | 35, 29, 36
+  water_10, +-3: 0.98, 0.99, 0.99; 0.98 | 0.92, 0.98, 0.77 | 16, 15, 69
+  side_under, within 2 times: 0.99, 0.98, 0.98; 0.99 | 0.87, 0.84, 0.82 | 24, 29, 47
+  other_warmth, +-0.1: 0.99, 0.98, 0.99; 0.99 | 0.83, 0.81, 0.86 | 45, 28, 28
+  density, +-5: 0.99, 0.98, 0.99; 0.99 | 0.84, 0.82, 0.85 | 29, 34, 37
+  thirst_bog, +-0.05: 0.97, 0.99, 0.99; 0.99 | 0.89, 0.86, 0.77 | 21, 36, 43
+  young, within 1.5 times: 0.99, 1.00, 0.99; 0.99 | 0.92, 0.82, 0.80 | 22, 37, 41
+  other_rot, within 1.15 times: 0.99, 1.00, 0.98; 0.99 | 0.90, 0.87, 0.77 | 19, 34, 48
+  moss_slope, +-0.01: 0.99, 0.98, 1.00; 0.99 | 0.76, 0.88, 0.93 | 60, 25, 15
+  finer, +-0.25: 0.98, 1.00, 1.00; 0.99 | 0.78, 0.85, 0.88 | 53, 22, 26
+  thirst_ground, +-0.05: 0.98, 1.01, 1.00; 0.99 | 0.80, 0.82, 1.00 | 71, 25, 4
+  warm, +-0.2: 1.00, 1.00, 0.99; 1.00 | 0.74, nan, 1.29 | 100, 0, 0
+
+SETS OF MARKS AMONG GROWN DRAWS: how many meet, least gap
+660
+2 3
+   England & Wales 1 0.0
+   Wales & dates 2 0.0
+   thinning & dates 1 0.0
+3 7
+   Wales & thinning & dates 0 0.28
+   England & Wales & thinning 0 0.25
+   Wales & slope & dates 0 0.23
+   Scotland & thinning & dates 0 0.08
+   Wales & Scotland & dates 0 0.05
+   England & Wales & Scotland 0 0.02
+   England & Wales & slope 0 0.02
+4 20
+   Wales & thinning & place & dates 0 0.36
+   Wales & slope & thinning & dates 0 0.33
+   England & Wales & slope & thinning 0 0.32
+   England & Wales & thinning & place 0 0.3
+5 18
+   England & Wales & thinning & place & dates 0 0.36
+   Wales & Scotland & thinning & place & dates 0 0.36
+   Wales & slope & thinning & place & dates 0 0.36
+   England & Wales & slope & thinning & dates 0 0.33
+6 7
+   England & Wales & Scotland & thinning & place & dates 0 0.36
+   England & Wales & slope & thinning & place & dates 0 0.36
+   Wales & Scotland & slope & thinning & place & dates 0 0.36
+   England & Wales & Scotland & slope & thinning & dates 0 0.33
+without England 0 least gap 0.36
+without Wales 0 least gap 0.08
+without Scotland 0 least gap 0.36
+without slope 0 least gap 0.36
+without thinning 0 least gap 0.23
+without place 0 least gap 0.33
+without dates 0 least gap 0.32
+Wales over England where Wales 2 to 9: 5 50 95 [2.23 4.33 6.2 ] 322 mapped marks 4.5/1.4=3.2
+with England>=1.4: least Wales [4.45 4.53 4.67 4.68 4.81 4.86]
+with Wales<=4.5: most England [2.7  1.14 1.12 1.12 1.1  1.09] 50
+
+LEAST GAP BY VALUE, AND THE THREE NEAREST ON HALVES 1 (filter) AND 2 (test)
+depth_wet thirds split at [0.376 0.795]
+   0 0.25 66 least gap 0.97
+   0.25 0.35 128 least gap 0.42
+   0.35 0.45 86 least gap 0.47
+   0.45 0.6 86 least gap 0.49
+   0.6 1 128 least gap 0.36
+   1 9 166 least gap 1.01
+start_hill thirds split at [10600. 11200.]
+water_10 thirds split at [18.068 18.986]
+leak splits 0.12707470752764677 0.8073990646618485
+leak 0 0.3 180 least gap 1.52
+leak 0.3 0.44 28 least gap 1.76
+leak 0.44 0.6 27 least gap 1.17
+leak 0.6 1 52 least gap 1.01
+leak 1 2 114 least gap 0.83
+leak 2 3 113 least gap 0.42
+leak 3 6 146 least gap 0.36
+no warm limit 225 least gap 1.36 limit 435
+b0058 {1: {'England': 1.31, 'Wales': 5.77, 'Scotland': 22.67, 'slope': 0.64, 'thinning': 0.09, 'place': -0.61, 'dates': 65.69}, 2: {'England': 1.13, 'Wales': 3.07, 'Scotland': 18.63, 'slope': 1.3, 'thinning': 0.08, 'place': 0.72, 'dates': 50.48}}
+c0061 {1: {'England': 1.15, 'Wales': 6.02, 'Scotland': 20.2, 'slope': 0.28, 'thinning': 0.29, 'place': 6.89, 'dates': 64.71}, 2: {'England': 1.37, 'Wales': 3.63, 'Scotland': 14.04, 'slope': 0.43, 'thinning': 0.34, 'place': 7.23, 'dates': 51.43}}
+c0106 {1: {'England': 1.3, 'Wales': 6.02, 'Scotland': 25.49, 'slope': 0.73, 'thinning': 0.19, 'place': -3.49, 'dates': 64.71}, 2: {'England': 1.21, 'Wales': 2.71, 'Scotland': 20.28, 'slope': 1.48, 'thinning': 0.23, 'place': 1.92, 'dates': 51.43}}
+gap under .5,.75,1: [np.int64(4), np.int64(5), np.int64(17)]
+leak in draws under 1: [1.05 1.62 1.63 1.98 2.36 2.37 2.37 2.5  2.56 2.76 3.02 3.26 3.65 3.96
+ 4.21 4.31 4.51]
+
+THE THREE NEAREST ON ALL THE GROUND, seeds 0, 1, 2
+  b0058-0: gap 1.21; England 1.18 (out by 0.38), Wales 4.75 (out by 0.18), Scotland 22.12, slope 0.89 (out by 0.06), thinning 0.12, place -2.31 (out by 1.21), dates 58.45 (out by 0.28)
+  b0058-1: gap 1.12; England 1.15 (out by 0.44), Wales 4.62 (out by 0.09), Scotland 23.31, slope 0.86, thinning 0.08 (out by 0.54), place -2.14 (out by 1.12), dates 58.94 (out by 0.19)
+  b0058-2: gap 1.33; England 1.10 (out by 0.54), Wales 4.44, Scotland 21.00, slope 0.93 (out by 0.16), thinning 0.09 (out by 0.21), place -2.53 (out by 1.33), dates 59.42 (out by 0.10)
+  c0061-0: gap 0.68; England 1.41, Wales 5.50 (out by 0.68), Scotland 18.04, slope 0.33 (out by 0.40), thinning 0.36 (out by 0.41), place 2.97, dates 59.90 (out by 0.02)
+  c0061-1: gap 0.65; England 1.38 (out by 0.04), Wales 5.44 (out by 0.65), Scotland 18.89, slope 0.31 (out by 0.56), thinning 0.31 (out by 0.10), place 3.26, dates 60.39
+  c0061-2: gap 0.74; England 1.45, Wales 5.60 (out by 0.74), Scotland 18.70, slope 0.33 (out by 0.45), thinning 0.30 (out by 0.09), place 3.08, dates 60.39
+  c0106-0: gap 0.72; England 1.40 (out by 0.01), Wales 5.11 (out by 0.43), Scotland 24.34, slope 0.89 (out by 0.04), thinning 0.24, place -1.37 (out by 0.72), dates 58.45 (out by 0.28)
+  c0106-1: gap 0.56; England 1.33 (out by 0.11), Wales 4.98 (out by 0.35), Scotland 25.43, slope 0.87, thinning 0.18, place -1.06 (out by 0.56), dates 59.42 (out by 0.10)
+  c0106-2: gap 0.91; England 1.37 (out by 0.05), Wales 5.16 (out by 0.47), Scotland 24.98, slope 0.88 (out by 0.04), thinning 0.19, place -1.72 (out by 0.91), dates 59.42 (out by 0.10)
