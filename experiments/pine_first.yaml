@@ -1,0 +1,18 @@
+issue: 18
+status: building
+question: "If a wood stood on every hill from the first year, how much deep peat could it keep off, and more in Wales than in Scotland? A bound: where pine stood must come from a source"
+read first: "wood_drinks.yaml: on tight ground alone, wold's own wood held back no early bog, pine's measured gaps most of them, and pine that came 700 years late none"
+woods:
+  own: "what main has under trees: a closed canopy catches 0.3 of rain and snow (ForClim's kIcpt, as Huber 2019 and Bugmann 1996 give it) and asks no more than grass for what evaporation is left (CANOPY forest, demand 1). Snow melts slower under it"
+  pine: "the old test's: 0.24 more of the rain caught and 0.18 more breathed than on wet heath beside it (Haria and Price 2000, by wood_drinks.yaml; the paper not opened). The sealed register lets it set a rule and judge nobody"
+  top: "0.3 of rain caught, and as much breathed as grass besides: more than any wood is likely to take"
+arms: "each for ever, and each until peat is 0.1 m, when the wood is gone for good"
+left as on open ground: "the soil and its leak, side flow, roots as deep as grass's in 0.25 to 0.43 m of soil, and a bog's loose peat. Under a wood for ever the moss's own thirst is off. Pine stands on all ground, over any tree line"
+runs: "d0083, d0031, c0003 on the 2,614 fifths, loam, seed 0, 20 mended steps (fine_steps.diff)"
+rule: "worth following only if the wood takes a quarter or more of Wales's deep peat and no more than half as large a share of Scotland's, in two of three draws. Judged for `own` and for `pine`; `top` is told as the far end. If they take from all nations alike, it stops here"
+beside it: "the joint score; what goes on ground with July under 14.0 degC and 400 mm or more to spare"
+forecast:
+  own: "under 5 % in any nation. Misses"
+  pine, for ever: "Wales -55 %, Scotland -45, England -60. Misses: alike"
+  pine, until bog: "Wales -45 %, Scotland -35"
+  worth following: {own: 1 in 100, pine: 7 in 100}
