@@ -7,6 +7,7 @@ judge    the region, mark by mark, and two leaks dealt to rock names by lot
 full     the draws that come through, on all the ground
 whole    their region there
 rivers   what each leak lets down in winter on wet hills
+marks    each mark at the best pair of each split; Scotland and Wales alone
 wells    hills a rock, and the gap they can see (takes no path)"""
 
 import os
@@ -245,7 +246,7 @@ def pulls(kept, r):
     a, b = np.meshgrid(L, L, indexing="ij")
     x = np.c_[np.ones(a.size), a.ravel(), b.ravel()]
     for lab, names in (("the three", NAMED), ("all 23, middle", tuple(kept))):
-        print(f"mark by mark, {lab}: change for a doubling of the grit's leak | of the old rocks' (percent, or points for place and dates); pairs it lets in alone on both halves, %, and equal leaks, %; of those, old over grit, least and most")
+        print(f"mark by mark, {lab}: change for a doubling of the first leak | of the second (percent, or points for place and dates); pairs it lets in alone on both halves, %, and equal leaks, %; of those, second over first, least and most")
         for j, k in enumerate(wl.KEYS):
             c, let, same, ratio = [], [], [], []
             for name in names:
@@ -285,6 +286,43 @@ def nations(a, names):
                 v = t.z["share"][q]
                 if q.sum() >= 15:
                     print(f"    {lab}, {nation}, {q.sum()} fifths: deep bog mapped {100 * np.average(t.truth[q], weights=v):.1f} %, at the best pair {100 * np.average(bog[q], weights=v):.1f}, at 1.5 for both {100 * np.average(e[q], weights=v):.1f}")
+
+
+def marks(*a):
+    """Each mark's squared misfit at the best pair of every split, and what Scotland and Wales alone say of one leak for old hard rock. Reads what is grown."""
+    import peat_deep
+
+    t, _, _, r, _ = ready(a)
+    i = t.z["at"][:, 0]
+    rock = t.g["rock_unit"][i]
+    hard = group(t.g, i)[0]
+    hard = (hard == 1) | (hard == 2)
+    _, wales = peat_deep.england(t.g["at"][i], a[4])
+    named = lambda of: hard & np.isin(rock, [ROCK_UNITS.index(k) for k in of])  # noqa: E731
+    splits = {"grit and coal | the rest": ~named(("millstone_grit", "coal_bearing")), "the rest | old shale and red beds": named(SHALE), "the rest | Wales": wales}
+    for name in NAMED:
+        m = Mixed(t, np.load(Path(a[11]) / f"{name}.npz"))
+        for lab, second in {"one leak": None, **splits}.items():
+            pairs = [(x, x) for x in NODES] if second is None else [(x, y) for x in NODES for y in NODES]
+            q = []
+            for x, y in pairs:
+                v = m(weights(hard & ~second, hard & second, x, y) if second is not None else weights(hard, hard & False, x, x))
+                q.append((v, [wd.squares(v[h], r[h], h) for h in range(3)]))
+            b = min(range(len(q)), key=lambda j: max(sum(q[j][1][h].values()) for h in (1, 2)))
+            v, e = q[b]
+            print(f"{name}, {lab}: {pairs[b][0]:.2f} and {pairs[b][1]:.2f}; whole, filter, test {', '.join(f'{sum(k.values()):.1f}' for k in e)}; by mark, whole (filter, test): " + "; ".join(f"{k} {v[0][k]:.2f}, {e[0][k]:.1f} ({e[1][k]:.1f}, {e[2][k]:.1f})" for k in wl.KEYS))
+    if AFTER:
+        return
+    z, line, none, apart = np.load(Path(a[11]) / "fine.npz"), 1.645**2 + 1e-9, 0, []
+    for name, f in zip(z["names"], z["fine"], strict=True):
+        q = asked(f, r, 0)[1]
+        w, s = (np.diagonal(q[k]) for k in ("Wales", "Scotland"))
+        none += not ((w <= line) & (s <= line)).any()
+        apart.append((w + s).min())
+        said = [f"{FINE[v <= line].min():.2f} to {FINE[v <= line].max():.2f}" if (v <= line).any() else "none" for v in (w, s)]
+        j = (w + s).argmin()
+        print(f"{name}, one leak for old hard rock, whole sample: Wales's mark is met at {said[0]}, Scotland's at {said[1]}; least sum of the two {apart[-1]:.1f} at {FINE[j]:.2f}, Wales {f[j, j, 0, 1]:.1f} %, Scotland {f[j, j, 0, 2]:.1f} %")
+    print(f"no single leak meets both in {none} of {len(apart)} draws; least sum {min(apart):.1f}, 5.99 by luck one time in twenty")
 
 
 def through(a):
@@ -419,7 +457,7 @@ def rivers(*a):
             left = ok & fits(level)
             said = f"  region of {ok.sum()} pairs; under {text}: {left.sum()}"
             if left.any():
-                said += f", old over grit {ratio[left].min():.2f} to {ratio[left].max():.2f}, old at most {FINE[left.any(0)].max():.2f}, grit at most {FINE[left.any(1)].max():.2f}; equal leaks {np.diag(left).sum()}"
+                said += f", {TWO_} over {ONE} {ratio[left].min():.2f} to {ratio[left].max():.2f}, {TWO_} at most {FINE[left.any(0)].max():.2f}, {ONE} at most {FINE[left.any(1)].max():.2f}; equal leaks {np.diag(left).sum()}"
             print(said)
 
 
@@ -461,4 +499,4 @@ def prove(*a):
 
 
 if __name__ == "__main__":
-    {"grow": grow, "judge": judge, "full": full, "whole": whole, "rivers": rivers, "wells": wells, "prove": prove}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "judge": judge, "full": full, "whole": whole, "rivers": rivers, "wells": wells, "prove": prove, "marks": marks}[sys.argv[1]](*sys.argv[2:])

@@ -1,0 +1,450 @@
+two_leaks.py at 8268522 (marks: this commit). In the lines of SPLIT=shale below, where a label says old over grit, read shale over the rest.
+
+== grow
+d0031 22 s
+d0083 19 s
+d0064 21 s
+a0020 23 s
+a0060 24 s
+a0100 28 s
+a0140 21 s
+a0180 22 s
+a0220 23 s
+a0260 23 s
+a0300 18 s
+a0340 28 s
+b0020 24 s
+b0060 20 s
+b0100 24 s
+b0140 20 s
+c0030 19 s
+c0070 19 s
+c0110 25 s
+d0000 21 s
+d0040 23 s
+d0080 23 s
+d0120 20 s
+
+== prove
+d0031: loam beside leak/3's, 1082 fifths of hard rock: within 2 cm on 99.9 %; deep bog 48.52 and 48.43 %
+  grown at once at 0.81 and 2.78 beside put together: within 2 cm on 100.0 % of 2614 fifths, most 0.00 m
+d0083: loam beside leak/3's, 1212 fifths of hard rock: within 2 cm on 99.9 %; deep bog 43.32 and 43.23 %
+  grown at once at 0.81 and 2.78 beside put together: within 2 cm on 100.0 % of 2614 fifths, most 0.00 m
+d0031: this reader beside told.npz, whole sample: England 1.23 1.23, Wales 5.44 5.44, Scotland 21.70 21.70, slope 0.68 0.68, thinning 0.22 0.22, down 0.25 0.25, place 3.43 3.43, dates 50.24 50.24
+d0083: this reader beside told.npz, whole sample: England 1.26 1.26, Wales 6.60 6.60, Scotland 22.32 22.32, slope 0.83 0.83, thinning 0.16 0.16, down 0.28 0.28, place 3.61 3.61, dates 53.62 53.62
+d0064: this reader beside told.npz, whole sample: England 1.20 1.20, Wales 4.33 4.33, Scotland 23.46 23.46, slope 0.75 0.75, thinning 0.27 0.27, down 0.13 0.13, place 1.78 1.78, dates 52.66 52.66
+
+== judge
+share of the sample's ground, %: none of these  62, grit 3, old 27, mixed 8
+
+d0031, leak as drawn 1.54: clay 10.0, 12.2, 11.0; loam 21.6, 24.7, 20.4 (whole, filter, test); with loam England 1.71, Wales 11.64, Scotland 21.70, slope 0.68, thinning 0.22, down 0.25, place 2.24, dates 57.49
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 20.1 at 0.44, 1.75; equal 20.8 at 1.75. Filter's best 20.2 at 5.13, 2.38, test there 27.8; equal 22.7 at 2.38, test 26.6; least of the worse half 21.7, equal 23.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 19.8 at 0.44, 1.50; equal 21.2 at 1.50. Filter's best 21.9 at 0.44, 2.78, test there 27.1; equal 24.7 at 1.50, test 18.9; least of the worse half 23.3, equal 24.7
+
+d0083, leak as drawn 1.07: clay 12.5, 13.1, 13.2; loam 23.5, 23.7, 23.9 (whole, filter, test); with loam England 1.67, Wales 11.93, Scotland 22.47, slope 0.85, thinning 0.17, down 0.28, place 2.15, dates 58.45
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 21.7 at 1.50, 1.50; equal 21.7 at 1.50. Filter's best 20.2 at 5.13, 1.29, test there 25.4; equal 21.3 at 1.50, test 25.2; least of the worse half 23.9, equal 23.9
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 21.6 at 0.44, 1.50; equal 24.8 at 0.81. Filter's best 21.4 at 0.44, 1.50, test there 24.4; equal 26.2 at 0.81, test 24.1; least of the worse half 24.4, equal 26.2
+
+d0064, leak as drawn 2.33: clay 10.1, 11.8, 15.2; loam 24.1, 24.7, 23.3 (whole, filter, test); with loam England 1.86, Wales 11.86, Scotland 23.72, slope 0.77, thinning 0.29, down 0.13, place 0.46, dates 61.84
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 22.3 at 3.24, 3.24; equal 22.3 at 3.24. Filter's best 22.7 at 0.81, 3.24, test there 25.4; equal 23.2 at 3.24, test 24.3; least of the worse half 23.9, equal 24.1
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 22.2 at 0.44, 2.78; equal 23.6 at 2.78. Filter's best 23.1 at 0.44, 2.78, test there 22.1; equal 23.9 at 2.78, test 25.4; least of the worse half 23.1, equal 25.4
+
+a0020, leak as drawn 0.18: clay 83.8, 94.1, 71.3; loam 85.8, 96.1, 73.1 (whole, filter, test); with loam England 7.00, Wales 22.33, Scotland 61.26, slope 0.80, thinning 0.58, down 0.16, place 0.25, dates 82.13
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 57.8 at 2.78, 2.78; equal 57.8 at 2.78. Filter's best 60.8 at 1.50, 2.78, test there 54.2; equal 61.5 at 2.78, test 53.7; least of the worse half 60.8, equal 61.5
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 56.9 at 1.50, 2.78; equal 63.0 at 2.78. Filter's best 58.6 at 1.50, 2.78, test there 54.8; equal 67.2 at 2.78, test 57.9; least of the worse half 58.6, equal 67.2
+
+a0060, leak as drawn 0.12: clay 113.3, 126.2, 99.7; loam 119.4, 134.4, 103.2 (whole, filter, test); with loam England 8.70, Wales 29.31, Scotland 73.69, slope 0.79, thinning 0.55, down 0.13, place -3.24, dates 89.86
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 107.9 at 2.78, 2.78; equal 107.9 at 2.78. Filter's best 117.5 at 0.81, 3.24, test there 101.5; equal 117.6 at 2.78, test 96.9; least of the worse half 117.5, equal 117.6
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 106.3 at 2.78, 2.78; equal 106.3 at 2.78. Filter's best 113.4 at 2.78, 2.78, test there 96.9; equal 113.4 at 2.78, test 96.9; least of the worse half 113.4, equal 113.4
+
+a0100, leak as drawn 0.32: clay 344.9, 337.8, 342.8; loam 376.8, 356.8, 383.4 (whole, filter, test); with loam England 27.11, Wales 70.24, Scotland 55.18, slope 0.31, thinning 0.54, down 0.26, place -15.79, dates 96.14
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 327.5 at 5.13, 2.78; equal 329.5 at 2.78. Filter's best 301.4 at 5.13, 2.78, test there 340.3; equal 304.3 at 2.78, test 341.6; least of the worse half 340.3, equal 341.6
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 277.1 at 5.13, 2.78; equal 282.1 at 2.78. Filter's best 274.6 at 5.13, 2.78, test there 273.4; equal 281.0 at 5.13, test 288.5; least of the worse half 274.6, equal 281.4
+
+a0140, leak as drawn 0.11: clay 70.5, 77.5, 61.6; loam 77.9, 86.8, 66.0 (whole, filter, test); with loam England 5.78, Wales 23.64, Scotland 54.25, slope 0.76, thinning 0.52, down 0.16, place 2.12, dates 87.92
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 51.6 at 1.50, 2.04; equal 51.8 at 1.75. Filter's best 51.7 at 3.24, 1.75, test there 52.2; equal 51.8 at 1.75, test 51.9; least of the worse half 51.8, equal 51.9
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 52.9 at 1.50, 1.50; equal 52.9 at 1.50. Filter's best 52.7 at 1.50, 1.50, test there 54.5; equal 52.7 at 1.50, test 54.5; least of the worse half 54.5, equal 54.5
+
+a0180, leak as drawn 0.20: clay 116.4, 124.5, 108.4; loam 143.2, 156.7, 132.2 (whole, filter, test); with loam England 8.61, Wales 54.58, Scotland 60.09, slope 0.80, thinning 0.54, down 0.31, place -2.24, dates 88.89
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 101.0 at 5.13, 2.04; equal 102.1 at 2.38. Filter's best 105.9 at 5.13, 2.78, test there 100.1; equal 107.8 at 2.78, test 98.8; least of the worse half 105.9, equal 107.8
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 98.9 at 1.50, 2.78; equal 101.8 at 1.50. Filter's best 101.9 at 1.50, 2.78, test there 95.7; equal 103.0 at 2.78, test 100.8; least of the worse half 101.9, equal 103.0
+
+a0220, leak as drawn 0.14: clay 70.9, 77.2, 61.9; loam 71.8, 78.5, 61.8 (whole, filter, test); with loam England 6.70, Wales 18.80, Scotland 60.21, slope 0.56, thinning 0.49, down 0.15, place -0.42, dates 81.64
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 64.5 at 5.13, 1.75; equal 64.7 at 2.04. Filter's best 60.3 at 0.70, 4.40, test there 74.1; equal 63.3 at 3.77, test 69.7; least of the worse half 65.1, equal 65.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 63.9 at 0.81, 2.78; equal 64.2 at 1.50. Filter's best 59.1 at 0.81, 5.13, test there 79.1; equal 65.4 at 2.78, test 61.8; least of the worse half 65.0, equal 65.4
+
+a0260, leak as drawn 0.25: clay 82.2, 87.8, 74.7; loam 87.7, 92.7, 81.8 (whole, filter, test); with loam England 6.10, Wales 21.56, Scotland 66.89, slope 0.90, thinning 0.51, down 0.42, place 0.31, dates 76.81
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 81.1 at 5.13, 3.24; equal 81.3 at 3.77. Filter's best 79.1 at 1.11, 5.13, test there 85.5; equal 80.1 at 5.13, test 85.5; least of the worse half 81.2, equal 81.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 81.5 at 1.50, 2.78; equal 82.4 at 2.78. Filter's best 77.3 at 1.50, 5.13, test there 84.9; equal 86.0 at 2.78, test 77.1; least of the worse half 84.9, equal 86.0
+
+a0300, leak as drawn 0.08: clay 111.5, 113.1, 112.1; loam 111.4, 113.8, 108.7 (whole, filter, test); with loam England 1.77, Wales 7.48, Scotland 7.56, slope 0.00, thinning 0.51, down 0.08, place 6.55, dates 86.47
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 142.2 at 0.44, 0.44; equal 142.2 at 0.44. Filter's best 161.2 at 0.44, 0.44, test there 132.4; equal 161.2 at 0.44, test 132.4; least of the worse half 161.2, equal 161.2
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 146.0 at 0.44, 0.44; equal 146.0 at 0.44. Filter's best 161.6 at 0.44, 0.44, test there 138.5; equal 161.6 at 0.44, test 138.5; least of the worse half 161.6, equal 161.6
+
+a0340, leak as drawn 0.17: clay 144.0, 151.2, 131.6; loam 144.9, 151.8, 132.5 (whole, filter, test); with loam England 10.50, Wales 32.25, Scotland 78.35, slope 0.70, thinning 0.55, down 0.13, place -5.45, dates 89.37
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 128.1 at 5.13, 5.13; equal 128.1 at 5.13. Filter's best 131.3 at 5.13, 5.13, test there 120.5; equal 131.3 at 5.13, test 120.5; least of the worse half 131.3, equal 131.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 127.3 at 5.13, 5.13; equal 127.3 at 5.13. Filter's best 127.7 at 5.13, 5.13, test there 121.9; equal 127.7 at 5.13, test 121.9; least of the worse half 127.7, equal 127.7
+
+b0020, leak as drawn 4.20: clay 35.9, 37.8, 36.7; loam 65.4, 66.0, 61.1 (whole, filter, test); with loam England 2.54, Wales 16.74, Scotland 35.56, slope 0.99, thinning 0.60, down 0.08, place -3.11, dates 54.59
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 61.1 at 1.50, 3.77; equal 61.5 at 3.24. Filter's best 57.3 at 1.50, 5.13, test there 69.3; equal 59.3 at 5.13, test 69.0; least of the worse half 61.4, equal 61.9
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 58.9 at 0.81, 5.13; equal 62.4 at 2.78. Filter's best 56.8 at 1.50, 5.13, test there 61.6; equal 59.3 at 5.13, test 70.9; least of the worse half 59.7, equal 66.6
+
+b0060, leak as drawn 2.82: clay 343.9, 288.6, 475.6; loam 322.6, 263.5, 426.7 (whole, filter, test); with loam England 0.72, Wales 3.58, Scotland 2.77, slope 0.00, thinning 0.58, down 1.73, place 2.98, dates 61.84
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 70.8 at 0.44, 0.44; equal 70.8 at 0.44. Filter's best 70.7 at 0.44, 0.44, test there 79.2; equal 70.7 at 0.44, test 79.2; least of the worse half 79.2, equal 79.2
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 67.9 at 0.44, 0.44; equal 67.9 at 0.44. Filter's best 64.8 at 0.44, 0.44, test there 79.1; equal 64.8 at 0.44, test 79.1; least of the worse half 79.1, equal 79.1
+
+b0100, leak as drawn 3.24: clay 69.9, 72.7, 66.4; loam 100.7, 104.1, 96.6 (whole, filter, test); with loam England 3.06, Wales 19.37, Scotland 46.00, slope 1.31, thinning 0.60, down 0.02, place -1.36, dates 55.56
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 100.9 at 0.44, 3.24; equal 101.1 at 3.24. Filter's best 102.2 at 0.44, 4.40, test there 106.0; equal 102.7 at 4.40, test 106.8; least of the worse half 103.0, equal 103.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 101.3 at 2.78, 2.78; equal 101.3 at 2.78. Filter's best 102.9 at 1.50, 5.13, test there 111.0; equal 105.9 at 2.78, test 96.5; least of the worse half 105.7, equal 105.9
+
+b0140, leak as drawn 2.78: clay 45.8, 45.5, 44.9; loam 56.5, 57.0, 55.8 (whole, filter, test); with loam England 1.40, Wales 11.18, Scotland 20.86, slope 1.13, thinning 0.53, down 0.69, place -2.30, dates 42.51
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 53.9 at 1.50, 2.38; equal 54.2 at 2.38. Filter's best 53.8 at 5.13, 1.50, test there 65.5; equal 55.1 at 1.75, test 59.7; least of the worse half 56.6, equal 56.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 48.2 at 0.81, 2.78; equal 54.9 at 1.50. Filter's best 48.4 at 0.81, 2.78, test there 50.4; equal 52.4 at 1.50, test 61.3; least of the worse half 50.2, equal 56.7
+
+c0030, leak as drawn 0.86: clay 23.0, 31.3, 17.1; loam 35.9, 42.5, 28.3 (whole, filter, test); with loam England 1.97, Wales 12.72, Scotland 28.42, slope 0.48, thinning 0.50, down 0.10, place 3.47, dates 66.18
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 27.8 at 0.44, 2.38; equal 28.6 at 2.04. Filter's best 32.2 at 5.13, 2.38, test there 29.3; equal 33.0 at 2.38, test 28.6; least of the worse half 32.2, equal 33.0
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 28.8 at 0.44, 2.78; equal 32.2 at 1.50. Filter's best 33.0 at 0.44, 2.78, test there 27.8; equal 37.6 at 1.50, test 31.3; least of the worse half 33.0, equal 37.6
+
+c0070, leak as drawn 1.34: clay 27.3, 31.0, 24.6; loam 39.8, 42.5, 36.6 (whole, filter, test); with loam England 1.83, Wales 11.70, Scotland 29.28, slope 0.68, thinning 0.53, down 0.06, place 2.57, dates 61.84
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 32.9 at 0.44, 3.24; equal 34.7 at 3.24. Filter's best 34.5 at 0.44, 3.77, test there 35.7; equal 35.6 at 3.24, test 36.0; least of the worse half 34.7, equal 36.0
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 33.0 at 0.44, 2.78; equal 37.2 at 2.78. Filter's best 34.5 at 2.78, 2.78, test there 43.3; equal 34.5 at 2.78, test 43.3; least of the worse half 35.3, equal 42.6
+
+c0110, leak as drawn 4.51: clay 20.9, 27.9, 18.9; loam 50.2, 59.8, 37.9 (whole, filter, test); with loam England 2.80, Wales 17.33, Scotland 22.95, slope 0.44, thinning 0.42, down 0.74, place 2.00, dates 74.40
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 49.4 at 5.13, 2.78; equal 50.1 at 2.78. Filter's best 58.3 at 0.44, 2.78, test there 37.7; equal 59.1 at 2.78, test 37.2; least of the worse half 58.3, equal 59.1
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 49.4 at 5.13, 2.78; equal 50.1 at 2.78. Filter's best 57.5 at 0.44, 5.13, test there 39.8; equal 59.5 at 2.78, test 37.2; least of the worse half 57.5, equal 59.5
+
+d0000, leak as drawn 2.24: clay 18.2, 13.0, 25.8; loam 36.6, 30.4, 42.9 (whole, filter, test); with loam England 1.64, Wales 12.10, Scotland 24.07, slope 1.00, thinning 0.32, down 0.23, place -3.01, dates 54.11
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 33.1 at 0.44, 2.78; equal 33.7 at 2.78. Filter's best 26.0 at 0.44, 2.78, test there 41.8; equal 28.2 at 2.78, test 42.2; least of the worse half 36.7, equal 36.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 27.2 at 0.44, 2.78; equal 37.4 at 1.50. Filter's best 24.3 at 0.81, 2.78, test there 34.3; equal 38.9 at 2.78, test 43.7; least of the worse half 34.3, equal 39.7
+
+d0040, leak as drawn 2.87: clay 16.0, 19.0, 16.9; loam 40.1, 45.5, 33.0 (whole, filter, test); with loam England 2.96, Wales 14.66, Scotland 33.88, slope 0.51, thinning 0.52, down 0.23, place 1.00, dates 73.43
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 39.5 at 5.13, 5.13; equal 39.5 at 5.13. Filter's best 44.7 at 5.13, 5.13, test there 33.9; equal 44.7 at 5.13, test 33.9; least of the worse half 44.7, equal 44.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 39.4 at 5.13, 5.13; equal 39.4 at 5.13. Filter's best 44.7 at 5.13, 5.13, test there 33.1; equal 44.7 at 5.13, test 33.1; least of the worse half 44.7, equal 44.7
+
+d0080, leak as drawn 2.82: clay 22.5, 22.9, 24.4; loam 50.4, 54.5, 46.3 (whole, filter, test); with loam England 2.65, Wales 17.58, Scotland 36.79, slope 0.75, thinning 0.54, down 0.25, place -0.74, dates 59.90
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 44.7 at 0.44, 5.13; equal 45.4 at 5.13. Filter's best 41.5 at 5.13, 5.13, test there 51.6; equal 41.5 at 5.13, test 51.6; least of the worse half 48.4, equal 49.0
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 44.3 at 0.44, 5.13; equal 49.4 at 5.13. Filter's best 41.6 at 5.13, 5.13, test there 62.7; equal 41.6 at 5.13, test 62.7; least of the worse half 49.5, equal 54.8
+
+d0120, leak as drawn 1.90: clay 17.6, 18.5, 18.0; loam 30.7, 32.7, 28.9 (whole, filter, test); with loam England 1.83, Wales 12.28, Scotland 24.42, slope 0.81, thinning 0.41, down 0.21, place -0.24, dates 51.21
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 30.3 at 0.44, 2.38; equal 31.0 at 2.04. Filter's best 32.1 at 5.13, 2.38, test there 30.8; equal 33.3 at 2.04, test 28.2; least of the worse half 32.1, equal 33.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 30.1 at 0.44, 2.78; equal 31.5 at 1.50. Filter's best 33.0 at 0.44, 2.78, test there 27.7; equal 34.4 at 1.50, test 28.4; least of the worse half 33.0, equal 34.4
+
+between the nodes: marks read from leaks 1, 3 and 5 alone, less those grown at 2 and 4, root mean square (slope, thinning, water down and amounts by log)
+  England 0.02, Wales 0.01, Scotland 0.00, slope 0.00, thinning 0.01, down 0.00, place 0.11, dates 1.02
+mark by mark, the three: change for a doubling of the grit's leak | of the old rocks' (percent, or points for place and dates); pairs it lets in alone on both halves, %, and equal leaks, %; of those, old over grit, least and most
+  England: -7.5 | -9.3; 79, equal 75; 0.09 to 11.7
+  Wales: -1.8 | -21.6; 3, equal 4; 0.86 to 11.7
+  Scotland: -0.0 | -18.4; 57, equal 57; 0.09 to 6.3
+  slope: +0.0 | +18.6; 35, equal 35; 0.09 to 4.0
+  thinning: -1.0 | -5.6; 48, equal 45; 0.09 to 11.7
+  down: +0.0 | -0.6; 88, equal 88; 0.09 to 11.7
+  place: -0.1 | -0.5; 78, equal 76; 0.09 to 10.0
+  dates: -1.8 | -6.2; 90, equal 84; 0.09 to 11.7
+mark by mark, all 23, middle: change for a doubling of the grit's leak | of the old rocks' (percent, or points for place and dates); pairs it lets in alone on both halves, %, and equal leaks, %; of those, old over grit, least and most
+  England: -4.1 | -6.2; 51, equal 50; 0.09 to 11.7
+  Wales: -0.9 | -16.3; 1, equal 1; 0.86 to 11.7
+  Scotland: -0.0 | -13.6; 27, equal 27; 0.09 to 11.7
+  slope: +0.0 | +3.9; 36, equal 36; 0.09 to 11.7
+  thinning: +0.0 | -1.1; 8, equal 7; 0.09 to 11.7
+  down: -0.0 | +0.0; 61, equal 61; 0.09 to 11.7
+  place: -0.1 | -0.9; 41, equal 41; 0.09 to 11.7
+  dates: -1.2 | -4.3; 97, equal 94; 0.09 to 11.7
+
+leaks dealt to the 14 names by lot: 90 other pairs of names against the rest, and 200 splits at even odds; five leaks each; draws d0031, d0083, d0064
+  d0031, whole: grit and coal 20.4; other pairs as good or better 40 %, middle 20.5, best 10.4 (older_hard_rock and old_red_wales); even splits 81 %, middle 17.2, best 10.7
+  d0031, filter: grit and coal 21.3; other pairs as good or better 59 %, middle 21.3, best 13.8 (older_hard_rock and old_red_wales); even splits 76 %, middle 20.3, best 13.6
+  d0031, worse half: grit and coal 22.7; other pairs as good or better 29 %, middle 23.4, best 13.8 (older_hard_rock and old_red_wales); even splits 62 %, middle 21.6, best 14.0
+  d0083, whole: grit and coal 21.7; other pairs as good or better 100 %, middle 21.0, best 8.4 (older_hard_rock and metamorphic_psammite_quartzite); even splits 100 %, middle 19.6, best 8.4
+  d0083, filter: grit and coal 20.3; other pairs as good or better 51 %, middle 20.3, best 8.9 (older_hard_rock and old_red_wales); even splits 72 %, middle 19.2, best 9.6
+  d0083, worse half: grit and coal 24.7; other pairs as good or better 64 %, middle 24.3, best 10.5 (older_hard_rock and old_red_wales); even splits 97 %, middle 21.5, best 10.5
+  d0064, whole: grit and coal 23.1; other pairs as good or better 80 %, middle 22.3, best 13.9 (older_hard_rock and old_red_wales); even splits 92 %, middle 18.2, best 13.5
+  d0064, filter: grit and coal 22.9; other pairs as good or better 51 %, middle 22.9, best 16.6 (older_hard_rock and old_red_wales); even splits 72 %, middle 21.9, best 15.6
+  d0064, worse half: grit and coal 24.1; other pairs as good or better 100 %, middle 24.1, best 16.6 (older_hard_rock and old_red_wales); even splits 100 %, middle 22.4, best 15.6
+
+== rivers
+d0031, grit: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.31, 0.54, 1.01, 2.06, 3.50 mm a day; bare ground 0.44, 0.81, 1.47, 2.54, 3.68; peat on 54, 49, 43, 26, 9 %. The rivers' 1.2 is met at a leak of 1.68, the most, 1.67, at 2.21
+d0031, old: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.50, 0.65, 0.97, 1.65, 3.04 mm a day; bare ground 0.42, 0.77, 1.41, 2.49, 3.83; peat on 73, 71, 65, 51, 27 %. The rivers' 1.47 is met at a leak of 2.36, the most, 1.97, at 3.20
+  region of 0 pairs; under the most: 0
+  region of 0 pairs; under the rivers' own middle: 0
+d0083, grit: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.34, 0.51, 1.01, 2.16, 3.78 mm a day; bare ground 0.44, 0.82, 1.50, 2.59, 3.78; peat on 57, 54, 39, 18, 0 %. The rivers' 1.2 is met at a leak of 1.66, the most, 1.67, at 2.13
+d0083, old: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.28, 0.37, 0.67, 1.49, 3.25 mm a day; bare ground 0.44, 0.82, 1.50, 2.64, 4.02; peat on 82, 77, 65, 48, 20 %. The rivers' 1.47 is met at a leak of 2.74, the most, 1.97, at 3.29
+  region of 0 pairs; under the most: 0
+  region of 0 pairs; under the rivers' own middle: 0
+d0064, grit: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.28, 0.47, 0.83, 1.60, 3.23 mm a day; bare ground 0.44, 0.82, 1.50, 2.60, 3.79; peat on 53, 52, 52, 46, 15 %. The rivers' 1.2 is met at a leak of 2.02, the most, 1.67, at 2.85
+d0064, old: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.39, 0.56, 0.88, 1.62, 2.93 mm a day; bare ground 0.44, 0.82, 1.50, 2.65, 4.04; peat on 72, 72, 70, 60, 41 %. The rivers' 1.47 is met at a leak of 2.46, the most, 1.97, at 3.27
+  region of 0 pairs; under the most: 0
+  region of 0 pairs; under the rivers' own middle: 0
+
+== marks
+d0031, one leak: 1.50 and 1.50; whole, filter, test 21.3, 24.7, 19.1; by mark, whole (filter, test): England 1.71, 1.3 (1.6, 0.9); Wales 11.64, 17.6 (21.4, 12.7); Scotland 22.14, 0.8 (0.4, 1.3); slope 0.67, 0.3 (0.3, 2.8); thinning 0.23, 0.8 (0.7, 0.7); down 0.24, 0.2 (0.1, 0.5); place 2.69, 0.0 (0.0, 0.0); dates 57.49, 0.2 (0.2, 0.1)
+d0031, grit and coal | the rest: 5.13 and 1.50; whole, filter, test 20.7, 22.7, 20.2; by mark, whole (filter, test): England 1.60, 1.7 (2.4, 1.0); Wales 11.05, 16.1 (18.7, 12.7); Scotland 22.14, 0.8 (0.4, 1.3); slope 0.67, 0.3 (0.3, 2.8); thinning 0.22, 0.7 (0.4, 0.6); down 0.24, 0.2 (0.1, 0.5); place 2.39, 0.0 (0.0, 0.0); dates 52.66, 0.9 (0.2, 1.2)
+d0031, the rest | old shale and red beds: 0.81 and 5.13; whole, filter, test 10.4, 13.8, 6.7; by mark, whole (filter, test): England 1.54, 1.9 (2.8, 1.2); Wales 5.73, 2.8 (5.2, 0.4); Scotland 24.11, 0.1 (0.1, 0.0); slope 0.62, 0.1 (0.2, 0.8); thinning 0.36, 5.5 (5.5, 3.1); down 0.23, 0.1 (0.0, 1.1); place 4.00, 0.0 (0.0, 0.0); dates 60.87, 0.0 (0.0, 0.1)
+d0031, the rest | Wales: 1.50 and 5.13; whole, filter, test 5.2, 5.9, 7.1; by mark, whole (filter, test): England 1.71, 1.3 (1.6, 0.9); Wales 5.06, 1.5 (2.8, 0.3); Scotland 22.14, 0.8 (0.4, 1.3); slope 0.67, 0.3 (0.3, 2.8); thinning 0.21, 0.4 (0.4, 0.5); down 0.24, 0.2 (0.0, 0.5); place 3.99, 0.0 (0.0, 0.0); dates 54.11, 0.7 (0.2, 0.8)
+d0083, one leak: 1.50 and 1.50; whole, filter, test 21.7, 21.3, 25.2; by mark, whole (filter, test): England 1.63, 1.5 (2.0, 1.1); Wales 10.26, 14.1 (14.2, 13.9); Scotland 21.04, 1.6 (1.9, 1.4); slope 0.88, 2.9 (0.5, 7.3); thinning 0.18, 0.0 (0.9, 0.1); down 0.27, 0.5 (0.5, 0.5); place 0.96, 0.0 (0.6, 0.0); dates 51.69, 1.1 (0.7, 0.9)
+d0083, grit and coal | the rest: 2.78 and 0.81; whole, filter, test 24.2, 24.7, 24.7; by mark, whole (filter, test): England 1.61, 1.6 (2.0, 1.3); Wales 12.24, 19.2 (21.5, 16.1); Scotland 23.47, 0.2 (0.1, 0.4); slope 0.85, 2.4 (0.5, 5.7); thinning 0.18, 0.0 (0.0, 0.3); down 0.28, 0.5 (0.5, 0.5); place 3.39, 0.0 (0.0, 0.0); dates 57.49, 0.2 (0.0, 0.4)
+d0083, the rest | old shale and red beds: 0.44 and 5.13; whole, filter, test 9.2, 8.9, 10.5; by mark, whole (filter, test): England 1.22, 4.0 (3.3, 5.0); Wales 4.97, 1.3 (2.6, 0.2); Scotland 22.64, 0.5 (1.3, 0.1); slope 0.85, 2.4 (0.9, 4.3); thinning 0.19, 0.2 (0.1, 0.2); down 0.28, 0.5 (0.5, 0.5); place 4.17, 0.0 (0.0, 0.0); dates 57.49, 0.2 (0.2, 0.1)
+d0083, the rest | Wales: 0.44 and 5.13; whole, filter, test 3.7, 2.3, 6.0; by mark, whole (filter, test): England 1.87, 0.8 (0.5, 1.1); Wales 4.12, 0.2 (0.6, 0.0); Scotland 25.44, 0.0 (0.0, 0.0); slope 0.83, 2.1 (0.7, 4.3); thinning 0.18, 0.0 (0.0, 0.0); down 0.28, 0.5 (0.5, 0.5); place 6.02, 0.0 (0.0, 0.0); dates 62.32, 0.0 (0.0, 0.1)
+d0064, one leak: 2.78 and 2.78; whole, filter, test 23.5, 24.0, 24.1; by mark, whole (filter, test): England 1.75, 1.1 (0.8, 1.5); Wales 10.83, 15.5 (18.8, 11.2); Scotland 21.14, 1.5 (1.2, 1.9); slope 0.89, 3.0 (0.6, 7.3); thinning 0.25, 1.5 (0.6, 1.3); down 0.14, 0.8 (1.7, 0.8); place 0.77, 0.0 (0.0, 0.0); dates 61.84, 0.0 (0.2, 0.0)
+d0064, grit and coal | the rest: 2.78 and 2.78; whole, filter, test 23.5, 24.0, 24.1; by mark, whole (filter, test): England 1.75, 1.1 (0.8, 1.5); Wales 10.83, 15.5 (18.8, 11.2); Scotland 21.14, 1.5 (1.2, 1.9); slope 0.89, 3.0 (0.6, 7.3); thinning 0.25, 1.5 (0.6, 1.3); down 0.14, 0.8 (1.7, 0.8); place 0.77, 0.0 (0.0, 0.0); dates 61.84, 0.0 (0.2, 0.0)
+d0064, the rest | old shale and red beds: 1.50 and 5.13; whole, filter, test 13.9, 16.6, 11.3; by mark, whole (filter, test): England 1.66, 1.4 (1.8, 1.1); Wales 7.54, 7.0 (9.5, 4.0); Scotland 26.44, 0.1 (0.1, 0.0); slope 0.71, 0.6 (0.1, 1.4); thinning 0.32, 3.9 (4.3, 4.0); down 0.14, 0.9 (0.9, 0.8); place 2.91, 0.0 (0.0, 0.0); dates 67.15, 0.0 (0.0, 0.0)
+d0064, the rest | Wales: 1.50 and 5.13; whole, filter, test 13.0, 13.3, 12.0; by mark, whole (filter, test): England 1.98, 0.5 (0.2, 1.1); Wales 6.88, 5.4 (7.2, 3.1); Scotland 29.24, 0.6 (0.9, 0.3); slope 0.70, 0.6 (0.2, 1.1); thinning 0.35, 5.0 (3.7, 5.5); down 0.14, 0.9 (1.0, 0.8); place 3.02, 0.0 (0.0, 0.0); dates 67.63, 0.0 (0.0, 0.0)
+d0031, one leak for old hard rock, whole sample: Wales's mark is met at 5.13 to 5.13, Scotland's at 0.44 to 2.04; least sum of the two 14.6 at 3.24, Wales 8.1 %, Scotland 17.8 %
+d0083, one leak for old hard rock, whole sample: Wales's mark is met at 4.40 to 5.13, Scotland's at 0.44 to 1.50; least sum of the two 15.4 at 1.75, Wales 9.6 %, Scotland 19.8 %
+d0064, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 0.70 to 2.78; least sum of the two 14.3 at 4.40, Wales 7.9 %, Scotland 17.7 %
+a0020, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 21.0 at 5.13, Wales 10.7 %, Scotland 40.7 %
+a0060, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 52.6 at 5.13, Wales 18.9 %, Scotland 58.7 %
+a0100, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 91.7 at 5.13, Wales 44.7 %, Scotland 48.3 %
+a0140, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 4.40 to 5.13; least sum of the two 8.1 at 5.13, Wales 7.3 %, Scotland 32.4 %
+a0180, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 40.8 at 5.13, Wales 19.2 %, Scotland 39.2 %
+a0220, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 22.3 at 5.13, Wales 10.4 %, Scotland 44.5 %
+a0260, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 40.7 at 5.13, Wales 15.7 %, Scotland 52.2 %
+a0300, one leak for old hard rock, whole sample: Wales's mark is met at 0.44 to 1.50, Scotland's at none; least sum of the two 119.3 at 0.44, Wales 5.4 %, Scotland 5.8 %
+a0340, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 81.8 at 5.13, Wales 27.3 %, Scotland 75.6 %
+b0020, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 4.40 to 5.13; least sum of the two 29.3 at 5.13, Wales 15.5 %, Scotland 33.4 %
+b0060, one leak for old hard rock, whole sample: Wales's mark is met at 2.38 to 5.13, Scotland's at none; least sum of the two 29.2 at 0.44, Wales 11.1 %, Scotland 15.3 %
+b0100, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at none; least sum of the two 37.6 at 5.13, Wales 17.6 %, Scotland 40.3 %
+b0140, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 0.44 to 2.78; least sum of the two 17.9 at 3.24, Wales 10.2 %, Scotland 19.0 %
+c0030, one leak for old hard rock, whole sample: Wales's mark is met at 4.40 to 5.13, Scotland's at 0.44 to 2.38; least sum of the two 11.4 at 2.78, Wales 7.5 %, Scotland 18.8 %
+c0070, one leak for old hard rock, whole sample: Wales's mark is met at 5.13 to 5.13, Scotland's at 0.44 to 3.77; least sum of the two 7.9 at 3.77, Wales 7.1 %, Scotland 20.7 %
+c0110, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 0.95 to 5.13; least sum of the two 32.0 at 5.13, Wales 17.3 %, Scotland 22.7 %
+d0000, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 0.60 to 3.77; least sum of the two 14.3 at 5.13, Wales 8.8 %, Scotland 18.9 %
+d0040, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 0.44 to 5.13; least sum of the two 26.8 at 5.13, Wales 14.5 %, Scotland 33.4 %
+d0080, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 3.77 to 5.13; least sum of the two 27.2 at 5.13, Wales 15.0 %, Scotland 31.2 %
+d0120, one leak for old hard rock, whole sample: Wales's mark is met at none, Scotland's at 0.44 to 3.24; least sum of the two 14.3 at 4.40, Wales 8.0 %, Scotland 17.9 %
+no single leak meets both in 23 of 23 draws; least sum 7.9, 5.99 by luck one time in twenty
+
+== SPLIT=shale judge
+share of the sample's ground, %: none of these  62, grit 19, old 11, mixed 8
+
+d0031, leak as drawn 1.54: clay 10.0, 12.2, 11.0; loam 21.6, 24.7, 20.4 (whole, filter, test); with loam England 1.71, Wales 11.64, Scotland 21.70, slope 0.68, thinning 0.22, down 0.25, place 2.24, dates 57.49
+  two leaks: filter half passes 1 of 289 pairs, then the test half 1; equal leaks 0 of 17. Best whole 9.3 at 0.95, 5.13; equal 20.8 at 1.75. Filter's best 13.8 at 0.81, 5.13, test there 6.7; equal 22.7 at 2.38, test 26.6; least of the worse half 13.8, equal 23.3. REGION other 0.81 to 0.81, shale 5.13 to 5.13; shale over other 6.31 to 6.31, middle 6.31; shale less other +4.32 to +4.32
+  the mixed names with the grit, five leaks: filter half passes 1 of 25 pairs, then the test half 1; equal leaks 0 of 5. Best whole 10.9 at 0.81, 5.13; equal 21.2 at 1.50. Filter's best 13.2 at 0.81, 5.13, test there 9.8; equal 24.7 at 1.50, test 18.9; least of the worse half 13.2, equal 24.7. REGION other 0.81 to 0.81, shale 5.13 to 5.13; shale over other 6.31 to 6.31, middle 6.31; shale less other +4.32 to +4.32
+     shale 0.4 0.5 0.6 0.7 0.8 0.9 1.1 1.3 1.5 1.8 2.0 2.4 2.8 3.2 3.8 4.4 5.1
+  other 0.44  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 0.51  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 0.60  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 0.70  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 0.81  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   # 
+  other 0.95  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.11  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.29  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.50  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.75  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 2.04  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 2.38  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 2.78  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 3.24  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 3.77  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 4.40  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 5.13  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+
+d0083, leak as drawn 1.07: clay 12.5, 13.1, 13.2; loam 23.5, 23.7, 23.9 (whole, filter, test); with loam England 1.67, Wales 11.93, Scotland 22.47, slope 0.85, thinning 0.17, down 0.28, place 2.15, dates 58.45
+  two leaks: filter half passes 19 of 289 pairs, then the test half 18; equal leaks 0 of 17. Best whole 9.2 at 0.44, 5.13; equal 21.7 at 1.50. Filter's best 8.9 at 0.44, 5.13, test there 10.5; equal 21.3 at 1.50, test 25.2; least of the worse half 10.3, equal 23.9. REGION other 0.44 to 0.81, shale 2.78 to 5.13; shale over other 5.41 to 11.66, middle 7.36; shale less other +2.34 to +4.69
+  the mixed names with the grit, five leaks: filter half passes 3 of 25 pairs, then the test half 3; equal leaks 0 of 5. Best whole 9.1 at 0.44, 5.13; equal 24.8 at 0.81. Filter's best 8.9 at 0.44, 5.13, test there 10.4; equal 26.2 at 0.81, test 24.1; least of the worse half 10.4, equal 26.2. REGION other 0.44 to 0.81, shale 2.78 to 5.13; shale over other 6.31 to 11.66, middle 6.31; shale less other +2.34 to +4.69
+     shale 0.4 0.5 0.6 0.7 0.8 0.9 1.1 1.3 1.5 1.8 2.0 2.4 2.8 3.2 3.8 4.4 5.1
+  other 0.44  .   .   .   .   .   .   .   .   .   .   .   .   #   #   #   #   # 
+  other 0.51  .   .   .   .   .   .   .   .   .   .   .   .   .   #   #   #   # 
+  other 0.60  .   .   .   .   .   .   .   .   .   .   .   .   .   #   #   #   # 
+  other 0.70  .   .   .   .   .   .   .   .   .   .   .   .   .   .   #   #   # 
+  other 0.81  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   #   # 
+  other 0.95  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.11  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.29  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.50  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 1.75  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 2.04  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 2.38  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 2.78  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 3.24  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 3.77  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 4.40  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+  other 5.13  .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   . 
+
+d0064, leak as drawn 2.33: clay 10.1, 11.8, 15.2; loam 24.1, 24.7, 23.3 (whole, filter, test); with loam England 1.86, Wales 11.86, Scotland 23.72, slope 0.77, thinning 0.29, down 0.13, place 0.46, dates 61.84
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 13.6 at 1.75, 5.13; equal 22.3 at 3.24. Filter's best 16.2 at 1.75, 5.13, test there 10.9; equal 23.2 at 3.24, test 24.3; least of the worse half 16.2, equal 24.1
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 13.8 at 1.50, 5.13; equal 23.6 at 2.78. Filter's best 16.1 at 1.50, 5.13, test there 11.4; equal 23.9 at 2.78, test 25.4; least of the worse half 16.1, equal 25.4
+
+a0020, leak as drawn 0.18: clay 83.8, 94.1, 71.3; loam 85.8, 96.1, 73.1 (whole, filter, test); with loam England 7.00, Wales 22.33, Scotland 61.26, slope 0.80, thinning 0.58, down 0.16, place 0.25, dates 82.13
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 46.9 at 1.75, 5.13; equal 57.8 at 2.78. Filter's best 53.1 at 1.29, 5.13, test there 48.2; equal 61.5 at 2.78, test 53.7; least of the worse half 53.1, equal 61.5
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 46.3 at 1.50, 5.13; equal 63.0 at 2.78. Filter's best 51.1 at 1.50, 5.13, test there 44.8; equal 67.2 at 2.78, test 57.9; least of the worse half 51.1, equal 67.2
+
+a0060, leak as drawn 0.12: clay 113.3, 126.2, 99.7; loam 119.4, 134.4, 103.2 (whole, filter, test); with loam England 8.70, Wales 29.31, Scotland 73.69, slope 0.79, thinning 0.55, down 0.13, place -3.24, dates 89.86
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 91.0 at 1.50, 5.13; equal 107.9 at 2.78. Filter's best 92.3 at 1.50, 5.13, test there 89.5; equal 117.6 at 2.78, test 96.9; least of the worse half 92.3, equal 117.6
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 89.4 at 1.50, 5.13; equal 106.3 at 2.78. Filter's best 89.3 at 1.50, 5.13, test there 88.6; equal 113.4 at 2.78, test 96.9; least of the worse half 89.3, equal 113.4
+
+a0100, leak as drawn 0.32: clay 344.9, 337.8, 342.8; loam 376.8, 356.8, 383.4 (whole, filter, test); with loam England 27.11, Wales 70.24, Scotland 55.18, slope 0.31, thinning 0.54, down 0.26, place -15.79, dates 96.14
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 304.4 at 2.78, 5.13; equal 329.5 at 2.78. Filter's best 266.9 at 2.78, 5.13, test there 328.4; equal 304.3 at 2.78, test 341.6; least of the worse half 328.4, equal 341.6
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 256.7 at 2.78, 5.13; equal 282.1 at 2.78. Filter's best 243.8 at 2.78, 5.13, test there 262.6; equal 281.0 at 5.13, test 288.5; least of the worse half 262.6, equal 281.4
+
+a0140, leak as drawn 0.11: clay 70.5, 77.5, 61.6; loam 77.9, 86.8, 66.0 (whole, filter, test); with loam England 5.78, Wales 23.64, Scotland 54.25, slope 0.76, thinning 0.52, down 0.16, place 2.12, dates 87.92
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 33.9 at 1.11, 5.13; equal 51.8 at 1.75. Filter's best 37.9 at 0.95, 5.13, test there 32.6; equal 51.8 at 1.75, test 51.9; least of the worse half 37.9, equal 51.9
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 35.0 at 0.81, 5.13; equal 52.9 at 1.50. Filter's best 37.4 at 0.81, 5.13, test there 33.0; equal 52.7 at 1.50, test 54.5; least of the worse half 37.4, equal 54.5
+
+a0180, leak as drawn 0.20: clay 116.4, 124.5, 108.4; loam 143.2, 156.7, 132.2 (whole, filter, test); with loam England 8.61, Wales 54.58, Scotland 60.09, slope 0.80, thinning 0.54, down 0.31, place -2.24, dates 88.89
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 77.8 at 1.50, 5.13; equal 102.1 at 2.38. Filter's best 91.4 at 1.50, 5.13, test there 72.5; equal 107.8 at 2.78, test 98.8; least of the worse half 91.4, equal 107.8
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 73.9 at 1.50, 5.13; equal 101.8 at 1.50. Filter's best 86.8 at 1.50, 5.13, test there 68.1; equal 103.0 at 2.78, test 100.8; least of the worse half 86.8, equal 103.0
+
+a0220, leak as drawn 0.14: clay 70.9, 77.2, 61.9; loam 71.8, 78.5, 61.8 (whole, filter, test); with loam England 6.70, Wales 18.80, Scotland 60.21, slope 0.56, thinning 0.49, down 0.15, place -0.42, dates 81.64
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 44.9 at 1.50, 5.13; equal 64.7 at 2.04. Filter's best 43.6 at 1.75, 5.13, test there 46.3; equal 63.3 at 3.77, test 69.7; least of the worse half 45.7, equal 65.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 43.2 at 1.50, 5.13; equal 64.2 at 1.50. Filter's best 42.3 at 1.50, 5.13, test there 44.5; equal 65.4 at 2.78, test 61.8; least of the worse half 44.5, equal 65.4
+
+a0260, leak as drawn 0.25: clay 82.2, 87.8, 74.7; loam 87.7, 92.7, 81.8 (whole, filter, test); with loam England 6.10, Wales 21.56, Scotland 66.89, slope 0.90, thinning 0.51, down 0.42, place 0.31, dates 76.81
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 71.8 at 2.04, 5.13; equal 81.3 at 3.77. Filter's best 73.4 at 2.04, 5.13, test there 70.3; equal 80.1 at 5.13, test 85.5; least of the worse half 73.4, equal 81.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 72.7 at 1.50, 5.13; equal 82.4 at 2.78. Filter's best 73.4 at 1.50, 5.13, test there 71.4; equal 86.0 at 2.78, test 77.1; least of the worse half 73.4, equal 86.0
+
+a0300, leak as drawn 0.08: clay 111.5, 113.1, 112.1; loam 111.4, 113.8, 108.7 (whole, filter, test); with loam England 1.77, Wales 7.48, Scotland 7.56, slope 0.00, thinning 0.51, down 0.08, place 6.55, dates 86.47
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 142.2 at 0.44, 0.44; equal 142.2 at 0.44. Filter's best 158.8 at 0.44, 0.81, test there 166.1; equal 161.2 at 0.44, test 132.4; least of the worse half 159.5, equal 161.2
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 146.0 at 0.44, 0.44; equal 146.0 at 0.44. Filter's best 158.8 at 0.44, 0.81, test there 171.3; equal 161.6 at 0.44, test 138.5; least of the worse half 161.6, equal 161.6
+
+a0340, leak as drawn 0.17: clay 144.0, 151.2, 131.6; loam 144.9, 151.8, 132.5 (whole, filter, test); with loam England 10.50, Wales 32.25, Scotland 78.35, slope 0.70, thinning 0.55, down 0.13, place -5.45, dates 89.37
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 128.1 at 5.13, 5.13; equal 128.1 at 5.13. Filter's best 129.9 at 2.78, 5.13, test there 124.0; equal 131.3 at 5.13, test 120.5; least of the worse half 129.9, equal 131.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 127.3 at 5.13, 5.13; equal 127.3 at 5.13. Filter's best 127.7 at 5.13, 5.13, test there 121.9; equal 127.7 at 5.13, test 121.9; least of the worse half 127.7, equal 127.7
+
+b0020, leak as drawn 4.20: clay 35.9, 37.8, 36.7; loam 65.4, 66.0, 61.1 (whole, filter, test); with loam England 2.54, Wales 16.74, Scotland 35.56, slope 0.99, thinning 0.60, down 0.08, place -3.11, dates 54.59
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 56.6 at 2.78, 5.13; equal 61.5 at 3.24. Filter's best 56.1 at 3.24, 5.13, test there 56.6; equal 59.3 at 5.13, test 69.0; least of the worse half 56.6, equal 61.9
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 56.7 at 2.78, 5.13; equal 62.4 at 2.78. Filter's best 57.2 at 2.78, 5.13, test there 54.7; equal 59.3 at 5.13, test 70.9; least of the worse half 57.2, equal 66.6
+
+b0060, leak as drawn 2.82: clay 343.9, 288.6, 475.6; loam 322.6, 263.5, 426.7 (whole, filter, test); with loam England 0.72, Wales 3.58, Scotland 2.77, slope 0.00, thinning 0.58, down 1.73, place 2.98, dates 61.84
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 70.8 at 0.44, 0.44; equal 70.8 at 0.44. Filter's best 63.4 at 0.44, 5.13, test there 106.1; equal 70.7 at 0.44, test 79.2; least of the worse half 79.2, equal 79.2
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 64.5 at 0.44, 5.13; equal 67.9 at 0.44. Filter's best 52.5 at 0.44, 5.13, test there 105.3; equal 64.8 at 0.44, test 79.1; least of the worse half 79.1, equal 79.1
+
+b0100, leak as drawn 3.24: clay 69.9, 72.7, 66.4; loam 100.7, 104.1, 96.6 (whole, filter, test); with loam England 3.06, Wales 19.37, Scotland 46.00, slope 1.31, thinning 0.60, down 0.02, place -1.36, dates 55.56
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 96.8 at 2.78, 5.13; equal 101.1 at 3.24. Filter's best 98.9 at 2.78, 5.13, test there 95.2; equal 102.7 at 4.40, test 106.8; least of the worse half 98.9, equal 103.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 96.7 at 2.78, 5.13; equal 101.3 at 2.78. Filter's best 99.1 at 2.78, 5.13, test there 94.7; equal 105.9 at 2.78, test 96.5; least of the worse half 99.1, equal 105.9
+
+b0140, leak as drawn 2.78: clay 45.8, 45.5, 44.9; loam 56.5, 57.0, 55.8 (whole, filter, test); with loam England 1.40, Wales 11.18, Scotland 20.86, slope 1.13, thinning 0.53, down 0.69, place -2.30, dates 42.51
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 32.5 at 0.51, 5.13; equal 54.2 at 2.38. Filter's best 35.2 at 0.51, 4.40, test there 34.6; equal 55.1 at 1.75, test 59.7; least of the worse half 35.2, equal 56.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 32.2 at 0.44, 5.13; equal 54.9 at 1.50. Filter's best 31.7 at 0.44, 5.13, test there 33.1; equal 52.4 at 1.50, test 61.3; least of the worse half 33.1, equal 56.7
+
+c0030, leak as drawn 0.86: clay 23.0, 31.3, 17.1; loam 35.9, 42.5, 28.3 (whole, filter, test); with loam England 1.97, Wales 12.72, Scotland 28.42, slope 0.48, thinning 0.50, down 0.10, place 3.47, dates 66.18
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 16.6 at 0.44, 5.13; equal 28.6 at 2.04. Filter's best 22.9 at 0.44, 5.13, test there 15.8; equal 33.0 at 2.38, test 28.6; least of the worse half 22.9, equal 33.0
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 16.5 at 0.44, 5.13; equal 32.2 at 1.50. Filter's best 22.9 at 0.44, 5.13, test there 15.9; equal 37.6 at 1.50, test 31.3; least of the worse half 22.9, equal 37.6
+
+c0070, leak as drawn 1.34: clay 27.3, 31.0, 24.6; loam 39.8, 42.5, 36.6 (whole, filter, test); with loam England 1.83, Wales 11.70, Scotland 29.28, slope 0.68, thinning 0.53, down 0.06, place 2.57, dates 61.84
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 23.5 at 0.44, 5.13; equal 34.7 at 3.24. Filter's best 28.3 at 0.44, 5.13, test there 23.0; equal 35.6 at 3.24, test 36.0; least of the worse half 28.3, equal 36.0
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 23.1 at 0.44, 5.13; equal 37.2 at 2.78. Filter's best 27.9 at 0.44, 5.13, test there 23.5; equal 34.5 at 2.78, test 43.3; least of the worse half 27.9, equal 42.6
+
+c0110, leak as drawn 4.51: clay 20.9, 27.9, 18.9; loam 50.2, 59.8, 37.9 (whole, filter, test); with loam England 2.80, Wales 17.33, Scotland 22.95, slope 0.44, thinning 0.42, down 0.74, place 2.00, dates 74.40
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 49.9 at 3.24, 2.78; equal 50.1 at 2.78. Filter's best 58.4 at 0.44, 5.13, test there 41.1; equal 59.1 at 2.78, test 37.2; least of the worse half 58.4, equal 59.1
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 50.1 at 2.78, 2.78; equal 50.1 at 2.78. Filter's best 59.5 at 2.78, 2.78, test there 37.2; equal 59.5 at 2.78, test 37.2; least of the worse half 59.5, equal 59.5
+
+d0000, leak as drawn 2.24: clay 18.2, 13.0, 25.8; loam 36.6, 30.4, 42.9 (whole, filter, test); with loam England 1.64, Wales 12.10, Scotland 24.07, slope 1.00, thinning 0.32, down 0.23, place -3.01, dates 54.11
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 23.5 at 1.11, 5.13; equal 33.7 at 2.78. Filter's best 22.1 at 1.11, 5.13, test there 24.8; equal 28.2 at 2.78, test 42.2; least of the worse half 24.5, equal 36.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 22.5 at 1.50, 5.13; equal 37.4 at 1.50. Filter's best 21.8 at 1.50, 5.13, test there 23.3; equal 38.9 at 2.78, test 43.7; least of the worse half 23.3, equal 39.7
+
+d0040, leak as drawn 2.87: clay 16.0, 19.0, 16.9; loam 40.1, 45.5, 33.0 (whole, filter, test); with loam England 2.96, Wales 14.66, Scotland 33.88, slope 0.51, thinning 0.52, down 0.23, place 1.00, dates 73.43
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 39.5 at 5.13, 5.13; equal 39.5 at 5.13. Filter's best 44.5 at 1.50, 5.13, test there 33.7; equal 44.7 at 5.13, test 33.9; least of the worse half 44.5, equal 44.7
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 39.4 at 5.13, 5.13; equal 39.4 at 5.13. Filter's best 44.5 at 1.50, 5.13, test there 33.7; equal 44.7 at 5.13, test 33.1; least of the worse half 44.5, equal 44.7
+
+d0080, leak as drawn 2.82: clay 22.5, 22.9, 24.4; loam 50.4, 54.5, 46.3 (whole, filter, test); with loam England 2.65, Wales 17.58, Scotland 36.79, slope 0.75, thinning 0.54, down 0.25, place -0.74, dates 59.90
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 44.6 at 2.78, 5.13; equal 45.4 at 5.13. Filter's best 41.5 at 5.13, 5.13, test there 51.6; equal 41.5 at 5.13, test 51.6; least of the worse half 45.3, equal 49.0
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 44.6 at 2.78, 5.13; equal 49.4 at 5.13. Filter's best 41.6 at 5.13, 5.13, test there 62.7; equal 41.6 at 5.13, test 62.7; least of the worse half 45.3, equal 54.8
+
+d0120, leak as drawn 1.90: clay 17.6, 18.5, 18.0; loam 30.7, 32.7, 28.9 (whole, filter, test); with loam England 1.83, Wales 12.28, Scotland 24.42, slope 0.81, thinning 0.41, down 0.21, place -0.24, dates 51.21
+  two leaks: filter half passes 0 of 289 pairs, then the test half 0; equal leaks 0 of 17. Best whole 18.2 at 1.29, 5.13; equal 31.0 at 2.04. Filter's best 20.2 at 0.81, 5.13, test there 15.9; equal 33.3 at 2.04, test 28.2; least of the worse half 20.2, equal 33.3
+  the mixed names with the grit, five leaks: filter half passes 0 of 25 pairs, then the test half 0; equal leaks 0 of 5. Best whole 18.0 at 0.81, 5.13; equal 31.5 at 1.50. Filter's best 19.7 at 0.81, 5.13, test there 16.3; equal 34.4 at 1.50, test 28.4; least of the worse half 19.7, equal 34.4
+
+between the nodes: marks read from leaks 1, 3 and 5 alone, less those grown at 2 and 4, root mean square (slope, thinning, water down and amounts by log)
+  England 0.03, Wales 0.04, Scotland 0.02, slope 0.04, thinning 0.03, down 0.02, place 0.64, dates 1.94
+mark by mark, the three: change for a doubling of the grit's leak | of the old rocks' (percent, or points for place and dates); pairs it lets in alone on both halves, %, and equal leaks, %; of those, old over grit, least and most
+  England: -10.6 | -6.5; 75, equal 75; 0.09 to 11.7
+  Wales: -2.0 | -21.4; 3, equal 4; 0.86 to 11.7
+  Scotland: -14.4 | -4.4; 60, equal 57; 0.10 to 11.7
+  slope: +17.5 | +0.8; 35, equal 35; 0.22 to 11.7
+  thinning: -4.2 | -3.4; 40, equal 45; 0.10 to 11.7
+  down: -0.4 | -0.2; 90, equal 88; 0.09 to 11.7
+  place: -1.4 | +0.8; 65, equal 76; 0.34 to 11.7
+  dates: -7.2 | -0.9; 85, equal 84; 0.09 to 11.7
+mark by mark, all 23, middle: change for a doubling of the grit's leak | of the old rocks' (percent, or points for place and dates); pairs it lets in alone on both halves, %, and equal leaks, %; of those, old over grit, least and most
+  England: -8.2 | -1.9; 50, equal 50; 0.09 to 11.7
+  Wales: -1.2 | -16.1; 1, equal 1; 0.86 to 11.7
+  Scotland: -10.8 | -2.8; 29, equal 27; 0.09 to 11.7
+  slope: +3.1 | +0.7; 35, equal 36; 0.09 to 11.7
+  thinning: -0.8 | -0.1; 6, equal 7; 0.10 to 11.7
+  down: -0.0 | -0.0; 61, equal 61; 0.09 to 11.7
+  place: -1.5 | +0.3; 41, equal 41; 0.09 to 11.7
+  dates: -4.8 | -0.7; 94, equal 94; 0.09 to 11.7
+  d0031, by rock, five leaks: least of the worse half 13.8 at 0.81 and 5.13, whole 10.4; pairs that pass both halves 1
+  d0031, by border, Wales and the rest, five leaks: least of the worse half 6.9 at 1.50 and 5.13, whole 5.1; pairs that pass both halves 3
+    shale, England, 40 fifths: deep bog mapped 6.4 %, at the best pair 5.2, at 1.5 for both 18.2
+    shale, Wales, 430 fifths: deep bog mapped 6.3 %, at the best pair 6.3, at 1.5 for both 17.0
+    shale, Scotland, 43 fifths: deep bog mapped 31.8 %, at the best pair 12.7, at 1.5 for both 44.5
+    other, England, 76 fifths: deep bog mapped 18.6 %, at the best pair 14.8, at 1.5 for both 8.8
+    other, Wales, 74 fifths: deep bog mapped 7.0 %, at the best pair 8.7, at 1.5 for both 8.7
+    other, Scotland, 243 fifths: deep bog mapped 31.9 %, at the best pair 42.9, at 1.5 for both 31.4
+  d0083, by rock, five leaks: least of the worse half 10.5 at 0.44 and 5.13, whole 9.2; pairs that pass both halves 3
+  d0083, by border, Wales and the rest, five leaks: least of the worse half 6.0 at 0.44 and 5.13, whole 3.7; pairs that pass both halves 3
+    shale, England, 40 fifths: deep bog mapped 6.4 %, at the best pair 1.1, at 1.5 for both 18.1
+    shale, Wales, 430 fifths: deep bog mapped 6.3 %, at the best pair 4.0, at 1.5 for both 14.3
+    shale, Scotland, 43 fifths: deep bog mapped 31.8 %, at the best pair 13.2, at 1.5 for both 42.2
+    other, England, 76 fifths: deep bog mapped 18.6 %, at the best pair 12.3, at 1.5 for both 8.1
+    other, Wales, 74 fifths: deep bog mapped 7.0 %, at the best pair 9.4, at 1.5 for both 5.9
+    other, Scotland, 243 fifths: deep bog mapped 31.9 %, at the best pair 39.9, at 1.5 for both 30.0
+  d0064, by rock, five leaks: least of the worse half 16.6 at 1.50 and 5.13, whole 13.9; pairs that pass both halves 0
+  d0064, by border, Wales and the rest, five leaks: least of the worse half 13.3 at 1.50 and 5.13, whole 13.0; pairs that pass both halves 1
+    shale, England, 40 fifths: deep bog mapped 6.4 %, at the best pair 8.1, at 1.5 for both 16.3
+    shale, Wales, 430 fifths: deep bog mapped 6.3 %, at the best pair 10.2, at 1.5 for both 21.9
+    shale, Scotland, 43 fifths: deep bog mapped 31.8 %, at the best pair 19.3, at 1.5 for both 57.2
+    other, England, 76 fifths: deep bog mapped 18.6 %, at the best pair 14.2, at 1.5 for both 14.2
+    other, Wales, 74 fifths: deep bog mapped 7.0 %, at the best pair 9.5, at 1.5 for both 9.5
+    other, Scotland, 243 fifths: deep bog mapped 31.9 %, at the best pair 45.9, at 1.5 for both 45.9
+
+== SPLIT=shale rivers
+d0031, other: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.50, 0.64, 0.94, 1.65, 2.99 mm a day; bare ground 0.41, 0.76, 1.40, 2.48, 3.80; peat on 79, 78, 71, 53, 30 %. The rivers' 1.47 is met at a leak of 2.38, the most, 1.97, at 3.22
+d0031, shale: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.47, 0.64, 1.00, 1.71, 3.16 mm a day; bare ground 0.43, 0.79, 1.44, 2.50, 3.82; peat on 64, 62, 56, 45, 22 %. The rivers' 1.47 is met at a leak of 2.25, the most, 1.97, at 3.10
+  region of 1 pairs; under the most: 0
+  region of 1 pairs; under the rivers' own middle: 0
+d0083, other: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.27, 0.36, 0.65, 1.47, 3.21 mm a day; bare ground 0.44, 0.82, 1.50, 2.65, 4.04; peat on 85, 80, 67, 49, 22 %. The rivers' 1.47 is met at a leak of 2.78, the most, 1.97, at 3.31
+d0083, shale: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.29, 0.41, 0.75, 1.61, 3.36 mm a day; bare ground 0.44, 0.82, 1.50, 2.62, 3.96; peat on 76, 71, 60, 42, 16 %. The rivers' 1.47 is met at a leak of 2.51, the most, 1.97, at 3.15
+  region of 18 pairs; under the most: 1, old over grit 6.31 to 6.31, old at most 2.78, grit at most 0.44; equal leaks 0
+  region of 18 pairs; under the rivers' own middle: 0
+d0064, other: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.40, 0.53, 0.81, 1.52, 2.96 mm a day; bare ground 0.44, 0.82, 1.50, 2.66, 4.04; peat on 82, 81, 78, 68, 42 %. The rivers' 1.47 is met at a leak of 2.65, the most, 1.97, at 3.36
+d0064, shale: winter water down at 0.44, 0.81, 1.50, 2.78, 5.13: 0.37, 0.57, 0.93, 1.70, 2.95 mm a day; bare ground 0.44, 0.82, 1.50, 2.64, 3.98; peat on 60, 60, 59, 51, 36 %. The rivers' 1.47 is met at a leak of 2.31, the most, 1.97, at 3.17
+  region of 0 pairs; under the most: 0
+  region of 0 pairs; under the rivers' own middle: 0
+
+== SPLIT=shale full
+come through on the sample: d0031, d0083
+full-d0031-0.npz 220 s
+full-d0083-0.npz 210 s
+full-d0031-1.npz 220 s
+full-d0083-1.npz 213 s
+full-d0031-2.npz 219 s
+full-d0083-2.npz 212 s
+
+== SPLIT=shale whole
+d0031, seed 0, all the ground: filter half passes 3 of 25 pairs, then the test half 3; equal leaks 0 of 5. Best whole 9.1 at 0.81, 5.13; equal 21.6 at 1.50. Filter's best 10.9 at 0.81, 5.13, test there 8.0; equal 26.1 at 1.50, test 17.6; least of the worse half 10.9, equal 26.1. REGION other 0.44 to 1.50, shale 5.13 to 5.13; shale over other 3.41 to 11.66, middle 6.31; shale less other +3.63 to +4.69
+    at its best 0.81, 5.13: England 1.78, Wales 5.42, Scotland 25.75, slope 0.61, thinning 0.36, down 0.26, place 3.12, dates 61.84
+d0031, seed 1, all the ground: filter half passes 3 of 25 pairs, then the test half 3; equal leaks 0 of 5. Best whole 9.0 at 1.50, 5.13; equal 22.7 at 1.50. Filter's best 11.5 at 0.81, 5.13, test there 8.9; equal 26.7 at 1.50, test 17.5; least of the worse half 11.5, equal 26.7. REGION other 0.44 to 1.50, shale 5.13 to 5.13; shale over other 3.41 to 11.66, middle 6.31; shale less other +3.63 to +4.69
+    at its best 1.50, 5.13: England 1.66, Wales 5.46, Scotland 23.63, slope 0.62, thinning 0.33, down 0.30, place 2.07, dates 58.45
+d0031, seed 2, all the ground: filter half passes 3 of 25 pairs, then the test half 3; equal leaks 0 of 5. Best whole 9.3 at 0.81, 5.13; equal 22.7 at 1.50. Filter's best 10.8 at 0.81, 5.13, test there 8.1; equal 27.1 at 1.50, test 18.4; least of the worse half 10.8, equal 27.1. REGION other 0.44 to 1.50, shale 5.13 to 5.13; shale over other 3.41 to 11.66, middle 6.31; shale less other +3.63 to +4.69
+    at its best 0.81, 5.13: England 1.83, Wales 5.47, Scotland 25.93, slope 0.60, thinning 0.37, down 0.25, place 2.99, dates 63.29
+  d0031: both halves and the whole, on every seed: 3 of 25 pairs, equal 0 of 5
+     shale 0.4 0.8 1.5 2.8 5.1
+  other 0.44  .   .   .   .   # 
+  other 0.81  .   .   .   .   # 
+  other 1.50  .   .   .   .   # 
+  other 2.78  .   .   .   .   . 
+  other 5.13  .   .   .   .   . 
+d0083, seed 0, all the ground: filter half passes 4 of 25 pairs, then the test half 4; equal leaks 0 of 5. Best whole 4.1 at 0.44, 5.13; equal 21.3 at 1.50. Filter's best 5.2 at 0.44, 5.13, test there 5.4; equal 25.6 at 0.81, test 18.7; least of the worse half 5.4, equal 25.6. REGION other 0.44 to 0.81, shale 2.78 to 5.13; shale over other 3.41 to 11.66, middle 6.31; shale less other +1.96 to +4.69
+    at its best 0.44, 5.13: England 1.63, Wales 4.29, Scotland 23.39, slope 0.74, thinning 0.21, down 0.27, place 2.87, dates 62.32
+d0083, seed 1, all the ground: filter half passes 3 of 25 pairs, then the test half 3; equal leaks 0 of 5. Best whole 3.4 at 0.44, 5.13; equal 18.1 at 1.50. Filter's best 4.6 at 0.44, 5.13, test there 3.5; equal 23.6 at 0.81, test 17.9; least of the worse half 4.6, equal 23.6. REGION other 0.44 to 0.81, shale 2.78 to 5.13; shale over other 6.31 to 11.66, middle 6.31; shale less other +2.34 to +4.69
+    at its best 0.44, 5.13: England 1.76, Wales 4.70, Scotland 25.43, slope 0.69, thinning 0.21, down 0.28, place 3.07, dates 64.25
+d0083, seed 2, all the ground: filter half passes 4 of 25 pairs, then the test half 4; equal leaks 0 of 5. Best whole 4.0 at 0.44, 5.13; equal 19.3 at 1.50. Filter's best 5.7 at 0.44, 5.13, test there 3.6; equal 24.3 at 0.81, test 17.8; least of the worse half 5.7, equal 24.3. REGION other 0.44 to 0.81, shale 2.78 to 5.13; shale over other 3.41 to 11.66, middle 6.31; shale less other +1.96 to +4.69
+    at its best 0.44, 5.13: England 1.72, Wales 4.78, Scotland 24.11, slope 0.76, thinning 0.18, down 0.28, place 2.82, dates 64.25
+  d0083: both halves and the whole, on every seed: 3 of 25 pairs, equal 0 of 5
+     shale 0.4 0.8 1.5 2.8 5.1
+  other 0.44  .   .   .   #   # 
+  other 0.81  .   .   .   .   # 
+  other 1.50  .   .   .   .   . 
+  other 2.78  .   .   .   .   . 
+  other 5.13  .   .   .   .   . 
+
+== wells
+spread of a hill's middle, as a ratio (one standard deviation) | hills a rock for gaps of 1.25, 1.5, 2, 2.5, 3, 4, 6 times | what 9 hills a rock must show
+  1.5 | [42, 14, 6, 4, 3, 3, 2] | 1.4 times
+  2 | [120, 37, 14, 8, 6, 4, 3] | 1.8 times
+  2.5 | [210, 64, 23, 14, 10, 7, 5] | 2.1 times
+  3.25 | [346, 106, 37, 22, 15, 10, 7] | 2.6 times
+  4 | [478, 146, 51, 30, 21, 14, 9] | 3.1 times
+  5 | [644, 196, 68, 39, 28, 18, 11] | 3.8 times
