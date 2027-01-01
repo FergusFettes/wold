@@ -1,0 +1,32 @@
+issue: 18
+status: building
+question: "Round 4 found that the growth law averages in a water table metres down whenever the layer under mineral ground runs empty. With that reading mended, and the water answering to the peat that grows, where does wold grow bog? An experiment: no default changed"
+seen before this was written: "water_why_read.txt: the same mend as a replay, in which water did not answer, with no rot for the empty time. Deep bog 30 % of all ground, England 7.3, Scotland 70, the 400 to 700 mm band 39"
+arms:  # one steady leak for all Britain, no peat law, no kinds of ground; all else as error_bars.yaml's third round; 7,971 squares, streams by hollows, seed 0, 10 steps, 10 years
+  R0: "the water as the law reads it now"
+  R1: "no month read deeper than 0.35 m, the foot of the layer, or the peat's own foot where that is deeper. On mineral ground too"
+  R2, the judged arm: >
+    R1, and old peat rots at the rate of air, OXIC, for the share of months whose mean is deeper than that: the count `_exposure` makes for a bog. Mineral ground gets the same count by months, in place of `_exposure`'s all or nothing by the year's mean,
+    for thin peat on an empty layer is in air just as a bog's is, and a yearly mean is what round 4 found false. A month empty for a day counts whole, so the rot is overtold
+  leaks: "0.4, 0.7 and 1.2 mm a day. 1.2 is the top of what the clay wells leave. No other, whatever comes"
+  besides: "R2 at 0.7 with seeds 1 and 2; with the cap, and the depth that counts as empty, at 0.5 m; and with the empty time told by the day and not by whole months, from how deep the month's mean is beside the table's own depth. The last is mine, beside and not judged: it bounds the overtold rot"
+marks for R2 at 0.7, each in all three seeds:  # the coordinator's, but Wales, which is added
+  England: "deep bog 2.3 to 4.5 % (3.4 mapped)"
+  400 to 700 mm: "over 5.2 % (10.3 mapped). No top was set; over 15.5, half as much again as is mapped, it is called overgrown"
+  Scotland: "under 30 % (23.0 mapped)"
+  Wales: "9 % or less (4.5 mapped)"
+  place: "squares right in equal amount no worse than R0's at like amounts of deep bog: 0 or more. By a line between R0's leaks; where R0 never grows as much, at the largest amount that both sets of leaks reach; where there is none, beside R0's arm that grows most, and said so"
+  the layer's depth: "the cap at 0.5 m moves no mark from pass to fail or back, and all deep bog by under 2 points. Else 0.35 m makes the result"
+if Scotland fails and England passes: "the false reading hid a fault in Scotland. Which one is looked for in this arm's own ground, wrong beside right at like spare rain: by slope, yearly warmth, water in the growing season, and water leaving over and sideways; beside Scotland's 43 % near but too slow in round 4"
+told beside: "dated peats in time, loose ground, slopes under 0.05, water under the bogs as read and by year, growing season and summer"
+forecast, deep bog % of all, England, Wales, Scotland:
+  R0: "13.9, 11.5, 8.5 at 0.4, 0.7, 1.2; the first two known"
+  R1: "36, 32, 25 at the three leaks; at 0.7 England 8, Wales 25, Scotland 73, the band 43. Water that answers adds a little to the replay"
+  R2: "26, 20, 14; at 0.7 England 3.5, Wales 17, Scotland 47, the band 17"
+  marks: "England PASSES, the band passes and is overgrown, Scotland FAILS, Wales FAILS, place FAILS by 2 points: new bog goes to wet Scotland wherever it lies"
+  the cap at 0.5: "all 18, England 3.1. Passes"
+  by the day: "all 26, England 5"
+  seeds: "within 0.5 point of each other in all deep bog"
+  dates: "R0 56, R1 88, R2 75 % in time"
+  water under deep bogs: "growing season 16 to 18 cm in every arm"
+  in Scotland: "wrong ground is steeper than right at like spare rain, and no colder or wetter: slope, and the water that stays though most of it runs off the top"

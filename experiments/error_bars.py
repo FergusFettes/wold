@@ -98,9 +98,11 @@ def prepare(path, store, out):
     print(f"{len(s):,} squares, {np.isin(s, q['square']).sum():,} of the sample; {there.sum():,} fifths; {lost.sum()} without the grids of sun; {len(near)} dated peats, {len(base)} bases")
 
 
-def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100, told=None):
+def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100, told=None, cap=0.0, empty=""):
     """Peat, m, (centuries, rows): the k-th fifths of squares i under inputs v, a value a row, and leaks, mm a day. `peat.bogs` with a layer in all soil; what differs by row is given by row.
-    `told`: a list, which is given each century's water, m down (years, rows, 12), its air, and its books, mm a year (rows; rain, caught, evaporated, left by any way)."""
+    `told`: a list, which is given each century's water, m down (years, rows, 12), its air, and its books, mm a year (rows; rain, caught, evaporated, left by any way).
+    `cap`: m; no month's water is read deeper than this or the peat, whichever is deeper (reading.yaml). 0 reads it as it is. `empty`: old peat, on mineral ground too, rots as in air for the share of time in which the
+    layer is empty: `months`, every month whose mean is under that depth, whole; `time`, the part of the month that such a mean tells of, from how deep the table stands."""
     n = len(i)
     one, texture = np.ones((n, 1)), g["texture"][i][:, None]
     p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, texture, bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k] * v.get("nearer", 1.0), slope=g["tan"][i, k][:, None],
@@ -135,14 +137,21 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100, told=None):
             tas, pr, pet = air(age)
             pet = pet * np.where(was[0] >= peat.BOG_M, v["thirst_bog"], v["thirst_ground"])[:, None]
             m = {"tas": tas, "pr": pr, "pet": pet}
-            if told is None:
-                water = np.stack([e.year(peat.weather(m, 1, rng))["water_depth"][:, :, 0].mean(-1) for _ in range(years)])
-            else:
-                books = e.books[0].copy()
-                months = np.stack([e.year(peat.weather(m, 1, rng))["water_depth"][:, :, 0] for _ in range(years)])
-                water = months.mean(-1)
+            books, air_share, months = e.books[0].copy(), None, []
+            deepest = np.maximum(cap, was[0])[:, None]
+            part_empty = np.zeros(n)
+            for _ in range(years):
+                months.append(e.year(peat.weather(m, 1, rng))["water_depth"][:, :, 0])
+                if empty == "time":
+                    table = (100 - e.state["table"] / (1000 * e._yield)).reshape(n, 1)
+                    part_empty += np.clip((months[-1][0] - deepest) / np.maximum(table - deepest, 1e-3), 0, 1).mean(-1) / years
+            months = np.stack(months)
+            water = (np.minimum(months, deepest) if cap else months).mean(-1)
+            if empty:
+                air_share = (part_empty if empty == "time" else (months[:, 0] > deepest).mean((0, -1)))[None]
+            if told is not None:
                 told.append((months[:, 0], tas, (e.books[0] - books)[:, :4] / years))
-            was = np.maximum(peat.thicken(was, water, tas.mean(-1), every, gathers=tas.max(-1) <= v["warm_limit"]) - v["washed"] / 1000 / peat.DENSITY * every, 0)
+            was = np.maximum(peat.thicken(was, water, tas.mean(-1), every, gathers=tas.max(-1) <= v["warm_limit"], exposed=air_share) - v["washed"] / 1000 / peat.DENSITY * every, 0)
             floor = sealed(was) if two else {"perch_leak": (leak * (1 - (1 - v["thin"]) * np.minimum(was[0] / THIN_M, 1)))[:, None]}
             e.places = replace(e.places, slab_k=side(age - every), **floor)
             e.reshape(bog=(was >= peat.BOG_M)[..., None], **peat.ground(was, peat.SOIL_M, texture))
