@@ -1,0 +1,22 @@
+question: "do rivers on old Welsh shale carry more water days after rain than rivers on Millstone Grit?"
+status: building; a lead at most
+a rule reopened: "the gauges were logged as used for the last time for leaks (leak_outsider.yaml, seventh round). The coordinator reopened them for one reading of a new question, a difference between two rocks and not the size of a leak"
+why: "with a sourced soil wold fills the wet mudstone hills of both nations; the maps have that peat in England and not in Wales (wet_clay.yaml, exp/leak-rivals 2511138). England's are mostly Millstone Grit, Wales's old shale. To part them wold needs some 4 mm a day down through the shale and under 2 through the grit"
+order: "live, count, power; no flow is opened in any of them. Flow is read only if all three let it, by marks pushed after them and before it"
+live, can 4 under shale stand beside the seventh round:
+  most allowed: "old hard rock, 19 basins: 3.75, 2.85, 2.46 and 1.97 mm a day on days 3, 5, 7 and 10 of winter falls, the 95 % end raised by 15 %. Old shale is part of that group, not all of it. 1.76 was for all 32 basins"
+  how: "the seventh round's made-up river, 8 skies of 20 years, layers of 15 to 80 mm, waits of 0 to 45 days. A share of the basin leaks 4, the rest 0.5"
+  what the idea needs: "4 under half the basin or more. The maps have deep peat on 2 to 4 % of wet Welsh shale with 600 to 1,500 mm to spare, so there is no peat there to hold a leak back"
+  verdict: "if 4 may lie under less than half the basin at every layer and wait, by both rains, it cannot live and no flow is read. If it may at some, the reading goes on for those"
+  wold's own books: "the seventh round's allowed bare ground up to 5.9 mm a day in c0106 on this rock. There wold's peat holds the leak on much of the ground, and its months even out the rain. That excuse is not open to shale the map shows bare"
+count:
+  gauges: "NRFA building gauges with daily flow already on disk. river_leak.yaml's Environment Agency gauges are England only, so they hold no Welsh shale, and two makers would differ by maker as well as by rock"
+  first rule: "over half the basin on the rock; over 700 mm to spare; natural by the archive's code or a benchmark; open water 1 % or less; towns 3 % or less; 10 km2 or more; no square in a box round Plynlimon, Coalburn, Allt a' Mharcaidh or Eddleston"
+  widened once, if under 8 of either rock or under 8 pairs: "over two fifths on the rock; over 500 mm to spare; the code let go, but open water 0.3 % or less, as the archive's short code does not say which basins have reservoirs"
+  pairs: "one shale with one grit basin, alike within 300 mm to spare, 3 degrees of slope, 120 m of height and 10 points of mapped peat. Peat makes rivers quick by itself"
+  stop: "under 8 of either rock, or under 8 pairs, by both rules: the gauges cannot tell"
+power: "the gap 4 less 2 makes, over the spread between basins on old hard rock, one-sided at 5 %. Basins are taken as standing alone, which flatters the odds. Under 60 %: said so, and no flow is read"
+forecast:
+  live: "4 may lie under a quarter to two fifths of a basin, so it cannot live: 75 %. Nearest to living with a thin layer and no wait, or with a wait of 2 to 5 days"
+  count: "shale 8 to 15, grit 2 to 4 by the first rule and 4 to 7 by the second. The gauges cannot tell: 85 %"
+  power: "over 60 % at 8 a side only if the leak lies under half the basin or more"
