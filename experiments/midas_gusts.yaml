@@ -1,0 +1,102 @@
+# Yearly strongest gusts at British lowland MIDAS stations (issue 32).
+# This forecast was committed before any MIDAS test station was delivered to this box or read.
+# Build stations were explored in scratch first (Tier 1, building); that look chose the candidate.
+status: building (build stations scored; forecast above was committed first, for the test look)
+issue: "FergusFettes/wold#32"
+data:
+  source: Met Office MIDAS Open uk-mean-wind-obs, quality-control version 1, dataset version 202607, Open Government Licence v3
+  build_delivery: 110 stations delivered for swarm#49, every one part == "build" in checks/data/midas_split.csv (checked by src_id before a value was read); no test, sealed, Moor House or Cairn Gorm station
+  years: October years (October to September) from hourly reports only (ob_hour_count 1); a year counts when at least 80% of each half-year's hours hold a gust
+  stations: under 250 m, on the wind map (easting to 600 km, northing to 1200 km); hill lift and distance to the sea from OS Terrain 50 and Natural Earth, as in low_gusts.py
+  seen: 50- and 10-year gusts by Gumbel L-moments on the year's strongest gust (hill_pairs.fifty)
+panels: # the same everywhere, build now and test later; the first is the mark panel
+  - 1981-2010 climate (October years 1980-2009), 25 covered years or more. wold's present climate is 1981-2010 for temperature, rain and evaporation, and the wind map is of that age, so gusts are judged on the same years
+  - the same years, 20 or more (fall-back if under ten test stations hold 25)
+  - whole record, 30 or more; whole record, 20 or more; 1999-2024, 20 or more; winters of 1999-2012 beside the NOAA window of low_gusts.yaml
+candidate:
+  rule: storm.fifty_year_gust(x, y, lift, rise=1.10, shelter=0.15), spread unchanged at 0.075; no coast term
+  why: >
+    With no shelter, the geometric mean of observed 50-year gust divided by the prediction
+    at rise 1 is 1.075 for whole records (20 years or more), 1.124 for 1981-2010 (25 or more)
+    and 1.018 for 1999-2024 (20 or more). The frozen rise of 1.10 lies between the whole-record
+    and climate estimates. On whole records the eight stations in hollows imply a lower rise
+    than the rest. We kept the 0.15 shelter cap tried in low_gusts.yaml and omitted the coast
+    term because errors showed no consistent trend with distance inland.
+forecast: # for the test stations, when the librarian delivers them and orch gives the word
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER test   # reads only part == "test"; sealed is refused
+  marks:
+    - mark panel: the candidate's root mean square log error at 50 years is at most 0.10, below the default's on the same stations, and at least 60% of stations are within 10% at both 10 and 50 years
+    - whole record, 20 years or more: the candidate's root mean square log error at 50 years is at most 0.11 and its count within 10% at both periods is not below the default's
+    - the median yearly spread on the mark panel falls between 0.07 and 0.08
+  expected: the candidate puts between 65% and 80% of stations within 10% at both periods, not every station; on build no tried rule holds every station (the best holds 48 of 66 on the whole record), so the every-station mark of check 5.4 is expected to fail again and stays as written there
+  if_it_fails: the default stays at rise 1.04 with no shelter, the candidate stays an option on the grounds, and the era band (implied rises without shelter of 1.018 recent, 1.075 whole record, 1.124 for 1981-2010) is reported beside storm years instead of one number
+
+build_result: # midas_gusts.py on the 110 delivered build stations; Sule Skerry left out (outside the mapped outline)
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  cost: 110 stations, about 4 minutes the first time (extraction and terrain cached in out/), CPU only
+  # Each row: stations, median years, median spread, implied rise (geometric), rms50 default, rms50 candidate, within 10% at both periods default, candidate
+  panels:
+    climate_25: [21, 30, 0.0757, 1.124, 0.113, 0.083, "10/21", "17/21"]
+    climate_20: [29, 29, 0.0734, 1.125, 0.112, 0.082, "14/29", "24/29"]
+    whole_30: [36, 47, 0.0713, 1.070, 0.087, 0.080, "24/36", "30/36"]
+    whole_20: [66, 32, 0.0721, 1.075, 0.104, 0.094, "40/66", "48/66"]
+    modern_1999_2024: [48, 26, 0.0678, 1.018, 0.084, 0.101, "36/48", "26/48"]
+    winters_1999_2012: [39, 14, 0.0724, 1.041, 0.104, 0.108, "25/39", "23/39"]
+  paired:
+    - candidate minus default rms50: -0.030 on the climate panels (90% station bootstrap -0.041 to -0.016), -0.010 on the whole record (-0.020 to -0.000), +0.017 on 1999-2024 (+0.008 to +0.026)
+    - leaving out each 200 km northing band in turn, the candidate stays below the default on the climate and whole-record panels and above it on 1999-2024
+    - the winters of 1999-2012 give the default a mean error of +0.4% here, beside -1.7% for measured winds in low_gusts.yaml: two sources agree on those winters
+  rerun: >
+    Scored again with each winter's coverage counted against its own length (4,392 hours when
+    its February has 29 days) and both caches named by a hash of the delivered files and the
+    split rows. Every panel above came out as first recorded, to the figures shown; the coastal
+    and held-out shelter figures below are from that run's diagnostics.
+  eras: >
+    Requiring both gusts and hourly means to cover at least 80% of each half-year separately
+    leaves 2,577 of 2,588 gust-covered station-years below 250 m. At 23 stations at least 12
+    such October years fall on each side of 1995. For each station we averaged annual maxima
+    within each period and took the log of the later average divided by the earlier one.
+    Across stations the median was -0.058 for gusts and -0.051 for hourly means (about 5.6%
+    and 5.0% lower from 1995). The means of the log ratios were -0.079 and -0.061.
+    Station changes ranged from -17.6% to -1.8% for gusts and -19.7% to +2.6% for hourly means.
+    For the annual median gust-to-mean ratio on hours with mean wind at least 20 knots
+    (at least 20 such pairs per year), the median change was -0.017 and the mean -0.018
+    in log units across 23 stations. Both maxima declined on balance. This comparison
+    cannot separate weather from changes in measurement. Against whole
+    records at Larkhill, Eskdalemuir and Tiree the default sits at -8.7%, -7.9% and +0.6% at
+    50 years on 50 to 52 years. That the whole 10 to 13% gap of the issue is the windier
+    earlier decades those Bulletin 114 curves were drawn from is a hypothesis this median is
+    in line with, not one it settles: it is a median across 23 stations, the curves' own years
+    are not matched station by station here, and how well the curves were read by eye is
+    untested. The sea_wind verdict stands for its own years (1995-2019): ERA5 and its stations
+    are of the calmer era.
+  coast: # candidate mean log error at 50 years by distance to the sea; [stations, mean] per band, then the correlation with log10(distance)
+    climate_25: [[13, -0.019], [1, 0.166], [2, -0.100], [4, -0.057], [1, -0.035], -0.10]  # 0-5, 5-15, 15-30, 30-60, 60+ km
+    whole_20: [[31, 0.013], [6, 0.039], [9, 0.016], [17, -0.010], [3, 0.051], 0.03]
+  shelter_held_out: # rise fitted with each 200 km northing band held out in turn, pooled over the held-out stations
+    # panel: within 10% at both periods with shelter 0, with shelter 0.15, rms50 with shelter 0, with shelter 0.15
+    climate_25: ["14/21", "15/21", 0.088, 0.084]
+    climate_20: ["21/29", "22/29", 0.086, 0.082]
+    whole_30: ["26/36", "28/36", 0.088, 0.082]
+    whole_20: ["42/66", "48/66", 0.103, 0.097]
+    modern_1999_2024: ["35/48", "39/48", 0.085, 0.082]
+    winters_1999_2012: ["25/39", "24/39", 0.107, 0.102]
+  shelter_and_coast: >
+    With the rise fitted on the stations kept in, shelter 0.15 adds stations within 10% at both
+    periods on the held-out bands in five of the six panels and lowers the pooled held-out
+    rms50 in all six; on the winters of 1999-2012 it holds one station fewer (24 of 39 against
+    25) while its rms50 still falls. The stations in hollows ask for the less wind that shelter
+    carries, on the whole record at least: an implied rise of 1.00 at the eight stations of
+    lift under -0.02 against 1.09 at the rest, though only one station of the climate panels
+    sits in a hollow. Against distance to the sea the candidate's leftover error shows none of
+    the fall away from the coast that near_sea would need: on the whole record the band means
+    run from -0.010 to +0.051 in no order, and the correlation with log distance runs from
+    -0.14 to +0.25 by panel. The opt-in coast rule's gains in low_gusts.yaml were its mean
+    lift for a largely coastal panel.
+  decision: >
+    The candidate is frozen for the test look above and can be run in coupled work now through
+    gust_rise=1.10 and gust_shelter=0.15 on MapGround and FineGround. The release default stays
+    at rise 1.04 with no shelter: which era the storm climate should stand for is Fergus's call,
+    and a default change wants the test look first. No rule tried holds every station within
+    10% (best 48 of 66), so check 5.4's mark is not expected to be met station by station;
+    its written verdict is unchanged.

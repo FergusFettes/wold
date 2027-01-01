@@ -601,18 +601,18 @@ rules:
     numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
   strongest gust in 50 years:
     code: [engine.storm.fifty_year_gust, engine.storm.region]
-    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift)  (default);  gust_factor * v_map(x, y) * on_hill(lift) * near_sea(coast_km)  (opt-in coast_km)'
+    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift, shelter=shelter)  (default);  gust_factor * v_map(x, y) * on_hill(lift, shelter=shelter) * near_sea(coast_km)  (opt-in coast_km)'
     status: adapted
     cite: SCI P394 (UK National Annex to BS EN 1991-1-4); BS 6399-2:1997 table 4
     read: source
-    how: a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter behind hills stays off; opt-in coastal exposure from distance to the sea (coast_km) uses BS 6399-2 table 4 (off by default, experiments/low_gusts.yaml)
+    how: a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter of hollows and another rise can be asked for on a ground (gust_shelter, gust_rise; a candidate of rise 1.10 and shelter 0.15 is frozen for a test look, experiments/midas_gusts.yaml); opt-in coastal exposure from distance to the sea (coast_km) uses BS 6399-2 table 4, but quality-controlled station records show no such step with distance (experiments/midas_gusts.yaml)
   coastal exposure for gusts:
     code: [engine.storm.near_sea]
     equation: 'S_b(d) / S_b(100 km), linear in log10(clip(d, 2, 100 km)) through BS 6399-2 table 4 knots at 10 m over country terrain'
     status: adapted
     cite: BS 6399-2:1997 table 4
     read: secondhand
-    how: opt-in multiplier passed via coast_km in fifty_year_gust (1.099 at <=2 km, 1.068 at 10 km, 1.000 at >=100 km); tested on 22 British lowland build stations with explicit wind units (experiments/low_gusts.yaml)
+    how: opt-in multiplier passed via coast_km in fifty_year_gust (1.099 at <=2 km, 1.068 at 10 km, 1.000 at >=100 km); tested on 22 British lowland build stations with explicit wind units (experiments/low_gusts.yaml), and on quality-controlled MIDAS records at 66 lowland build stations, where the leftover error is flat against distance to the sea (experiments/midas_gusts.yaml)
   strongest gust in 50 years, by altitude:
     code: [engine.storm.fifty_year_gust_by_altitude]
     equation: 'G50 = gust_factor * v_map(x, y) * (1 + gust_height * height)'
@@ -648,7 +648,7 @@ rules:
     status: adapted
     cite: Taylor and Lee 1984; Walmsley et al. 1989
     read: source
-    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml). Allowing negative lift down to a chosen loss of mean wind is a prior (shelter, default zero).'
+    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml) Allowing negative lift down to a chosen loss of mean wind (shelter, default zero) is a prior; at MIDAS build stations in hollows it is the direction the records ask for (experiments/midas_gusts.yaml).'
     numbers: {0.25: 'taper of the height map near its border'}
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]

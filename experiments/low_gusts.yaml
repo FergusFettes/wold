@@ -6,7 +6,7 @@ data:
   selection: 49 British stations below 250 m within 3 km of a MIDAS build station. No test or sealed stations.
   downloads: 1577 station-years retrieved for 1993 through 2025. NOAA returned HTTP 404 for 40. No unresolved failures.
   missing_by_usaf: {"031634": "1993-94", "033840": "2003-11", "033730": "1996-2000, 2023-25", "033050": "1993", "030230": "1993-95", "035220": "1993-2000", "037690": "1993-2001"}
-  terrain: OS Terrain 50, 200 m hill lift and 1 km isotropic distance to sea
+  terrain: OS Terrain 50, 200 m hill lift and 1 km isotropic distance to sea (original coast rows at fbf50af, replaced by mapped coastline in cf3db2f)
   period: Require 90710 immediately before 911ff in section 3. Use at least 3500 reporting hours, 150 hourly gusts and at most 300 BUFR records per winter. Require 14 winters.
   explicit: Use AAXX wind indicator 0 or 1 for m/s and 3 or 4 for knots. No eligible stations for the 2003-2024 window.
   measured: Exclude estimated winds (0 and 3) as a sensitivity. At Boulmer on 28 January 2002 the indicator switches from 4 to 0 at 17 UTC and back to 4 at 18 UTC.
@@ -80,7 +80,7 @@ storm_bearings:
     Same selection and quality checks as above.
   columns: [rms50, rms10, within50, within10, within_both]
   downloads: 735 station-years requested, 16 missing as above, 037690 in 2002 has July to September only. No unresolved failures.
-  cost: 49 stations, about 4 minutes including downloads, CPU only, reused cached hill lifts.
+  cost: 49 stations, about 4 minutes including downloads, CPU only, reused cached hill lifts for that run. The script recomputes them.
   measured:
     constant: [0.130, 0.123, 11, 12, 11]
     altitude: [0.157, 0.141, 13, 12, 12]

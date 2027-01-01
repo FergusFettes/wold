@@ -138,6 +138,8 @@ in:
   - experiments/low_gusts.yaml
   - experiments/map_shore.py
   - experiments/map_shore.yaml
+  - experiments/midas_gusts.py
+  - experiments/midas_gusts.yaml
   - experiments/moisture_check.py
   - experiments/month_steps.py
   - experiments/month_steps.yaml

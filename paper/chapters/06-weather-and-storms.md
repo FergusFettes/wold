@@ -36,7 +36,7 @@ The 0.075 is fitted to the curves of three stations in Forestry Commission Bulle
 
 **The wind over low ground is the weak part.** The curves for Larkhill, Eskdalemuir and Tiree, read by eye from an older figure, are 10 to 13 % windier than the model (`checks/c5_4_low_gusts.py`). The building code's rule comes closer at the two inland ones.
 
-Fourteen Dutch and Irish stations by the sea agree with ERA5: they give 0.98 to 1.00 of its value (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher. Small errors matter. Raising the map's wind by 17 % instead of 4 % changes the number of years between damaging gusts on a hill three- to fivefold (`experiments/hill_storms.py`).
+Fourteen Dutch and Irish stations by the sea agree with ERA5: they give 0.98 to 1.00 of its value (`experiments/sea_wind.yaml`). On the outer Atlantic coast two of four stations are 8 to 10 % windier than ERA5, so runs there should also be made with the wind 10 % higher.
 
 *What this leaves out:*
 - Shelter behind hills and the direction of each storm (`GAP 21`). By default a deep glen gets the wind of flat land. One option lets surrounding hills slow the wind. Another replaces the 4 % increase everywhere with up to 10 % near the sea and none from 100 km inland.
