@@ -1,0 +1,20 @@
+# Can the water wold cannot lose leave sideways through the drained subsoil? Hand sums on saved runs and wold's own slopes. Grows nothing. Building squares only, sums only.
+path: >
+  A layer below wold's 0.25 m of soil, of thickness D and speed K, full at the foot of the slope and with the slope's fall as its pull. Rain that gets in over a slope of length L leaves at the foot, so it
+  carries K x D x fall / L a day over the whole slope, or keeps dry the top K x D x fall / (L x rain to lose) of it. L is twice wold's mean way to a stream, as in wold's own slab. Mounding is left out; it adds little at these lengths.
+speeds:  # K x D, m2 a day, 0.25 to 1 m down
+  Pontbren subsoil: {of: "0.018 m a day, middle of 18 in place, shale till, Wales (2-evidence.md)", gives: 0.014}
+  Svartberget: {of: "8.6 m a day at 0.1 m, tenfold less each 0.45 m (hill_speed.yaml), Sweden", gives: 0.76}
+  Llyn Brianne podzol: {of: "cores, B 1.9 m a day, C 1.13 (2-evidence.csv), Wales; 0.3 m of B and 0.45 of C", gives: 1.08}
+  Brianne as a hillside: {of: "the same x 6.1, hillside over cores (Di Prima 2017, CORE_SCALE)", gives: 6.6}
+  Brianne, fastest cores, as a hillside: {of: "5.0 and 4.6 m a day x 6.1", gives: 21.6}
+need: "4 mm a day is the year's water to lose. Less may do: on one leak everywhere bog fell from 66 to 16 % of Welsh fifths between 1.2 and 2.4 mm a day (round 17). Under peat wold's ground takes 1.6 to 2.0 in all. So the path is asked for 2 and for 4"
+rivers: >
+  What stops at once does not show in a river on day 10. A full slope empties its foot-flow in a straight line, as K x fall / pores x days over L. Pores 0.1 (0.03 to 0.2). Steady leak and path together against 1.97 mm a day on day 10, old hard rock.
+ground: cold wet judged squares (400 mm or more, July under 14.0), fifths of 4 to 12 degrees, and fifths where wold has deep bog in both draws
+who: >
+  The path cuts by fall / (L x water to lose). Bog is taken off in that order till Wales has lost 38 %, as in round 17, with round 18's bar: Scotland 19 % or less and England 33 or less. Told beside it: what it takes of bog wold has right.
+verdict:
+  worth growing: a sourced K x D carries 2 mm a day on half or more of Welsh fifths, the rivers allow it at pores of 0.1, and the order passes the bar in both draws
+  none: any of the three fails
+odds: {speeds carry 2 mm a day by cores: 3, as a hillside: 45, rivers allow it at 0.1: 15, the order passes: 7, worth growing: 2}
