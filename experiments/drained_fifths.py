@@ -60,9 +60,13 @@ def score(path, store, ways, countries, *files):
     with np.load(path) as z, np.load(peat_sample.PICKED) as q:
         s = q["square"]
         np.testing.assert_array_equal(z["at"][s], g.at)
-        sun = (z["k_pr"][s] - z["k_sun"][s]).sum(1).astype(float)
+        monthly = z["k_pr"][s] - z["k_sun"][s]
+        sun = monthly.sum(1).astype(float)
+        dry = sum(np.roll(monthly, i, axis=1) for i in range(3)).min(1)
     # Same annual loss as pit_layer.Ground.drained, using each fifth's tangent.
-    spare = sun[:, None] - 365250 * 2.1 * slope / (2 * 140)
+    loss = 365250 * 2.1 * slope / (2 * 140)
+    spare = sun[:, None] - loss
+    quarter = dry[:, None] - loss / 4
     base = blanket.weights(g, False)
     # Fixed-distance fit printed in rock_share.yaml, evaluated with undug streams.
     held = 1 / (1 + np.exp(-(.28438 - 3.83566 * slope + .18929 * g.tight[1])))
@@ -104,6 +108,13 @@ def score(path, store, ways, countries, *files):
                     hit, rain = right(local, t, wet)
                     print(seed, name, on.sum(), np.round([100*t.mean(), *compare(*arrays),
                           100*local.mean(), hit-rain, hit-right(local, t, drained)[1]], 2))
+                    summer = (cap * (quarter[on] > 0)).sum(1)
+                    if summer.sum():
+                        precision, rival = right(summer, t, wet)
+                        print("  quarter cover change leads", np.round([100*summer.mean(), 100*(summer-local).mean(),
+                              precision-rival, precision-right(summer, t, drained)[1]], 2))
+                    else:
+                        print("  quarter no bog")
                     block = local_rank[cut][on]
                     hit, rain = right(block, t, wet)
                     old, rival = right(cap.sum(1), t, wet)

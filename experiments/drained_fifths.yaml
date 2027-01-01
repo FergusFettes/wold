@@ -1,0 +1,78 @@
+issue: 18
+status: building
+decision: >
+  Keep the release rules. On Scottish hills the wettest grown fifths after
+  slope drainage recover about nine points of precision at fixed area.
+  They tie a simpler slope ranking within block uncertainty. The gain depends
+  on where we hold area fixed. The local alternatives miss the mapped amount.
+run: uv run python experiments/drained_fifths.py IN STORE WAYS COUNTRIES warm.npz seeds.npz
+inputs: >
+  British growth and hashes as in blanket.yaml, verified against the archives.
+  Use first texture for till, undug streams for tightness. Only area changes,
+  so reuse the three sun growths with washing, the 14.5 C summer limit,
+  a 0.35 m floor leaking 0.2 mm/day and ageing side speeds of 0.81 m/day
+  from 200 m up and 6 below. Release already uses sun and lacks this bundle.
+  Norway had a single rock and no drift. No Norwegian data used here.
+map: >
+  Part 1 only, peat_map.npz SHA256 prefix 5d787fb1a5f3. The 2022 Welsh
+  map replaced the previous layer in da2c970 after rock_share. This changes
+  the mapped share from 3.51 to 1.82% in Wales and 17.22 to 17.06% in
+  Britain. Compare both arms on this map. As in blanket, Britain and Scotland
+  count 10 cm grown, England and Wales 40 cm against deep peat, excluding
+  36 squares in sealed probe blocks from southern rows. A mapped square
+  has at least half its area in peat. Rows are scored independently.
+method: >
+  Start with each region's total area under the fixed-distance joint fit
+  printed in rock_share.yaml (similar cover to blanket's pits_first).
+  Fill up to the Norway rule's area on each fifth that grew the required
+  depth, in descending order of annual rain less sun evaporation less
+  slope loss. Split the last tie proportionately. Use peat_quarter's
+  upper transmissivity 2.1 m2/day and 140 m path with each fifth's slope.
+  This ranks model output without seeing mapped peat. It cannot change
+  the total or put peat where the growth failed. Precision is the percent
+  of selected area in mapped squares. Rivals select the same area by
+  annual rain less Thornthwaite evaporation or by the same drained surplus
+  on whole squares. The hill row fixes area on those hills alone.
+ranked: # n, mapped %, trial and ranked cover %, paired precision gain, leads over wet and drained (points), seeds 0/1/2
+  Britain: [7971, 17.06, [13.85, 14.06, 14.23], [3.44, 3.79, 3.81], [10.19, 10.45, 10.18], [4.49, 4.37, 4.36]]
+  Scotland: [2728, 38.27, [34.59, 35.11, 35.68], [3.67, 4.08, 4.28], [7.96, 8.15, 8.28], [2.13, 2.30, 2.22]]
+  Scottish hills: [1182, 44.50, [44.47, 45.15, 46.32], [8.89, 9.27, 9.26], [6.51, 6.50, 5.77], [0.54, 0.51, -0.17]]
+  England: [4438, 2.70, [1.27, 1.27, 1.32], [4.54, 4.79, 3.85], [19.03, 19.22, 18.04], [4.81, 5.01, 4.97]]
+  Wales: [769, 1.82, [5.95, 5.88, 6.15], [2.08, 2.10, 2.02], [1.33, 2.50, 0.99], [-3.60, -3.63, -3.84]]
+  England and Wales: [5207, 2.57, [1.96, 1.95, 2.03], [3.23, 3.42, 2.49], [10.63, 10.84, 10.22], [0.85, 1.49, -0.19]]
+hill_blocks: # 43 occupied 50 km blocks, 1000 paired draws, reallocate each draw, 5th and 95th percentiles
+  precision_before: [54.81, 54.33, 53.77]
+  precision_after: [63.71, 63.60, 63.03]
+  gain: [[3.74, 12.94], [3.99, 13.40], [4.03, 13.54]]
+  over_wet: [[2.95, 11.67], [2.74, 11.56], [2.61, 10.71]]
+  over_drained: [[-2.65, 4.73], [-2.59, 4.85], [-2.57, 4.29]]
+without_region_totals: >
+  Holding area within each sampled 50 km block across borders and heights
+  moves bog uphill. Scottish hills reach 50.21, 50.91, 52.04%, leading
+  wet by 2.58, 2.00, 2.08 points and trailing drained by 1.88, 2.44,
+  2.78. Britain still misses the original 15.2 to 19.2% band by construction.
+  Simply removing fifths with nonpositive surplus from the Norway rule
+  keeps Britain at 17.32, 17.48, 17.69% but barely touches Scottish hills
+  (64.62, 64.97, 66.32% from 65.07, 65.55, 66.93%).
+limits: >
+  The original 2.2 point lead applies to Britain and the south together
+  as two separate checks. Neither was a mark for Wales alone. On the
+  revised map just 14 Welsh squares count as deep. Even the unmodified
+  Norway rule leads wet there by only 0.96, 0.97, 1.12 points and trails
+  drained by 6.30, 6.37, 5.88. Regional rankings are diagnostics only.
+dry_quarter: >
+  As a local alternative, keep grown fifths only where the driest rolling
+  three months of rain less sun demand exceed a quarter of annual slope
+  loss (peat_quarter). This assumes no stored water carries over. It
+  removes too much even though the remaining Scottish hill bog beats
+  both rivals. The high precision is for a much smaller area.
+quarter: # cover %, paired change from annual positive surplus, leads over wet and drained (points)
+  Britain: [[7.17, 7.16, 7.18], [-10.15, -10.32, -10.51], [14.41, 14.46, 14.25], [6.18, 6.17, 6.03]]
+  Scotland: [[17.06, 17.07, 17.07], [-26.24, -26.62, -27.28], [16.20, 16.20, 16.20], [8.90, 8.89, 8.90]]
+  Scottish hills: [[25.99, 26.01, 26.00], [-38.63, -38.97, -40.31], [19.82, 19.88, 19.88], [6.15, 6.21, 6.21]]
+  England: [[0.97, 0.98, 0.99], [-0.72, -0.71, -0.75], [24.84, 25.22, 24.79], [6.31, 6.89, 6.63]]
+  Wales: [[5.11, 5.06, 5.30], [-2.05, -2.02, -2.12], [5.28, 5.34, 3.44], [-4.89, -4.93, -4.43]]
+next: >
+  Test whether water stored above the floor at the start of the dry
+  quarter can bridge its deficit. Use the engine's mineral soil retention
+  by texture and the 0.35 m floor, with no threshold fitted to peat.
