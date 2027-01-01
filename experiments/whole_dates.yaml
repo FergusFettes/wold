@@ -18,3 +18,6 @@ forecast:
   strict mark: "nothing passes, so the verdict turns on the guess about patches"
   hardest pick: "as the mark"
   too early: "all begin too early by the earliest fifth, gap 0.5 to 0.7"
+before any verdict on all the ground:
+  halves, by the sample: "the filter half keeps the same 5, and the test half passes 2 of them: d0031 (12.2, 11.0) and d0083 (13.1, 13.2). d0064 misses on the test half by 1.0 (15.2). None else, by the mark or by the hardest pick; by the strict mark nothing is kept"
+  goes on: "d0031, grown in round 11, and d0083, grown now"
