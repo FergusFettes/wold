@@ -36,11 +36,16 @@ GRIT = ("millstone_grit", "coal_bearing")
 OLD = ("older_hard_rock", "old_red_wales", "old_red_scotland", "torridonian", "moine", "dalradian", "felsic_igneous", "mafic_igneous", "volcaniclastic", "gneiss_migmatite", "metamorphic_psammite_quartzite", "metamorphic_pelite_schist")
 MIXED = ("sandstone", "mudstone_shale", "siltstone_heterolithic", "conglomerate_breccia")  # of several ages under one name
 NAMES = (*GRIT, *OLD)
+SHALE = ("older_hard_rock", "old_red_wales")
+AFTER = os.environ.get("SPLIT") == "shale"  # the split found by lot, a lead: the second leak is old shale's and the Welsh red beds', the first all other names'
+if AFTER:
+    GRIT, OLD = tuple(k for k in NAMES if k not in SHALE), SHALE
+ONE, TWO_, TAG = ("other", "shale", "-shale") if AFTER else ("grit", "old", "")
 NODES = np.geomspace(0.44, 5.13, 5)  # mm a day
 FINE = np.geomspace(0.44, 5.13, 17)
 NAMED = ("d0031", "d0083", "d0064")
 ONE_MORE = 3.84  # what one added number takes off by luck one time in twenty
-CAP = {"old": (1.47, 1.97), "grit": (1.20, 1.67)}  # mm a day, winter, day 10: the rivers, and the most (leak/4, seventh round: old hard rock; sandstone, limestone and grit)
+CAP = {"old": (1.47, 1.97), "shale": (1.47, 1.97), "other": (1.47, 1.97), "grit": (1.20, 1.67)}  # mm a day, winter, day 10: the rivers, and the most (leak/4, seventh round: old hard rock; sandstone, limestone and grit)
 X = X_READ = None
 
 
@@ -184,15 +189,15 @@ def region(y, r, leaks, text):
     said += f". Filter's best {s[1].flat[j]:.1f} at {grit.flat[j]:.2f}, {old.flat[j]:.2f}, test there {s[2].flat[j]:.1f}; equal {s[1][same][e]:.1f} at {leaks[e]:.2f}, test {s[2][same][e]:.1f}; least of the worse half {np.maximum(s[1], s[2]).min():.1f}, equal {np.maximum(s[1], s[2])[same].min():.1f}"
     if ok.any():
         ratio, gap = old[ok] / grit[ok], old[ok] - grit[ok]
-        said += f". REGION grit {grit[ok].min():.2f} to {grit[ok].max():.2f}, old {old[ok].min():.2f} to {old[ok].max():.2f}; old over grit {ratio.min():.2f} to {ratio.max():.2f}, middle {np.median(ratio):.2f}; old less grit {gap.min():+.2f} to {gap.max():+.2f}"
+        said += f". REGION {ONE} {grit[ok].min():.2f} to {grit[ok].max():.2f}, {TWO_} {old[ok].min():.2f} to {old[ok].max():.2f}; {TWO_} over {ONE} {ratio.min():.2f} to {ratio.max():.2f}, middle {np.median(ratio):.2f}; {TWO_} less {ONE} {gap.min():+.2f} to {gap.max():+.2f}"
     print(said)
     return s, ok
 
 
 def picture(ok, leaks, mark="#"):
-    print("      old " + " ".join(f"{v:.1f}" for v in leaks))
+    print(f"     {TWO_:>5} " + " ".join(f"{v:.1f}" for v in leaks))
     for x, row in zip(leaks, ok, strict=True):
-        print(f"  grit {x:4.2f} " + " ".join(f" {mark if q else '.'} " for q in row))
+        print(f"  {ONE:5} {x:4.2f} " + " ".join(f" {mark if q else '.'} " for q in row))
 
 
 def judge(*a):
@@ -211,9 +216,11 @@ def judge(*a):
             region(beside, r, NODES, "  the mixed names with the grit, five leaks")
             if ok.any():
                 picture(ok, FINE)
-        np.savez_compressed(Path(a[11]) / "fine.npz", names=names, fine=[kept[k][0] for k in names], beside=[kept[k][1] for k in names], plain=[kept[k][2] for k in names])
+        np.savez_compressed(Path(a[11]) / f"fine{TAG}.npz", names=names, fine=[kept[k][0] for k in names], beside=[kept[k][1] for k in names], plain=[kept[k][2] for k in names])
         print("\nbetween the nodes: marks read from leaks 1, 3 and 5 alone, less those grown at 2 and 4, root mean square (slope, thinning, water down and amounts by log)")
         pulls(kept, r)
+        if AFTER:
+            return nations(a, [k for k in names if k in NAMED])
         rng = np.random.default_rng(940)
         pairs = [c for c in combinations(NAMES, 2) if set(c) != set(GRIT)]
         halves = [tuple(k for k, q in zip(NAMES, rng.random(len(NAMES)) < 0.5, strict=True) if q) for _ in range(200)]
@@ -233,8 +240,7 @@ def pulls(kept, r):
         v = fine[::4, ::4]
         logs = np.array([k not in wl.FLOOR for k in wl.KEYS])
         y = np.where(logs, np.log(np.maximum(v, 0.02)), v)
-        guess = (y[0:-1:2] + y[2::2]) / 2
-        miss.append(((guess - y[1::2]) ** 2).reshape(-1, 3, 8).mean((0, 1)))
+        miss.append(np.mean([(((q[:-1:2] + q[2::2]) / 2 - q[1::2]) ** 2).reshape(-1, 3, 8).mean((0, 1)) for q in (y, y.swapaxes(0, 1))], 0))
     print("  " + ", ".join(f"{k} {m:.2f}" for k, m in zip(wl.KEYS, np.sqrt(np.median(miss, 0)), strict=True)))
     a, b = np.meshgrid(L, L, indexing="ij")
     x = np.c_[np.ones(a.size), a.ravel(), b.ravel()]
@@ -255,9 +261,35 @@ def pulls(kept, r):
             print(f"  {k}: {p[0]:+.1f} | {p[1]:+.1f}; {100 * np.mean(let):.0f}, equal {100 * np.mean(same):.0f}" + (f"; {min(ratio):.2f} to {max(ratio):.1f}" if ratio else "; none"))
 
 
+def nations(a, names):
+    """One leak for Wales's rock and one for the rest's, to see if the rock does more than the border; and bog by rock and nation beside part 1 of the peat map."""
+    import peat_deep
+
+    t, of, _, r, _ = X
+    i, hard = t.z["at"][:, 0], of > 0
+    england, wales = peat_deep.england(t.g["at"][i], a[4])
+    for name in names:
+        m = Mixed(t, np.load(Path(a[11]) / f"{name}.npz"))
+        s = np.array([[[score(v, h, r) for h in range(3)] for v in [m(weights(hard & ~wales, hard & wales, x, y))]][0] for x in NODES for y in NODES])
+        mine = np.array([[score(v, h, r) for h in range(3)] for x in NODES for y in NODES for v in [m(weights(of == 1, of == 2, x, y))]])
+        for lab, q in (("by rock", mine), ("by border, Wales and the rest", s)):
+            j = np.maximum(q[:, 1], q[:, 2]).argmin()
+            print(f"  {name}, {lab}, five leaks: least of the worse half {max(q[j, 1:]):.1f} at {NODES[j // 5]:.2f} and {NODES[j % 5]:.2f}, whole {q[j, 0]:.1f}; pairs that pass both halves {((q[:, 1] <= LINE) & (q[:, 2] <= LINE)).sum()}")
+        j = np.maximum(mine[:, 1], mine[:, 2]).argmin()
+        w = weights(of == 1, of == 2, NODES[j // 5], NODES[j % 5])
+        bog = ((m.deep[t.nat] >= t.cut[:, None]) * w[t.nat]).sum(1)
+        e = ((m.deep[t.nat] >= t.cut[:, None]) * weights(of == 1, of == 2, 1.5, 1.5)[t.nat]).sum(1)
+        for lab, k in ((TWO_, 2), (ONE, 1)):
+            for nation, on in (("England", england), ("Wales", wales), ("Scotland", ~england & ~wales)):
+                q = ((of == k) & on)[t.nat] & t.s.known[t.r]
+                v = t.z["share"][q]
+                if q.sum() >= 15:
+                    print(f"    {lab}, {nation}, {q.sum()} fifths: deep bog mapped {100 * np.average(t.truth[q], weights=v):.1f} %, at the best pair {100 * np.average(bog[q], weights=v):.1f}, at 1.5 for both {100 * np.average(e[q], weights=v):.1f}")
+
+
 def through(a):
     """Draws with a pair that passes both halves on the sample."""
-    z, t = np.load(Path(a[11]) / "fine.npz"), X[0]
+    z, t = np.load(Path(a[11]) / f"fine{TAG}.npz"), X[0]
     r = [wl.ratios(t, h) for h in range(3)]
     return [str(k) for k, f in zip(z["names"], z["fine"], strict=True) if ((asked(f, r, 1)[0] <= LINE) & (asked(f, r, 2)[0] <= LINE)).any()]
 
@@ -316,7 +348,7 @@ def whole(*a):
     jobs = sorted((p.stem[5:-2], int(p.stem[-1])) for p in Path(a[11]).glob("full-*.npz"))
     with ProcessPoolExecutor(CORES, mp_context=get_context("fork")) as pool:
         got = {(n, s): y for n, s, y in pool.map(there, jobs)}
-    np.savez_compressed(Path(a[11]) / "whole.npz", jobs=[f"{n}-{s}" for n, s in got], y=list(got.values()))
+    np.savez_compressed(Path(a[11]) / f"whole{TAG}.npz", jobs=[f"{n}-{s}" for n, s in got], y=list(got.values()))
     for name in dict.fromkeys(n for n, _ in jobs):
         every = []
         for seed in [s for n, s in jobs if n == name]:
@@ -373,15 +405,15 @@ def rivers(*a):
     come = list(dict.fromkeys([*NAMED, *through(a)]))
     with ProcessPoolExecutor(CORES, initializer=loam, initargs=(a[0],)) as pool:
         got = {(n, j): v for n, j, *v in pool.map(winter, [(k, j, a) for k in come for j in range(5)])}
-    z = np.load(Path(a[11]) / "fine.npz")
+    z = np.load(Path(a[11]) / f"fine{TAG}.npz")
     for name in come:
         down = np.array([got[name, j][0] for j in range(5)])
-        for h, lab in enumerate(("grit", "old")):
+        for h, lab in enumerate((ONE, TWO_)):
             reach = [float(np.exp(np.interp(c, down[:, h], np.log(NODES)))) if c < down[-1, h] else np.inf for c in CAP[lab]]
             print(f"{name}, {lab}: winter water down at {', '.join(f'{v:.2f}' for v in NODES)}: {', '.join(f'{v:.2f}' for v in down[:, h])} mm a day; bare ground {', '.join(f'{got[name, j][1][h]:.2f}' for j in range(5))}; peat on {', '.join(f'{100 * got[name, j][2][h]:.0f}' for j in range(5))} %. The rivers' {CAP[lab][0]} is met at a leak of {reach[0]:.2f}, the most, {CAP[lab][1]}, at {reach[1]:.2f}")
         f = z["fine"][list(z["names"]).index(name)]
         ok = (asked(f, r, 1)[0] <= LINE) & (asked(f, r, 2)[0] <= LINE)
-        fits = lambda level: np.outer(*[np.interp(np.log(FINE), np.log(NODES), down[:, h]) <= CAP[lab][level] for h, lab in enumerate(("grit", "old"))])  # noqa: B023, E731
+        fits = lambda level: np.outer(*[np.interp(np.log(FINE), np.log(NODES), down[:, h]) <= CAP[lab][level] for h, lab in enumerate((ONE, TWO_))])  # noqa: B023, E731
         ratio = FINE[None] / FINE[:, None]
         for level, text in ((1, "the most"), (0, "the rivers' own middle")):
             left = ok & fits(level)
