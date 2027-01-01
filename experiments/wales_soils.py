@@ -190,6 +190,10 @@ def under(ranged, prepared, rivals, out, store, countries, tenths, kept, land):
             grown - share[:, 0], 0
         )  # points of ground with bog in wold and none on the map, at the least
         on_ = over[:, None] * share[:, 1:] / bare[:, None]
+        dry = share[:, list(DRAINED)].sum(1)
+        ends = np.column_stack(
+            [np.maximum(over - (bare - dry), 0), np.minimum(over, dry)]
+        )
         for least in (400, 1000):
             print(
                 f"{draw}, {least} mm or more to spare: points of ground with wold's bog and no peat on the map, by the soil there; share of them; like Scottish ground's share; share of all ground with no peat"
@@ -208,6 +212,11 @@ def under(ranged, prepared, rivals, out, store, countries, tenths, kept, land):
                 scots = [np.flatnonzero(t), *(drawn(block, t, rng) for _ in range(300))]
                 print(
                     f"  {name}: {q.sum()} squares; bog {grown[q].mean():.0f}, on the map {share[q, 0].mean():.0f}, over by {told([over[r].mean() for r in rows])}"
+                )
+                print(
+                    "    on peaty tops that drain below, if bog shuns them inside squares or seeks them: {:.1f} and {:.1f} points".format(
+                        *ends[q].mean(0)
+                    )
                 )
                 for k, label in [
                     *enumerate(CLASSES[1:]),

@@ -1,0 +1,137 @@
+== acid
+  Wales: 38 pits with topsoil pH, 19 of them over 1,000 mm
+  England: 51 pits with topsoil pH, 24 of them over 1,000 mm
+  topsoil, measured, 400 mm or more: Wales 4.47 (38), England 4.12 (51); Wales less England at like water and July +0.17 (-0.00 to +0.35)
+  topsoil, measured, 1000 mm or more: Wales 4.31 (19), England 4.12 (24); Wales less England at like water and July +0.12 (-0.09 to +0.31)
+  topsoil, measured, peat soils left out, 400 mm or more: Wales 4.53 (34), England 4.21 (43); Wales less England at like water and July +0.16 (-0.04 to +0.37)
+  topsoil, measured, peat soils left out, 1000 mm or more: Wales 4.39 (16), England 4.22 (20); Wales less England at like water and July +0.03 (-0.23 to +0.31)
+  at 60 cm, the survey's figure for the soil named, 400 mm or more: Wales 5.23 (24), England 4.90 (23); Wales less England at like water and July +0.34 (-0.07 to +0.80)
+  at 60 cm, the survey's figure for the soil named, 1000 mm or more: Wales 4.94 (11), England 4.80 (9); Wales less England at like water and July +0.16 (-0.30 to +0.68)
+== lidar
+22473 tiles with ground heights in the index
+  all: 9139 Welsh building squares, 0 without a tile
+  400 mm or more to spare: 8319 Welsh building squares, 0 without a tile
+  1,000 mm or more: 2834 Welsh building squares, 0 without a tile
+  without, km east and north: []
+== soils
+deep peat as read in round 13, largest difference 0.000; ground with no soil named 0.3 %
+== under
+d0031, 400 mm or more to spare: points of ground with wold's bog and no peat on the map, by the soil there; share of them; like Scottish ground's share; share of all ground with no peat
+  Wales: 272 squares; bog 32, on the map 7, over by 27 (23 to 30)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 8.5 and 16.4 points
+    peaty top, iron pan: 3.7 (2.8 to 4.6) points; 14 (11 to 17) %; of all bare ground 7 %
+    peaty top, podzol or thin soil on rock: 8.4 (6.9 to 9.8) points; 31 (28 to 35) %; of all bare ground 16 %
+    peaty gley: 6.5 (4.8 to 8.4) points; 24 (19 to 30) %; of all bare ground 16 %
+    mineral gley: 0.1 (0.1 to 0.2) points; 1 (0 to 1) %; of all bare ground 5 %
+    brown or podzol, drained: 7.9 (6.2 to 9.3) points; 30 (23 to 35) %; of all bare ground 55 %
+    other: 0.1 (0.0 to 0.1) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top that drains below, both kinds: 12.1 (10.1 to 14.2) points; 45 (40 to 51) %; like Scottish ground 20 (17 to 23) %; of all bare ground 24 %
+  England: 303 squares; bog 24, on the map 20, over by 11 (9 to 13)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 1.8 and 4.5 points
+    peaty top, iron pan: 1.1 (0.7 to 1.7) points; 10 (7 to 15) %; of all bare ground 8 %
+    peaty top, podzol or thin soil on rock: 2.0 (1.3 to 2.6) points; 18 (13 to 22) %; of all bare ground 14 %
+    peaty gley: 5.2 (3.4 to 6.9) points; 47 (34 to 58) %; of all bare ground 29 %
+    mineral gley: 0.2 (0.1 to 0.4) points; 2 (1 to 4) %; of all bare ground 12 %
+    brown or podzol, drained: 2.6 (1.6 to 3.6) points; 23 (16 to 31) %; of all bare ground 37 %
+    other: 0.0 (0.0 to 0.0) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top that drains below, both kinds: 3.1 (2.2 to 4.0) points; 28 (22 to 34) %; like Scottish ground 19 (16 to 23) %; of all bare ground 22 %
+  Scotland: 2043 squares; bog 31, on the map 29, over by 13 (11 to 14)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 1.6 and 6.1 points
+    peaty top, iron pan: 0.0 (0.0 to 0.0) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top, podzol or thin soil on rock: 3.8 (3.1 to 4.4) points; 30 (26 to 33) %; of all bare ground 25 %
+    peaty gley: 4.3 (3.6 to 5.0) points; 34 (30 to 38) %; of all bare ground 27 %
+    mineral gley: 0.8 (0.6 to 1.0) points; 6 (5 to 8) %; of all bare ground 9 %
+    brown or podzol, drained: 3.6 (3.0 to 4.1) points; 28 (24 to 32) %; of all bare ground 33 %
+    other: 0.2 (0.2 to 0.3) points; 2 (1 to 2) %; of all bare ground 4 %
+    peaty top that drains below, both kinds: 3.8 (3.1 to 4.4) points; 30 (26 to 33) %; of all bare ground 25 %
+d0031, 1000 mm or more to spare: points of ground with wold's bog and no peat on the map, by the soil there; share of them; like Scottish ground's share; share of all ground with no peat
+  Wales: 165 squares; bog 47, on the map 9, over by 38 (33 to 44)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 13.7 and 25.8 points
+    peaty top, iron pan: 5.9 (4.7 to 7.5) points; 15 (13 to 18) %; of all bare ground 11 %
+    peaty top, podzol or thin soil on rock: 13.2 (10.7 to 16.1) points; 34 (30 to 39) %; of all bare ground 25 %
+    peaty gley: 9.0 (6.4 to 11.9) points; 23 (19 to 29) %; of all bare ground 19 %
+    mineral gley: 0.1 (0.0 to 0.1) points; 0 (0 to 0) %; of all bare ground 1 %
+    brown or podzol, drained: 10.1 (7.7 to 12.5) points; 26 (19 to 33) %; of all bare ground 43 %
+    other: 0.1 (0.0 to 0.2) points; 0 (0 to 0) %; of all bare ground 1 %
+    peaty top that drains below, both kinds: 19.1 (15.6 to 23.4) points; 50 (44 to 56) %; like Scottish ground 21 (18 to 25) %; of all bare ground 36 %
+  England: 126 squares; bog 44, on the map 29, over by 20 (16 to 25)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 3.7 and 8.9 points
+    peaty top, iron pan: 1.9 (1.0 to 3.0) points; 10 (5 to 14) %; of all bare ground 8 %
+    peaty top, podzol or thin soil on rock: 4.2 (3.0 to 5.8) points; 21 (15 to 27) %; of all bare ground 22 %
+    peaty gley: 8.3 (5.0 to 12.8) points; 42 (30 to 56) %; of all bare ground 24 %
+    mineral gley: 0.4 (0.1 to 0.9) points; 2 (1 to 4) %; of all bare ground 2 %
+    brown or podzol, drained: 4.8 (3.5 to 6.2) points; 25 (16 to 33) %; of all bare ground 43 %
+    other: 0.0 (0.0 to 0.1) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top that drains below, both kinds: 6.1 (4.4 to 8.2) points; 31 (24 to 37) %; like Scottish ground 18 (14 to 24) %; of all bare ground 31 %
+  Scotland: 1117 squares; bog 43, on the map 29, over by 19 (17 to 21)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 2.2 and 9.2 points
+    peaty top, iron pan: 0.0 (0.0 to 0.0) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top, podzol or thin soil on rock: 5.6 (4.7 to 6.6) points; 30 (26 to 34) %; of all bare ground 28 %
+    peaty gley: 6.7 (5.7 to 7.7) points; 36 (32 to 39) %; of all bare ground 33 %
+    mineral gley: 0.9 (0.6 to 1.3) points; 5 (3 to 7) %; of all bare ground 3 %
+    brown or podzol, drained: 5.2 (4.3 to 6.0) points; 28 (23 to 32) %; of all bare ground 29 %
+    other: 0.4 (0.3 to 0.5) points; 2 (1 to 3) %; of all bare ground 5 %
+    peaty top that drains below, both kinds: 5.6 (4.7 to 6.6) points; 30 (26 to 34) %; of all bare ground 28 %
+d0083, 400 mm or more to spare: points of ground with wold's bog and no peat on the map, by the soil there; share of them; like Scottish ground's share; share of all ground with no peat
+  Wales: 272 squares; bog 32, on the map 7, over by 27 (23 to 30)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 8.1 and 16.7 points
+    peaty top, iron pan: 3.7 (2.8 to 4.6) points; 14 (11 to 16) %; of all bare ground 7 %
+    peaty top, podzol or thin soil on rock: 8.3 (6.9 to 9.7) points; 31 (28 to 35) %; of all bare ground 16 %
+    peaty gley: 6.4 (4.9 to 8.0) points; 24 (20 to 29) %; of all bare ground 16 %
+    mineral gley: 0.1 (0.1 to 0.2) points; 1 (0 to 1) %; of all bare ground 5 %
+    brown or podzol, drained: 7.9 (6.4 to 9.5) points; 30 (24 to 35) %; of all bare ground 55 %
+    other: 0.1 (0.0 to 0.1) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top that drains below, both kinds: 12.0 (10.1 to 14.1) points; 45 (40 to 50) %; like Scottish ground 20 (17 to 23) %; of all bare ground 24 %
+  England: 303 squares; bog 24, on the map 20, over by 11 (9 to 14)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 2.2 and 5.1 points
+    peaty top, iron pan: 1.4 (0.7 to 2.1) points; 12 (7 to 18) %; of all bare ground 8 %
+    peaty top, podzol or thin soil on rock: 2.2 (1.5 to 3.0) points; 20 (15 to 24) %; of all bare ground 14 %
+    peaty gley: 4.9 (3.2 to 6.5) points; 43 (31 to 55) %; of all bare ground 29 %
+    mineral gley: 0.2 (0.1 to 0.4) points; 2 (1 to 3) %; of all bare ground 12 %
+    brown or podzol, drained: 2.6 (1.6 to 3.6) points; 23 (15 to 30) %; of all bare ground 37 %
+    other: 0.0 (0.0 to 0.0) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top that drains below, both kinds: 3.6 (2.4 to 4.8) points; 32 (25 to 41) %; like Scottish ground 19 (16 to 23) %; of all bare ground 22 %
+  Scotland: 2043 squares; bog 32, on the map 29, over by 13 (12 to 15)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 1.9 and 6.6 points
+    peaty top, iron pan: 0.0 (0.0 to 0.0) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top, podzol or thin soil on rock: 4.1 (3.4 to 4.8) points; 31 (27 to 34) %; of all bare ground 25 %
+    peaty gley: 4.5 (3.7 to 5.2) points; 33 (30 to 37) %; of all bare ground 27 %
+    mineral gley: 0.7 (0.5 to 0.9) points; 5 (4 to 7) %; of all bare ground 9 %
+    brown or podzol, drained: 3.8 (3.3 to 4.4) points; 28 (25 to 33) %; of all bare ground 33 %
+    other: 0.2 (0.1 to 0.3) points; 2 (1 to 3) %; of all bare ground 4 %
+    peaty top that drains below, both kinds: 4.1 (3.4 to 4.8) points; 31 (27 to 34) %; of all bare ground 25 %
+d0083, 1000 mm or more to spare: points of ground with wold's bog and no peat on the map, by the soil there; share of them; like Scottish ground's share; share of all ground with no peat
+  Wales: 165 squares; bog 47, on the map 9, over by 39 (33 to 44)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 13.2 and 26.2 points
+    peaty top, iron pan: 5.9 (4.7 to 7.4) points; 15 (13 to 18) %; of all bare ground 11 %
+    peaty top, podzol or thin soil on rock: 13.1 (10.7 to 16.0) points; 34 (30 to 38) %; of all bare ground 25 %
+    peaty gley: 8.8 (6.5 to 11.3) points; 23 (19 to 28) %; of all bare ground 19 %
+    mineral gley: 0.1 (0.0 to 0.1) points; 0 (0 to 0) %; of all bare ground 1 %
+    brown or podzol, drained: 10.5 (8.3 to 12.5) points; 27 (21 to 34) %; of all bare ground 43 %
+    other: 0.1 (0.0 to 0.1) points; 0 (0 to 0) %; of all bare ground 1 %
+    peaty top that drains below, both kinds: 19.0 (15.6 to 23.3) points; 49 (44 to 55) %; like Scottish ground 20 (18 to 24) %; of all bare ground 36 %
+  England: 126 squares; bog 45, on the map 29, over by 20 (16 to 26)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 4.7 and 10.2 points
+    peaty top, iron pan: 2.5 (1.1 to 4.6) points; 12 (6 to 20) %; of all bare ground 8 %
+    peaty top, podzol or thin soil on rock: 4.8 (3.4 to 6.4) points; 23 (17 to 29) %; of all bare ground 22 %
+    peaty gley: 7.9 (4.9 to 11.7) points; 39 (27 to 52) %; of all bare ground 24 %
+    mineral gley: 0.4 (0.1 to 0.9) points; 2 (1 to 4) %; of all bare ground 2 %
+    brown or podzol, drained: 4.8 (3.3 to 6.1) points; 23 (15 to 31) %; of all bare ground 43 %
+    other: 0.0 (0.0 to 0.1) points; 0 (0 to 1) %; of all bare ground 0 %
+    peaty top that drains below, both kinds: 7.2 (5.1 to 10.2) points; 36 (28 to 44) %; like Scottish ground 19 (14 to 24) %; of all bare ground 31 %
+  Scotland: 1117 squares; bog 45, on the map 29, over by 20 (18 to 22)
+    on peaty tops that drain below, if bog shuns them inside squares or seeks them: 2.6 and 10.0 points
+    peaty top, iron pan: 0.0 (0.0 to 0.0) points; 0 (0 to 0) %; of all bare ground 0 %
+    peaty top, podzol or thin soil on rock: 6.1 (5.2 to 7.2) points; 31 (27 to 35) %; of all bare ground 28 %
+    peaty gley: 7.1 (6.0 to 8.1) points; 35 (31 to 39) %; of all bare ground 33 %
+    mineral gley: 0.8 (0.5 to 1.2) points; 4 (3 to 6) %; of all bare ground 3 %
+    brown or podzol, drained: 5.5 (4.7 to 6.3) points; 28 (23 to 32) %; of all bare ground 29 %
+    other: 0.4 (0.3 to 0.6) points; 2 (1 to 3) %; of all bare ground 5 %
+    peaty top that drains below, both kinds: 6.1 (5.2 to 7.2) points; 31 (27 to 35) %; of all bare ground 28 %
+== know
+2368 Welsh squares with a tenth or more of peaty-topped soil; of that soil 58 % drains below
+  water and warmth: 30 % of its spread foretold
+  and slope: 45 % of its spread foretold
+  and hollows: 45 % of its spread foretold
+  and height: 47 % of its spread foretold
+  and rock and drift by name: 53 % of its spread foretold

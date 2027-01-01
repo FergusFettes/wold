@@ -19,3 +19,15 @@ odds:
   soils: {drained peaty tops carry of Wales's surplus: "35 % (20 to 50)", points at 400 mm or more: "3.5 (1.5 to 6)", brown and podzol: "30 %", peaty gley: "20 %", could mend Wales: "40 in 100", a cure would strip Scotland too: "25 in 100"}
   seen without the map: {foretold: "20 % (5 to 40)", a third or more: "20 in 100"}
   acidity: {topsoil gap: "0.1 pH (-0.2 to 0.4)", under 0.3: "80 in 100"}
+
+result:  # wales_soils_scores.txt; rules pushed first in e8dfae1, the two far ends added to the code after the first run
+  soils:
+    surplus at 400 mm or more, points of ground: {Wales: "27 (23 to 30)", England: "11 (9 to 14)", Scotland: "13 (11 to 15)"}
+    of it on peaty tops that drain below: {Wales: "12 points (10 to 14), 45 % (40 to 51); far ends 8 and 17", like Scottish ground: "20 % (17 to 23)", England: "3.1 and 3.6 points, 28 and 32 %", Scotland: "3.8 and 4.1 points, 30 and 31 %"}
+    verdict: "PASS in both draws: these soils could mend Wales. Taking all bog off them costs Wales 38 % of its hill bog, Scotland and England 12 to 15 %"
+    of all Wales: "some 4.3 points (3.6 to 5.1; far ends 2.9 to 6.0) beside the 4 to 6 wanted, if the sampled squares stand for the 3,269 cool wet ones of 9,139. A rough sum"
+    left: "Wales would still be over the soil map by 15 points, 8 of them on brown earths and podzols with no peaty top"
+  seen without the map: "water and warmth foretell 30 % of the spread, slope 45, hollows 45, height 47, rock and drift by name 53: PASS, and passed by slope, which wold has. Surveyors draw these soils by slope and height, so part of it is their habit"
+  acidity: "topsoil Wales less England +0.17 pH (0.00 to 0.35), 38 and 51 pits; +0.12 (-0.09 to 0.31) over 1,000 mm. STOP. At 60 cm, by the survey's figure for the soil named and mostly expert's guess, +0.34 (-0.07 to 0.80): no measurement, no claim"
+  lidar: "no gap: 9,139 of 9,139 Welsh building squares have a 1 m ground tile. 40 links drawn by lot all answer; no height opened"
+  odds: "right: pH, foretelling inside the range though I gave a third 20 in 100, brown soils 30 %, peaty gley 24 %. Wrong: drained tops carry more than I said (45 for 35 %, 12 points for 3.5), and a cure does not strip Scotland alike"
