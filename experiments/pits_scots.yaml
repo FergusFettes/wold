@@ -56,5 +56,6 @@ seen after the look, no verdict:  # pits_thin.py; % of the ground
   wold at 10 cm: "69 to 85 by area; 64 to 74 as holes read it; 47 to 58 after the worst loss"
   wold deep: "c0106 apart, 3 % or less a metre by area and 5 to 8 as holes read it; 11 to 16 at 70 cm, where the pits' metre begins"
   so: "no case that wold spreads thin peat too widely: loss and the line between peat and humose soil each close the gap. The lead is at the other end: five of six hold too little ground at 70 cm or more, with a right mean"
-  flaw in the rule: "a pit whose first sample is peat but starts under 10 cm of unsampled ground was called bare. At most 27 pits could be so; not counted, as no new figure was to be taken. It could only raise the pits' peat"
+  mended after the look: "the rule called a pit bare if its first sample was peat but began under 10 cm of unsampled ground. Read again by pits_share.py's walk (pits_mended.py), no pit changes: 30.3 cm (22.9 to 38.4), 10 cm or more on 50 %, a metre on 20; from 35 % organic 35.0. The fault touched nothing"
+  the worst loss was too great: "0.3 m off all drained ground is far over what ditches are measured to take (natural_marks.yaml). By the sourced losses wold has 10 cm or more on 58 to 68 % of the ground, likely, and 50 to 60 at the most. So loss no longer closes the thin gap by itself; the line between peat and humose soil still does. The frozen verdict stands"
 credit: "ISRIC WoSIS, GB-SCT-NSIS1, CC BY 4.0, 10.17027/isric-wdcsoils-20231130"

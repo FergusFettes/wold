@@ -1,5 +1,5 @@
 issue: 18
-status: building; frozen before any of these pits was fetched, to be read once, on the commit that hillwater has read
+status: building; frozen at 01b31d7 before any of these pits was fetched, read once by hillwater on 1 January 2027. The look is spent
 question: "Is 23 % of Scotland under more than 50 cm of peat, as its soil map says? The mark is 23, 14 to 28 (leak_marks.yaml)"
 what the 23 counts: >
   the 1:250,000 soil map, surveyed 1947 to 1981: the share of each map unit given to soils named peat, which the survey defines as over 60 % organic matter and over 50 cm thick (Handbook 8, 5.1).
@@ -37,3 +37,9 @@ forecast:
   the mark: "narrowed 65 %, not settled 15, moved 10, left 10. Likeliest: 23 (16 to 28)"
 tried: "21 made-up pits, and the rule for the mark on made-up answers. No layer of these pits has been seen"
 to run: "pits_share.py read out/pits-share DEAL FROZEN   once; it stops if it, this file or pits_scots.py differs from the pushed FROZEN commit, or if the pits were read before"
+result:  # the one look, 1 January 2027, at 01b31d7
+  pits: "34 of 144 deep, 34 surely and 35 at most, none unknown; plain share 23.6 %. From 35 % organic 36"
+  Scotland by the map mended: "25.3 % (20.5 to 30.3); no doubtful pit deep 25.3 (20.4 to 30.1); every one 26.0 (21.3 to 31.1). From 35 % organic 26.0 (21.0 to 31.2)"
+  the mark: "NARROWED by the rule, to 23 (20 to 28) as the ground was surveyed"
+  for a natural Britain: "the look printed a top of 37, from the 0.3 m guess. natural_marks.yaml takes its place: 35"
+  forecast: "the answer, 21 (16 to 26), held: 25.3 lies inside, near the top. The mark narrowed, as foretold at 65 %. Deep pits 27 foretold, 34 found; doubtful 12, found 1"

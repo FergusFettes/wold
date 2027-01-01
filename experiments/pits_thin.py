@@ -11,6 +11,8 @@ import pits_scots as ps
 from scipy.stats import norm
 
 LINES = (10, 70, 100)
+LIKELY = ((0.023 + 0.0175, 9.0), (0.135, 0.05), (0.171, 0.05))
+MOST = ((0.025 + 0.049, 9.0), (0.135, 0.12), (0.171, 0.3))
 
 
 def shares(deep, free, scatter=ps.SCATTER, lost=()):
@@ -53,6 +55,8 @@ def main(folder, own, *names):
             "by area": {"scatter": 0.0},
             "as holes read it": {},
             "after the worst loss": {"lost": ps.LOST},
+            "after the likely loss, natural_marks.yaml": {"lost": LIKELY},
+            "after the most of it": {"lost": MOST},
             "the same, holes scattered by 1.0": {"lost": ps.LOST, "scatter": 1.0},
         }.items():
             a, c, b = np.mean([shares(z[name, s], free, **kw) for s in ps.SEEDS], 0)
