@@ -27,3 +27,16 @@ forecast:  # England, Wales, Scotland
   U3: "1.5, 7, 23; slope 0.1. Peat that lets all through loses its steep bogs"
   U4: "2.1, 13, 30.5; slope 0.29"
   why: "peat is too tight for the soil under it to matter. What is left for the drain is under half a mm a day, and much the same on any slope over 7 degrees"
+result:  # slope_under_scores.txt; building; seed 0; England, Wales, Scotland
+  U1: "2.0 (1.0 to 3.1), 12.4 (7.5 to 16.4), 28.6 (21.5 to 34.5); place +0.7 (-0.7 to 3.1); slope 0.26; thinning 0.65 off, 0.39 at 7 to 10 degrees. FAILS on England, Wales, slope and thinning"
+  U2: "5.2, 21.4, 62.0; place -10.1; slope 0.93; thinning 0.85 off, 0.49. FAILS on all but the band and England's lower mark"
+  U3: "1.8, 11.5, 24.9; place +3.3 (0.6 to 6.0); slope 0.16; thinning 0.58 off, 0.33. FAILS on the same four as U1"
+  U4: "2.0, 12.8, 29.8; place +0.6; slope 0.28; thinning 0.67 off, 0.40. U0's bogs but for depth"
+  cause: "the drain itself moves slope by 0.02 and thinning by 0.01. Most of U1's gain in thinning is the peat's tightness making flat bogs deeper (U4)"
+  England at 1.3 to 1.9: "U3 is inside, U1 just outside. Both still fail on Wales, slope and thinning"
+  seeds 1 and 2: "not run, as no arm passed"
+  forecast: "right: both judged arms and the marks they fail, and U4. Wrong: U3, said 1.5, 7, 23 and grown 1.8, 11.5, 24.9"
+added after the results:  # not forecast, not judged
+  why: "to tell whether U2 fails by the peat's tightness or by its growth law"
+  U3 with the cores' law: "4.6, 18.8, 50.8; place +3.1 (0.0 to 6.7), beside R0 at 0.4 as R0 never grows that much; slope 0.51 (0.47 to 0.57); thinning 0.61 off, 0.35; dates 89 %. Slope and place are met, and every amount is too high"
+  reads as: "with that law it is the peat's tightness that keeps the drain from acting. It calls for 1.8 to 9 mm a day through thin peat on slopes of 7 to 25 degrees, and peat.passes gives 1.11. The range behind it, 40 to 1,000 days for 0.2 m, is 0.2 to 5 mm a day. A lead, not a result"

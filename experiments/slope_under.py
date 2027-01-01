@@ -16,7 +16,7 @@ import two_floors
 
 from wold.history import peat
 
-ARMS = {"R0-0.7": "R0-0.7", "U0": "R2-0.7-side-6", "U1": "U1", "U3": "U3", "U4": "U4", "U0 cores": "R2-0.7-side-6-cores", "U2 cores": "U2-cores", "U1 seed 1": "U1-seed-1", "U1 seed 2": "U1-seed-2", "U2 seed 1": "U2-seed-1-cores", "U2 seed 2": "U2-seed-2-cores"}
+ARMS = {"R0-0.7": "R0-0.7", "U0": "R2-0.7-side-6", "U1": "U1", "U3": "U3", "U4": "U4", "U0 cores": "R2-0.7-side-6-cores", "U2 cores": "U2-cores", "U3 cores": "U3-cores", "U1 seed 1": "U1-seed-1", "U1 seed 2": "U1-seed-2", "U2 seed 1": "U2-seed-1-cores", "U2 seed 2": "U2-seed-2-cores"}
 MEAN, WET = (4, 8, 12), 700  # degrees, mean slope of a square; mm to spare
 MAPPED, WITHIN = 0.58, 1.5
 THIN = ((0, 3), (3, 5), (5, 7), (7, 10))

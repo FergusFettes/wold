@@ -33,7 +33,7 @@ ARMS |= {f"{JUDGED}-seed-{s}": (0.7, s, READ["R2"]) for s in (1, 2)} | {f"{JUDGE
 ARMS |= {f"R2-{x}": (x, 0, READ["R2"]) for x in (0.1, 0.2, 2.4, 4.8, 9.6)} | {"R2-0.7-cores": (0.7, 0, READ["R2"] | {"by_plant": True})}  # round 6, leak_mix.yaml
 SIDE6 = READ["R2"] | {"side": 6.0}
 ARMS |= {"R2-0.7-side-2": (0.7, 0, SIDE6 | {"side": 2.0}), "R2-0.7-side-6": (0.7, 0, SIDE6), "R2-0.4-side-6": (0.4, 0, SIDE6), "R2-0.7-side-6-cores": (0.7, 0, SIDE6 | {"by_plant": True}), **{f"R2-0.7-side-6-seed-{s}": (0.7, s, SIDE6) for s in (1, 2)}}  # round 7, slope_drain.yaml
-ARMS |= {"U1": (0.7, 0, SIDE6 | {"under": 1.0}), "U2-cores": (0.7, 0, SIDE6 | {"under": 1.0, "by_plant": True}), "U3": (0.7, 0, SIDE6 | {"under": 2.0}), "U4": (0.7, 0, SIDE6 | {"under": 3.0}), **{f"{u}-seed-{s}{c}": (0.7, s, SIDE6 | {"under": 1.0, "by_plant": bool(c)}) for u, c in (("U1", ""), ("U2", "-cores")) for s in (1, 2)}}  # round 8, slope_under.yaml
+ARMS |= {"U1": (0.7, 0, SIDE6 | {"under": 1.0}), "U2-cores": (0.7, 0, SIDE6 | {"under": 1.0, "by_plant": True}), "U3": (0.7, 0, SIDE6 | {"under": 2.0}), "U4": (0.7, 0, SIDE6 | {"under": 3.0}), "U3-cores": (0.7, 0, SIDE6 | {"under": 2.0, "by_plant": True}), **{f"{u}-seed-{s}{c}": (0.7, s, SIDE6 | {"under": 1.0, "by_plant": bool(c)}) for u, c in (("U1", ""), ("U2", "-cores")) for s in (1, 2)}}  # round 8, slope_under.yaml
 KEPT = ("start", "deep", "year", "season", "summer", "season_read", "left", "empty")
 
 
