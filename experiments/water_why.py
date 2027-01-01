@@ -130,12 +130,12 @@ def sort(ground, rivals, out, store, countries, arms, kept):
     flat = lambda m: np.full_like(W, m)  # noqa: E731
     R = {"own": replay(W, tas, warmest), "late": replay(W[last], tas[last], warmest[last]), "no limit": replay(W, tas, warmest, 99.0), "5 cm": replay(flat(0.05), tas, warmest), "5 cm, no limit": replay(flat(0.05), tas, warmest, 99.0), "25 cm": replay(flat(0.25), tas, warmest),
          "14 cm": replay(flat(0.14), tas, warmest), "kept": replay(W, tas, warmest, washed=0.0), "washed": replay(W, tas, warmest, washed=5.5), "from 6,000": replay(W, tas, warmest, first=(peat.START - 6000) // 100)}
-    print(f"replay with nothing changed: off by {np.abs(R['own'] - d[1:]).max():.1e} m at most")
+    print(f"replay with nothing changed: off by {np.abs(R['own'] - d).max():.1e} m at most")
     R = {name: v[-1] >= deep for name, v in R.items()}
     for name in ("neither", "no leak", "no side"):
         w = np.repeat(z[f"yearly {name}"][None], len(W), 0)[:, np.arange(W.shape[1]) % 15]
         R[f"on {name}"], R[f"on {name}, no limit"] = (replay(w, tas, warmest, v)[-1] >= deep for v in (WARM, 99.0))
-    spare, slope, warm = (g["pr"] - g["sun"])[n[pick]].sum(1), g["slope"][n[pick]].mean(1), g["tas"][n[pick]].max(1)
+    spare, slope = (g["pr"] - g["sun"])[n[pick]].sum(1), g["slope"][n[pick]].mean(1)
     nation_of = {name: q[pick] for name, q in s.nations.items()}
     groups = {"all": np.ones(len(pick), bool), **nation_of, "slope under 0.05": slope < 0.05, "400 to 700 mm spare": (spare >= 400) & (spare < 700), "England, slope under 0.05": nation_of["England"] & (slope < 0.05), "England, 400 to 700 mm": nation_of["England"] & (spare >= 400) & (spare < 700)}
 
@@ -212,7 +212,7 @@ def sort(ground, rivals, out, store, countries, arms, kept):
     extra = np.maximum(grown - s.deep[pick], 0) * wales
     put_x, _ = laid(extra, a, room, is_deep, -level)
     right = room * is_deep * wales[a] - put_x
-    bog = d[1:] >= peat.BOG_M
+    bog = d >= peat.BOG_M
     far = ((z["season"] <= NEAR) & bog).sum(0) < 0.5 * bog.sum(0)
     early = ~R["from 6,000"]
     lossy = ~early & ~R["washed"]

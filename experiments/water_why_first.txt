@@ -1,0 +1,129 @@
+replay with nothing changed: off by 0.0e+00 m at most
+
+MISSED
+  wettest first, all (666 squares, 372 squares' worth): no room 5 (3 to 8), d lost 0 (0 to 1), c late 8 (6 to 11), a never near 56 (45 to 68), b1 near, too warm 0 (0 to 0), b2 near, too slow 30 (19 to 41)
+  wettest first, England (357 squares, 109 squares' worth): no room 10 (3 to 20), d lost 0 (0 to 0), c late 3 (1 to 6), a never near 83 (71 to 91), b1 near, too warm 0 (0 to 0), b2 near, too slow 4 (0 to 9)
+  wettest first, Wales (82 squares, 14 squares' worth): no room 7 (0 to 12), d lost 1 (0 to 2), c late 5 (0 to 8), a never near 84 (77 to 99), b1 near, too warm 0 (0 to 1), b2 near, too slow 3 (0 to 6)
+  wettest first, Scotland (227 squares, 248 squares' worth): no room 3 (1 to 5), d lost 0 (0 to 1), c late 11 (7 to 14), a never near 43 (33 to 56), b1 near, too warm 0 (0 to 0), b2 near, too slow 43 (29 to 55)
+  wettest first, slope under 0.05 (140 squares, 83 squares' worth): no room 21 (13 to 32), d lost 0 (0 to 0), c late 3 (0 to 7), a never near 76 (64 to 84), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  wettest first, 400 to 700 mm spare (152 squares, 78 squares' worth): no room 7 (2 to 12), d lost 0 (0 to 0), c late 3 (0 to 6), a never near 91 (84 to 97), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  wettest first, England, slope under 0.05 (94 squares, 36 squares' worth): no room 29 (12 to 50), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 71 (50 to 88), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  wettest first, England, 400 to 700 mm (101 squares, 31 squares' worth): no room 1 (0 to 1), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 99 (99 to 100), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  evenly, all (666 squares, 372 squares' worth): no room 5 (3 to 8), d lost 0 (0 to 0), c late 5 (3 to 6), a never near 62 (52 to 72), b1 near, too warm 0 (0 to 0), b2 near, too slow 28 (18 to 39)
+  evenly, England (357 squares, 109 squares' worth): no room 10 (3 to 20), d lost 0 (0 to 0), c late 2 (0 to 3), a never near 84 (73 to 92), b1 near, too warm 0 (0 to 0), b2 near, too slow 4 (0 to 9)
+  evenly, Wales (82 squares, 14 squares' worth): no room 7 (0 to 12), d lost 0 (0 to 1), c late 2 (0 to 3), a never near 86 (80 to 100), b1 near, too warm 0 (0 to 0), b2 near, too slow 4 (0 to 8)
+  evenly, Scotland (227 squares, 248 squares' worth): no room 3 (1 to 5), d lost 0 (0 to 0), c late 6 (4 to 9), a never near 51 (40 to 62), b1 near, too warm 0 (0 to 0), b2 near, too slow 40 (27 to 52)
+  evenly, slope under 0.05 (140 squares, 83 squares' worth): no room 21 (13 to 32), d lost 0 (0 to 0), c late 3 (0 to 6), a never near 76 (64 to 85), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 1)
+  evenly, 400 to 700 mm spare (152 squares, 78 squares' worth): no room 7 (2 to 12), d lost 0 (0 to 0), c late 2 (0 to 5), a never near 91 (85 to 97), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  evenly, England, slope under 0.05 (94 squares, 36 squares' worth): no room 29 (12 to 50), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 71 (50 to 88), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  evenly, England, 400 to 700 mm (101 squares, 31 squares' worth): no room 1 (0 to 1), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 99 (99 to 100), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 14 cm, all (666 squares, 372 squares' worth): no room 5 (3 to 8), d lost 0 (0 to 1), c late 8 (6 to 11), a never near 80 (76 to 84), b1 near, too warm 0 (0 to 0), b2 near, too slow 6 (3 to 10)
+  near is 14 cm, England (357 squares, 109 squares' worth): no room 10 (3 to 20), d lost 0 (0 to 0), c late 3 (1 to 6), a never near 86 (77 to 93), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 1)
+  near is 14 cm, Wales (82 squares, 14 squares' worth): no room 7 (0 to 12), d lost 1 (0 to 2), c late 5 (0 to 8), a never near 87 (82 to 99), b1 near, too warm 0 (0 to 1), b2 near, too slow 0 (0 to 0)
+  near is 14 cm, Scotland (227 squares, 248 squares' worth): no room 3 (1 to 5), d lost 0 (0 to 1), c late 11 (7 to 14), a never near 77 (72 to 82), b1 near, too warm 0 (0 to 0), b2 near, too slow 9 (4 to 14)
+  near is 14 cm, slope under 0.05 (140 squares, 83 squares' worth): no room 21 (13 to 32), d lost 0 (0 to 0), c late 3 (0 to 7), a never near 76 (64 to 84), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 14 cm, 400 to 700 mm spare (152 squares, 78 squares' worth): no room 7 (2 to 12), d lost 0 (0 to 0), c late 3 (0 to 6), a never near 91 (84 to 97), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 14 cm, England, slope under 0.05 (94 squares, 36 squares' worth): no room 29 (12 to 50), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 71 (50 to 88), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 14 cm, England, 400 to 700 mm (101 squares, 31 squares' worth): no room 1 (0 to 1), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 99 (99 to 100), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 46 cm, all (666 squares, 372 squares' worth): no room 5 (3 to 8), d lost 0 (0 to 1), c late 8 (6 to 11), a never near 56 (44 to 67), b1 near, too warm 0 (0 to 0), b2 near, too slow 31 (20 to 42)
+  near is 46 cm, England (357 squares, 109 squares' worth): no room 10 (3 to 20), d lost 0 (0 to 0), c late 3 (1 to 6), a never near 82 (70 to 91), b1 near, too warm 0 (0 to 0), b2 near, too slow 5 (0 to 11)
+  near is 46 cm, Wales (82 squares, 14 squares' worth): no room 7 (0 to 12), d lost 1 (0 to 2), c late 5 (0 to 8), a never near 84 (77 to 99), b1 near, too warm 0 (0 to 1), b2 near, too slow 3 (0 to 6)
+  near is 46 cm, Scotland (227 squares, 248 squares' worth): no room 3 (1 to 5), d lost 0 (0 to 1), c late 11 (7 to 14), a never near 43 (31 to 55), b1 near, too warm 0 (0 to 0), b2 near, too slow 44 (30 to 56)
+  near is 46 cm, slope under 0.05 (140 squares, 83 squares' worth): no room 21 (13 to 32), d lost 0 (0 to 0), c late 3 (0 to 7), a never near 76 (64 to 84), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 46 cm, 400 to 700 mm spare (152 squares, 78 squares' worth): no room 7 (2 to 12), d lost 0 (0 to 0), c late 3 (0 to 6), a never near 91 (84 to 97), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 46 cm, England, slope under 0.05 (94 squares, 36 squares' worth): no room 29 (12 to 50), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 71 (50 to 88), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  near is 46 cm, England, 400 to 700 mm (101 squares, 31 squares' worth): no room 1 (0 to 1), d lost 0 (0 to 0), c late 0 (0 to 0), a never near 99 (99 to 100), b1 near, too warm 0 (0 to 0), b2 near, too slow 0 (0 to 0)
+  takers in a, all (503 squares, 210 squares' worth): air 47 (40 to 54), leak 24 (17 to 30), side flow 1 (0 to 2), either 21 (15 to 28), both 7 (3 to 12)
+  takers in a, England (323 squares, 90 squares' worth): air 58 (45 to 74), leak 27 (16 to 35), side flow 0 (0 to 0), either 9 (5 to 14), both 5 (2 to 7)
+  takers in a, Wales (72 squares, 12 squares' worth): air 65 (51 to 79), leak 22 (11 to 35), side flow 0 (0 to 0), either 7 (0 to 10), both 6 (0 to 20)
+  takers in a, Scotland (108 squares, 108 squares' worth): air 36 (23 to 46), leak 22 (13 to 32), side flow 1 (1 to 3), either 32 (22 to 46), both 9 (1 to 17)
+  takers in a, slope under 0.05 (120 squares, 63 squares' worth): air 73 (59 to 87), leak 14 (6 to 25), side flow 0 (0 to 0), either 3 (0 to 9), both 10 (0 to 20)
+  takers in a, 400 to 700 mm spare (145 squares, 70 squares' worth): air 64 (55 to 75), leak 17 (8 to 28), side flow 1 (0 to 2), either 4 (1 to 10), both 14 (3 to 23)
+  takers in a, England, slope under 0.05 (86 squares, 26 squares' worth): air 80 (62 to 98), leak 13 (2 to 22), side flow 0 (0 to 0), either 6 (0 to 14), both 1 (0 to 3)
+  takers in a, England, 400 to 700 mm (101 squares, 31 squares' worth): air 65 (51 to 84), leak 28 (9 to 41), side flow 0 (0 to 0), either 2 (0 to 4), both 6 (2 to 9)
+  a and warmth, all (503 squares, 210 squares' worth): over the limit 12 (7 to 18), under it 88 (82 to 93)
+  a and warmth, England (323 squares, 90 squares' worth): over the limit 21 (11 to 34), under it 79 (66 to 89)
+  a and warmth, Wales (72 squares, 12 squares' worth): over the limit 54 (25 to 82), under it 46 (18 to 75)
+  a and warmth, Scotland (108 squares, 108 squares' worth): over the limit 0 (0 to 1), under it 100 (99 to 100)
+  a and warmth, slope under 0.05 (120 squares, 63 squares' worth): over the limit 29 (16 to 50), under it 71 (50 to 84)
+  a and warmth, 400 to 700 mm spare (145 squares, 70 squares' worth): over the limit 7 (2 to 15), under it 93 (85 to 98)
+  a and warmth, England, slope under 0.05 (86 squares, 26 squares' worth): over the limit 56 (33 to 85), under it 44 (15 to 67)
+  a and warmth, England, 400 to 700 mm (101 squares, 31 squares' worth): over the limit 2 (0 to 7), under it 98 (93 to 100)
+  c late, all (70 squares, 31 squares' worth): deep but for the warm limit 0 (0 to 0), not 100 (100 to 100)
+  c late, England (19 squares, 4 squares' worth): deep but for the warm limit 0 (0 to 0), not 100 (100 to 100)
+  c late, Scotland (45 squares, 26 squares' worth): deep but for the warm limit 0 (0 to 0), not 100 (100 to 100)
+
+WATER AND WHERE IT GOES, means over missed ground, last 1,000 years
+  missed, all: water 449 cm in the year, 728 growing season, 1194 June to August; alone 1012, no leak 466, no side flow 975, neither 418 | mm a year: rain 1493, air 415, leak 75, sideways and over the top 1003 | slope 0.109, way 256 m, warmest month 13.0, peat in 58% of fifths
+    a, all: water 744 cm in the year, 1211 growing season, 1994 June to August; alone 1690, no leak 773, no side flow 1638, neither 703 | mm a year: rain 1193, air 478, leak 29, sideways and over the top 686 | slope 0.077, way 299 m, warmest month 13.9, peat in 24% of fifths
+  missed, England: water 1021 cm in the year, 1647 growing season, 2487 June to August; alone 2209, no leak 1216, no side flow 2175, neither 1157 | mm a year: rain 1168, air 483, leak 23, sideways and over the top 662 | slope 0.074, way 346 m, warmest month 14.4, peat in 29% of fifths
+    a, England: water 1114 cm in the year, 1797 growing season, 2715 June to August; alone 2412, no leak 1326, no side flow 2376, neither 1264 | mm a year: rain 1077, air 498, leak 13, sideways and over the top 566 | slope 0.064, way 364 m, warmest month 14.5, peat in 9% of fifths
+  missed, Wales: water 772 cm in the year, 956 growing season, 2493 June to August; alone 1511, no leak 928, no side flow 1483, neither 857 | mm a year: rain 1468, air 525, leak 22, sideways and over the top 921 | slope 0.069, way 273 m, warmest month 15.1, peat in 61% of fifths
+    a, Wales: water 851 cm in the year, 1055 growing season, 2754 June to August; alone 1669, no leak 1024, no side flow 1640, neither 948 | mm a year: rain 1378, air 548, leak 10, sideways and over the top 820 | slope 0.058, way 285 m, warmest month 15.4, peat in 26% of fifths
+  missed, Scotland: water 198 cm in the year, 340 growing season, 596 June to August; alone 496, no leak 135, no side flow 458, neither 93 | mm a year: rain 1627, air 382, leak 99, sideways and over the top 1146 | slope 0.126, way 218 m, warmest month 12.3, peat in 82% of fifths
+    a, Scotland: water 423 cm in the year, 738 growing season, 1308 June to August; alone 1090, no leak 283, no side flow 1022, neither 208 | mm a year: rain 1269, air 453, leak 44, sideways and over the top 772 | slope 0.090, way 247 m, warmest month 13.3, peat in 52% of fifths
+  missed, slope under 0.05: water 1252 cm in the year, 1918 growing season, 3159 June to August; alone 2467, no leak 1328, no side flow 2440, neither 1294 | mm a year: rain 1044, air 495, leak 10, sideways and over the top 540 | slope 0.027, way 364 m, warmest month 14.5, peat in 28% of fifths
+    a, slope under 0.05: water 1303 cm in the year, 1996 growing season, 3287 June to August; alone 2567, no leak 1382, no side flow 2539, neither 1347 | mm a year: rain 1036, air 501, leak 5, sideways and over the top 531 | slope 0.026, way 373 m, warmest month 14.5, peat in 3% of fifths
+  missed, 400 to 700 mm spare: water 752 cm in the year, 1294 growing season, 2233 June to August; alone 2160, no leak 804, no side flow 2089, neither 670 | mm a year: rain 1045, air 490, leak 10, sideways and over the top 544 | slope 0.064, way 319 m, warmest month 13.8, peat in 23% of fifths
+    a, 400 to 700 mm spare: water 774 cm in the year, 1332 growing season, 2298 June to August; alone 2224, no leak 827, no side flow 2151, neither 690 | mm a year: rain 1044, air 494, leak 7, sideways and over the top 542 | slope 0.064, way 325 m, warmest month 13.8, peat in 7% of fifths
+  missed, England, slope under 0.05: water 2128 cm in the year, 3195 growing season, 4782 June to August; alone 3711, no leak 2577, no side flow 3697, neither 2552 | mm a year: rain 876, air 502, leak 10, sideways and over the top 364 | slope 0.022, way 443 m, warmest month 15.6, peat in 2% of fifths
+    a, England, slope under 0.05: water 2128 cm in the year, 3195 growing season, 4782 June to August; alone 3711, no leak 2577, no side flow 3697, neither 2552 | mm a year: rain 876, air 502, leak 10, sideways and over the top 364 | slope 0.022, way 443 m, warmest month 15.6, peat in 2% of fifths
+  missed, England, 400 to 700 mm: water 767 cm in the year, 1377 growing season, 2228 June to August; alone 2399, no leak 968, no side flow 2356, neither 864 | mm a year: rain 1018, air 492, leak 2, sideways and over the top 525 | slope 0.057, way 368 m, warmest month 14.1, peat in 8% of fifths
+    a, England, 400 to 700 mm: water 767 cm in the year, 1377 growing season, 2228 June to August; alone 2399, no leak 968, no side flow 2356, neither 864 | mm a year: rain 1018, air 492, leak 2, sideways and over the top 525 | slope 0.057, way 368 m, warmest month 14.1, peat in 3% of fifths
+  bog in place, all: water 15 cm in the year, 16 growing season, 18 June to August; alone 16, no leak 14, no side flow 3, neither 1 | mm a year: rain 1712, air 378, leak 146, sideways and over the top 1188 | slope 0.089, way 275 m, warmest month 13.3, peat in 100% of fifths
+  bog in place, England: water 15 cm in the year, 16 growing season, 17 June to August; alone 16, no leak 14, no side flow 2, neither 0 | mm a year: rain 1861, air 381, leak 148, sideways and over the top 1332 | slope 0.102, way 255 m, warmest month 13.7, peat in 100% of fifths
+  bog in place, Wales: water 15 cm in the year, 16 growing season, 16 June to August; alone 16, no leak 14, no side flow 1, neither 0 | mm a year: rain 1938, air 355, leak 146, sideways and over the top 1436 | slope 0.115, way 225 m, warmest month 13.4, peat in 100% of fifths
+  bog in place, Scotland: water 15 cm in the year, 16 growing season, 19 June to August; alone 16, no leak 14, no side flow 4, neither 1 | mm a year: rain 1685, air 379, leak 146, sideways and over the top 1160 | slope 0.086, way 279 m, warmest month 13.3, peat in 100% of fifths
+  bog in place, slope under 0.05: water 13 cm in the year, 16 growing season, 19 June to August; alone 16, no leak 12, no side flow 6, neither 1 | mm a year: rain 1343, air 397, leak 156, sideways and over the top 790 | slope 0.033, way 368 m, warmest month 13.3, peat in 100% of fifths
+  bog in place, 400 to 700 mm spare: water 14 cm in the year, 17 growing season, 21 June to August; alone 18, no leak 13, no side flow 10, neither 3 | mm a year: rain 1053, air 378, leak 146, sideways and over the top 529 | slope 0.041, way 451 m, warmest month 13.0, peat in 100% of fifths
+  bog in place, England, slope under 0.05: water 10 cm in the year, 11 growing season, 13 June to August; alone 12, no leak 9, no side flow 4, neither 0 | mm a year: rain 1293, air 432, leak 181, sideways and over the top 680 | slope 0.015, way 373 m, warmest month 13.5, peat in 100% of fifths
+  bog in place, England, 400 to 700 mm: water 15 cm in the year, 17 growing season, 19 June to August; alone 18, no leak 15, no side flow 9, neither 2 | mm a year: rain 1035, air 391, leak 138, sideways and over the top 505 | slope 0.072, way 339 m, warmest month 13.7, peat in 100% of fifths
+
+CHECKS, share of the class's ground that passes
+  all: a, named leak or side flow: deep on the water with neither 97 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 66 %; b1: deep with no limit 100 %; b2: deep at 5 cm 63 %; c: deep from a start of 0.3 m 81 %; d: still deep with nothing washed 90 %
+  England: a, named leak or side flow: deep on the water with neither 97 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 63 %; b1: deep with no limit 100 %; b2: deep at 5 cm 84 %; c: deep from a start of 0.3 m 91 %; d: still deep with nothing washed 100 %
+  Wales: a, named leak or side flow: deep on the water with neither 67 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 41 %; b1: deep with no limit 100 %; b2: deep at 5 cm 100 %; c: deep from a start of 0.3 m 100 %; d: still deep with nothing washed 33 %
+  Scotland: a, named leak or side flow: deep on the water with neither 100 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 72 %; b1: deep with no limit 0 %; b2: deep at 5 cm 62 %; c: deep from a start of 0.3 m 79 %; d: still deep with nothing washed 100 %
+  slope under 0.05: a, named leak or side flow: deep on the water with neither 99 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 66 %; b1: deep with no limit 0 %; b2: deep at 5 cm 0 %; c: deep from a start of 0.3 m 100 %; d: still deep with nothing washed 0 %
+  400 to 700 mm spare: a, named leak or side flow: deep on the water with neither 99 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 80 %; b1: deep with no limit 0 %; b2: deep at 5 cm 0 %; c: deep from a start of 0.3 m 68 %; d: still deep with nothing washed 0 %
+  England, slope under 0.05: a, named leak or side flow: deep on the water with neither 100 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 40 %; b1: deep with no limit 0 %; b2: deep at 5 cm 0 %; c: deep from a start of 0.3 m 0 %; d: still deep with nothing washed 0 %
+  England, 400 to 700 mm: a, named leak or side flow: deep on the water with neither 99 %, with no warm limit besides 100 %; a: deep from a start of 0.3 m 88 %; b1: deep with no limit 0 %; b2: deep at 5 cm 0 %; c: deep from a start of 0.3 m 0 %; d: still deep with nothing washed 0 %
+  water alone as it is beside the arm's last 1,000 years, growing season: 7.8 cm apart in the middle
+
+WALES
+  extra, Wales (127 squares, 66 squares' worth): c early 6 (3 to 7), d loss 6 (4 to 7), b growth 0 (0 to 0), a water 89 (86 to 93)
+  right ground, Wales (64 squares, 20 squares' worth): c early 5 (0 to 13), d loss 3 (2 to 4), b growth 0 (0 to 0), a water 92 (84 to 97)
+  extra, evenly, Wales (127 squares, 66 squares' worth): c early 5 (2 to 7), d loss 5 (3 to 6), b growth 0 (0 to 0), a water 90 (88 to 94)
+  extra: water 16 cm in the year, 17 growing season, 17 June to August; alone 17, no leak 15, no side flow 2, neither 0 | mm a year: rain 1841, air 371, leak 137, sideways and over the top 1332 | slope 0.138, way 209 m, warmest month 14.0, peat in 100% of fifths
+    side 6: the water over 25 cm down in the growing season on 0 %
+    leak 2: the water over 25 cm down in the growing season on 21 %
+    spare rain 1408 mm, began 8845 years ago, 1.0 m deep
+  right: water 14 cm in the year, 14 growing season, 15 June to August; alone 15, no leak 13, no side flow 1, neither 0 | mm a year: rain 1938, air 368, leak 155, sideways and over the top 1415 | slope 0.094, way 261 m, warmest month 13.4, peat in 100% of fifths
+    side 6: the water over 25 cm down in the growing season on 0 %
+    leak 2: the water over 25 cm down in the growing season on 5 %
+    spare rain 1548 mm, began 9373 years ago, 1.2 m deep
+  extra, evenly: water 16 cm in the year, 16 growing season, 17 June to August; alone 17, no leak 15, no side flow 2, neither 0 | mm a year: rain 1841, air 375, leak 140, sideways and over the top 1326 | slope 0.132, way 220 m, warmest month 14.0, peat in 100% of fifths
+    side 6: the water over 25 cm down in the growing season on 0 %
+    leak 2: the water over 25 cm down in the growing season on 20 %
+    spare rain 1408 mm, began 8958 years ago, 1.0 m deep
+
+WATER UNDER WOLD'S OWN BOGS, cm, last 1,000 years: middle (10 to 90 % of ground) [middle by redrawn blocks]
+  all, bog of 0.1 m or more, 3331 fifths: year 17 (12 to 35) [17 to 18]; growing season 18 (14 to 48) [18 to 19]; June to August 20 (15 to 70) [19 to 20]
+  all, deep, 1950 fifths: year 16 (11 to 19) [15 to 16]; growing season 17 (13 to 20) [16 to 17]; June to August 18 (14 to 22) [18 to 19]; deep with water held at 25 cm 52 %, at 14 99 %, at 5 100 %
+  England, bog of 0.1 m or more, 649 fifths: year 17 (12 to 35) [15 to 18]; growing season 18 (13 to 48) [16 to 19]; June to August 18 (14 to 72) [17 to 19]
+  England, deep, 387 fifths: year 15 (11 to 19) [14 to 16]; growing season 16 (13 to 20) [15 to 17]; June to August 17 (13 to 20) [16 to 18]; deep with water held at 25 cm 43 %, at 14 99 %, at 5 100 %
+  Wales, bog of 0.1 m or more, 639 fifths: year 17 (12 to 28) [16 to 17]; growing season 17 (13 to 35) [17 to 18]; June to August 18 (14 to 49) [18 to 19]
+  Wales, deep, 436 fifths: year 15 (12 to 19) [15 to 16]; growing season 16 (13 to 20) [16 to 17]; June to August 17 (13 to 20) [16 to 17]; deep with water held at 25 cm 63 %, at 14 99 %, at 5 100 %
+  Scotland, bog of 0.1 m or more, 2043 fifths: year 17 (12 to 36) [17 to 18]; growing season 18 (14 to 49) [18 to 19]; June to August 20 (15 to 72) [20 to 20]
+  Scotland, deep, 1127 fifths: year 16 (11 to 19) [15 to 16]; growing season 17 (13 to 20) [17 to 17]; June to August 19 (15 to 23) [18 to 19]; deep with water held at 25 cm 51 %, at 14 98 %, at 5 100 %
+
+FLAT GROUND, all judged squares of mean slope under 0.05, saved arms
+  all flat, 2979 squares, mapped 5.6, map's way over the hollows' 0.51: hollows to mapped streams, steady-0.7 4.8 to 3.9, -0.9 (-1.4 to -0.5); bare-1.1 3.4 to 2.6, -0.8 (-1.3 to -0.4)
+  flat, 400 to 700 mm, 233 squares, mapped 22.9, map's way over the hollows' 0.46: hollows to mapped streams, steady-0.7 18.4 to 14.7, -3.7 (-5.8 to -1.2); bare-1.1 8.4 to 5.5, -2.9 (-5.1 to -0.7)
+  flat, over 700 mm, 152 squares, mapped 54.4, map's way over the hollows' 0.37: hollows to mapped streams, steady-0.7 63.2 to 52.6, -10.6 (-12.7 to -8.4); bare-1.1 54.0 to 42.8, -11.2 (-14.4 to -8.5)
+  flat, map's streams nearer than hollows, 2380 squares, mapped 6.7, map's way over the hollows' 0.43: hollows to mapped streams, steady-0.7 5.8 to 4.8, -1.1 (-1.7 to -0.6); bare-1.1 4.2 to 3.2, -1.0 (-1.6 to -0.6)
+  flat, map's streams further, 109 squares, mapped 0.3, map's way over the hollows' 1.75: hollows to mapped streams, steady-0.7 0.0 to 0.0, +0.0 (+0.0 to +0.0); bare-1.1 0.0 to 0.0, +0.0 (+0.0 to +0.0)
+  steeper, 4917 squares, mapped 13.0, map's way over the hollows' 0.80: hollows to mapped streams, steady-0.7 16.5 to 15.4, -1.1 (-1.6 to -0.6); bare-1.1 13.1 to 12.1, -1.0 (-1.6 to -0.6)
+  all flat missed: most that full ground can send sideways, mm a year: towards the stream 1, down the slope 8; the leak 256
+  England: most that full ground can send sideways, mm a year: towards the stream 0, down the slope 5; the leak 256
+  Scotland: most that full ground can send sideways, mm a year: towards the stream 1, down the slope 11; the leak 256
