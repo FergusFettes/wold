@@ -650,6 +650,13 @@ rules:
     read: source
     how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml) Allowing negative lift down to a chosen loss of mean wind (shelter, default zero) is a prior; at MIDAS build stations in hollows it is the direction the records ask for (experiments/midas_gusts.yaml).'
     numbers: {0.25: 'taper of the height map near its border'}
+  wind level from yearly peaks:
+    code: [engine.storm.rise_from_peaks]
+    equation: "rise = mean over years of mean over reporting stations of observed peak / expected peak at unit rise"
+    status: prior
+    cite: ""
+    read: none
+    how: Estimate one multiplier for the period with equal weight per year. The mean of a standard Gumbel variable is Euler’s constant. Keep the yearly spread fixed (experiments/midas_gusts.yaml)
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]
     equation: 'G = G50 * (1 + gust_spread * (y(p) - y(0.98))), y(p) = -ln(-ln p), p uniform, one a year for the map'

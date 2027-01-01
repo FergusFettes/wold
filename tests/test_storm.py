@@ -89,3 +89,20 @@ def test_shelter_limits_mean_wind_loss_only(coast):
 def test_invalid_shelter(bad):
     with pytest.raises(ValueError, match="shelter"):
         storm.fifty_year_gust(400000, 300000, 0, shelter=bad)
+
+
+def test_rise_from_peaks_weights_years_equally():
+    unit = np.array([30., 40.])
+    expected = unit * (1 + .075 * (np.euler_gamma + np.log(-np.log(.98))))
+    peaks = [[expected[0], 1.2 * expected[1]], [.9 * expected[0], np.nan]]
+    assert storm.rise_from_peaks(peaks, unit) == pytest.approx(1.)
+    assert storm.rise_from_peaks(np.array(peaks) * 1.1, unit) == pytest.approx(1.1)
+
+
+@pytest.mark.parametrize("peaks, unit", [
+    ([], []), ([[12]], [1, 2]), ([[12], [np.nan]], [1]), ([[0]], [1]),
+    ([[np.inf]], [1]), ([[10]], [np.nan]), ([[10]], [0]),
+])
+def test_rise_refuses_empty_years_and_bad_gusts(peaks, unit):
+    with pytest.raises(ValueError):
+        storm.rise_from_peaks(peaks, unit)
