@@ -16,7 +16,7 @@ measured:  # mm a day unless said; along = along the beds or broken zones, by pu
   cores of Cambrian, Ordovician or Silurian rock: "none exist in the national database, says the manual"
 reckoned, not measured:
   sound rock, Builth: "of the order of 1; up to 100 where broken (Edmunds 1998, in jones2000)"
-  Afon Dulas, water into shale bedrock: "316 mm a year, 0.9 a day; the source calls it likely too high (Glendining 1981, in robins2002)"
+  Afon Dulas, water into shale bedrock: "316 mm a year, 0.9 a day; the source calls it likely too high (Glendining 1981, in robins8809)"
   Teifi, slow flow to the river: "535 mm a year, 1.5 a day, from a base flow share of 0.54; holds soil and gravel water too (shand2005)"
   Dee basin, national recharge model: "0.72 on average, 2.91 at most (mansour2014); no check on hard rock"
   subsoils, by LandIS's formula from texture: "over broken shale (Hafren, Manod, Hiraethog) 73 to 126; over broken grit sandstone (Belmont, Withnell) 67 to 94; in drift (Wilcocks, Cegin) 3 to 7; on soft clay shale (Onecote) 6 to 7. Formula alone, and it ignores cracks"
@@ -50,7 +50,7 @@ sources:
   jones2000: "Jones and others 2000, minor aquifers manual, BGS WD/00/04, NORA 12663; read in part"
   shand2005: "Shand and others 2005, CR/05/034N, NORA 3550; read in part"
   abesser2005: "Abesser and others 2005, CR/05/015N, NORA 3551; read in part"
-  robins2002: "Regional hydrogeological assessment of Wales, NORA 8809; read in part"
+  robins8809: "Regional hydrogeological assessment of Wales, NORA 8809; read in part"
   frmrc2008: "FRMRC report UR16, NORA 5890; read in part"
   mansour2014: "Mansour and Hughes 2014, OR/14/018, NORA 507537; read in part"
   licence: "BGS, UKRI and FRMRC reports: open to read, copyright kept; figures quoted with credit"
