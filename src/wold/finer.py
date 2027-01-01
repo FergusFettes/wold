@@ -72,10 +72,10 @@ class FineGround:
     bog was grown on cells (Grown.cells) a cell is bog, whole, by its own peat, and has that depth; the water of open bog is the square's still.
     `coast`: land and sea on the cells by century (history.coast, with `res`); a cell goes whole. Land today that was sea is water till the sea leaves it; then its
     `soil_maturity` counts from nought, and a bog comes on it only after as long as its square's took to come from bare ground. Land that is sea today is not in the store and stays water.
-    `storms`: a seed, as in MapGround, with the cells' own lift; give it here and not to `squares`."""
+    `storms`: a seed, as in MapGround, with the cells' own lift; give it here and not to `squares`. `gust_rise` and `gust_shelter` shape its 50-year gust, as in MapGround."""
 
     @by_name
-    def __init__(self, squares: MapGround, store: str | Path, bounds: Sequence[float], *, climate: Callable | None = None, coast: Coast | None = None, storms: int | None = None):
+    def __init__(self, squares: MapGround, store: str | Path, bounds: Sequence[float], *, climate: Callable | None = None, coast: Coast | None = None, storms: int | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0):
         m = load_manifest(store, "open")
         res = m["res"]
         if any(v % CELL_M for v in bounds):
@@ -90,7 +90,13 @@ class FineGround:
         own = theirs if climate is None else getattr(climate, "evaporation", None)
         if theirs != own and None not in (theirs, own):
             raise ValueError(f"the squares have evaporation by {theirs} and the cells by {own}: give `climate`, aged(store, bounds, at, start, evaporation={theirs!r})")
-        self._given = {"squares": squares.settings(), "store": {"path": str(store), "mark": manifest_mark(store)}, "coast": None if coast is None else {"mark": mark(coast)}, "storms": storms, "bounds": [float(v) for v in bounds]}
+        if (gust_rise is not None or gust_shelter) and storms is None:
+            raise ValueError("`gust_rise` and `gust_shelter` shape the gusts: give `storms`")
+        if gust_rise is not None and not gust_rise > 0:
+            raise ValueError("`gust_rise` is a multiple of the wind map, above none")
+        if not 0 <= gust_shelter <= 1:
+            raise ValueError("`gust_shelter` is the shelter of hollows, a fraction between none and one")
+        self._given = {"squares": squares.settings(), "store": {"path": str(store), "mark": manifest_mark(store)}, "coast": None if coast is None else {"mark": mark(coast)}, "storms": storms, "bounds": [float(v) for v in bounds], **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {})}
         self.under_squares, self.climate, self.coast, self.storms = squares, climate, coast, storms
         self.block, self.classes, self.pet_form = squares.block, squares.classes, squares.pet_form  # the drought index is the squares'
         f = fetch(bounds, "open", store).fields
@@ -145,7 +151,7 @@ class FineGround:
         if storms is not None:
             top, right = (storm.GRID_M * (n - 1) for n in storm.WIND_MAP.shape)
             x, y = bounds[0] + (self.at[1] + 0.5) * res, bounds[3] - (self.at[0] + 0.5) * res
-            fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]))
+            fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]), rise=gust_rise, shelter=gust_shelter)
             if squares.parted:
                 of = self.area * squares.under_bog
                 fifty = np.c_[fifty, np.where(self.free > 0, (fifty * of).sum(1) / np.maximum(self.free, 1e-9), fifty.mean(1))]
@@ -155,11 +161,11 @@ class FineGround:
 
     @classmethod
     @by_name
-    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], *, inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None, evaporation: str = USUAL, peat_evaporation: str | None = None) -> "FineGround":
+    def through_time(cls, squares: Path, store: Path, bounds: Sequence[float], *, inputs: Path, bogs: Path, lines: Path, start: int, block: int = 10, steps: int = 4, seed: int = 1, peat: bool = True, raw: Raw | None = None, years: int | None = None, evaporation: str = USUAL, peat_evaporation: str | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0) -> "FineGround":
         """A window from `start` years ago to today: `squares` the national store and `store` the finer cut, with recorded years laid on each century's climate, peat from the two files of
         `wold peat` (`inputs`, `bogs`; whole squares are cut in parts; `peat` false: none anywhere), rivers from `lines`, and the shore, storms and years of `seed`. Needs the raw maps.
         `years`: how many to deal, if not `start`; with `start` 0 a run goes on from today, on today's climate and peat, for which the last century of `bogs` is enough.
-        `evaporation`, `peat_evaporation`: as `aged` and MapGround have them, for squares and cells alike."""
+        `evaporation`, `peat_evaporation`: as `aged` and MapGround have them, for squares and cells alike. `gust_rise`, `gust_shelter`: as in MapGround, for the cells' storms."""
         raw = raw or Raw.default(download=False)
         bare = MapGround(squares, bounds, evaporation=evaporation)
         grown = Grown.read(Path(inputs), Path(bogs), *bare.squares, start, bare=True)
@@ -170,7 +176,7 @@ class FineGround:
         shore = shore_of(raw, f["land_fraction"], f["elevation"], bounds, res, FORESHORE)
         dry = [not c["treeless"] for c in load_manifest(store, "open")["classes"]]
         at = np.nonzero((np.nan_to_num(f["site_fraction[class]"])[..., dry].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1))
-        return cls(MapGround(squares, bounds, block=block, weather=weather, water_steps=steps, grown=grown, rivers=lines, peat_evaporation=peat_evaporation), store, bounds, climate=aged(store, bounds, at, start, raw, evaporation=evaporation), coast=shore, storms=seed)
+        return cls(MapGround(squares, bounds, block=block, weather=weather, water_steps=steps, grown=grown, rivers=lines, peat_evaporation=peat_evaporation), store, bounds, climate=aged(store, bounds, at, start, raw, evaporation=evaporation), coast=shore, storms=seed, gust_rise=gust_rise, gust_shelter=gust_shelter)
 
     def _above(self, elevation: np.ndarray, land: np.ndarray, res: float) -> np.ndarray:
         """How far (m) each land cell stands over the height that the climate of 1 km is for: the mean of its square, evened between squares."""

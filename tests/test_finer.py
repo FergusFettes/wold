@@ -206,6 +206,18 @@ def test_crowns_go_back_by_kind_of_ground(made):
         g.forcing(range(1, 2))
 
 
+def test_a_shaped_50_year_gust_on_cells(made):
+    _, squares = made
+    plain = FineGround(squares(False), "cells", BOX, storms=1)
+    shaped = FineGround(squares(False), "cells", BOX, storms=1, gust_rise=1.10, gust_shelter=0.15)
+    p, s = plain.forcing(range(1)), shaped.forcing(range(1))
+    blown = p["gust_50"] > 0  # the cells' lift is nought in the fixture, so the rise alone shows
+    assert np.allclose(s["gust_50"][blown] / p["gust_50"][blown], 1.10 / 1.04)
+    assert shaped.settings()["gust_rise"] == 1.10 and shaped.settings()["gust_shelter"] == 0.15 and "gust_rise" not in plain.settings()
+    with pytest.raises(ValueError, match="give `storms`"):
+        FineGround(squares(False), "cells", BOX, gust_rise=1.10)
+
+
 def test_what_does_not_fit_is_refused(made):
     f, squares = made
     with pytest.raises(ValueError, match="whole square"):

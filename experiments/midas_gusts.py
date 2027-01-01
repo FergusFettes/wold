@@ -15,9 +15,13 @@ from pathlib import Path
 
 import numpy as np
 from hill_pairs import fifty
-from low_gusts import build_terrain
+from low_gusts import british_land, coast_distances
 
+from wold.cut import HILL_REACH_M, LIFT_M
 from wold.engine import storm
+from wold.grid import Grid
+from wold.sources import Raw
+from wold.sources.terrain import os_terrain50
 
 ROOT = Path(__file__).parents[1]
 KNOT = 0.514444
@@ -156,6 +160,27 @@ def eras(got: dict, deal: dict) -> None:
         print(f"from 1995 against before, {key}: median {np.median(v):+.3f}, mean {v.mean():+.3f}, {len(v)} stations")
 
 
+def terrain_of(stations: list[dict], keep: Path) -> dict:
+    """Hill lift and distance to the sea of each station, as in low_gusts.build_terrain.
+    A station the mapped outline cannot place (a small island) is left out and named."""
+    raw, land, out = Raw.default(download=False), british_land(), {}
+    for s in stations:
+        x, y, h = s["x"], s["y"], s["height_m"]
+        try:
+            nearest, _ = coast_distances(land, x, y)
+        except ValueError:
+            print(f"outside the mapped land, left out: {s['src_id']} at {x:.0f}, {y:.0f}")
+            continue
+        a, b = (np.floor(v / LIFT_M) * LIFT_M for v in (x, y))
+        pad = HILL_REACH_M + 2 * LIFT_M
+        z = np.nan_to_num(os_terrain50(raw, Grid("EPSG:27700", LIFT_M, a - pad, b - pad, a + pad + LIFT_M, b + pad + LIFT_M)))
+        up, m = storm.lift(z, LIFT_M), z.shape[0] // 2
+        _, lift, _ = min((abs(z[r, c] - h), float(up[r, c]), float(z[r, c])) for r in range(m - 1, m + 2) for c in range(m - 1, m + 2))
+        out[s["src_id"]] = {"lift_near": round(lift, 4), "nearest_km": nearest}
+    keep.write_text(json.dumps(out, indent=1))
+    return out
+
+
 def main(folder: Path, part: str) -> None:
     if part == "sealed":
         raise ValueError("sealed stations are never read here")
@@ -166,7 +191,7 @@ def main(folder: Path, part: str) -> None:
         terrain = json.loads(keep.read_text())
     else:
         stations = [{"src_id": s, "x": float(deal[s]["x"]), "y": float(deal[s]["y"]), "height_m": float(deal[s]["height_m"])} for s in sorted(got) if s in deal]
-        terrain = build_terrain(stations, keep)
+        terrain = terrain_of(stations, keep)
     eras(got, deal)
     for label, rows in [
         ("1981-2010 climate (October years 1980-2009), 25 years or more", panel(got, deal, terrain, 25, (1980, 2009))),

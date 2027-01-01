@@ -1,7 +1,7 @@
 # Yearly strongest gusts at British lowland MIDAS stations (issue 32).
 # This forecast was committed before any MIDAS test station was delivered to this box or read.
 # Build stations were explored in scratch first (Tier 1, building); that look chose the candidate.
-status: forecast frozen; build results follow in a later commit of this file
+status: building (build stations scored; forecast above was committed first, for the test look)
 issue: "FergusFettes/wold#32"
 data:
   source: Met Office MIDAS Open uk-mean-wind-obs, quality-control version 1, dataset version 202607, Open Government Licence v3
@@ -24,3 +24,41 @@ forecast: # for the test stations, when the librarian delivers them and orch giv
     - the median yearly spread on the mark panel falls between 0.07 and 0.08
   expected: the candidate puts between 65% and 80% of stations within 10% at both periods, not every station; on build no tried rule holds every station (the best holds 48 of 66 on the whole record), so the every-station mark of check 5.4 is expected to fail again and stays as written there
   if_it_fails: the default stays at rise 1.04 with no shelter, the candidate stays an option on the grounds, and the era band (1.04 recent, 1.10 whole record, 1.13 for 1981-2010) is reported beside storm years instead of one number
+
+build_result: # midas_gusts.py on the 110 delivered build stations; Sule Skerry left out (outside the mapped outline)
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  cost: 110 stations, about 4 minutes the first time (extraction and terrain cached in out/), CPU only
+  # Each row: stations, median years, median spread, implied rise (geometric), rms50 default, rms50 candidate, within 10% at both periods default, candidate
+  panels:
+    climate_25: [21, 30, 0.0757, 1.124, 0.113, 0.083, "10/21", "17/21"]
+    climate_20: [29, 29, 0.0734, 1.125, 0.112, 0.082, "14/29", "24/29"]
+    whole_30: [36, 47, 0.0713, 1.070, 0.087, 0.080, "24/36", "30/36"]
+    whole_20: [66, 32, 0.0721, 1.075, 0.104, 0.094, "40/66", "48/66"]
+    modern_1999_2024: [48, 26, 0.0678, 1.018, 0.084, 0.101, "36/48", "26/48"]
+    winters_1999_2012: [39, 14, 0.0724, 1.041, 0.104, 0.108, "25/39", "23/39"]
+  paired:
+    - candidate minus default rms50: -0.030 on the climate panels (90% station bootstrap -0.041 to -0.016), -0.010 on the whole record (-0.020 to -0.000), +0.017 on 1999-2024 (+0.008 to +0.026)
+    - leaving out each 200 km northing band in turn, the candidate stays below the default on the climate and whole-record panels and above it on 1999-2024
+    - the winters of 1999-2012 give the default a mean error of +0.4% here, beside -1.7% for measured winds in low_gusts.yaml: two sources agree on those winters
+  eras: >
+    At the 23 stations with 12 covered years each side of 1995, the mean of the year's strongest
+    gust is lower from 1995 by a log median of 0.060, the year's strongest hourly mean by 0.056,
+    and the gust over the mean on strong hours by 0.017. The fall is mostly in the mean wind,
+    not a gust-only change of instrument. The Bulletin 114 curves at Larkhill, Eskdalemuir and
+    Tiree are beside these stations' whole records (default -8.7%, -7.9% and +0.6% at 50 years
+    on 50 to 52 years), so the 10 to 13% of the issue is the earlier, windier decades those
+    curves were drawn from, not the reading by eye. The sea_wind verdict stands for its own
+    years (1995-2019): ERA5 and its stations are of the calmer era.
+  shelter_and_coast: >
+    With the rise set panel by panel, stations of lift under -0.02 ask for about a tenth less
+    wind than the rest, and shelter 0.15 with the fitted rise adds stations within 10% at both
+    periods in every panel under leave-one-band-out. Against distance to the sea the leftover
+    error is flat (the 30-60 km band is the highest), so near_sea's shape finds no support here;
+    the opt-in coast rule's gains in low_gusts.yaml were its mean lift for a largely coastal panel.
+  decision: >
+    The candidate is frozen for the test look above and can be run in coupled work now through
+    gust_rise=1.10 and gust_shelter=0.15 on MapGround and FineGround. The release default stays
+    at rise 1.04 with no shelter: which era the storm climate should stand for is Fergus's call,
+    and a default change wants the test look first. No rule tried holds every station within
+    10% (best 48 of 66), so check 5.4's mark is not expected to be met station by station;
+    its written verdict is unchanged.
