@@ -1,0 +1,49 @@
+issue: 18
+status: building
+question: "With one steady leak for all Britain, why does wold still miss deep peat in England, on slopes under 0.05 and where 400 to 700 mm of rain is spare, and grow too much in Wales? A diagnosis: no new law, no default changed, no value chosen"
+seen before this was written: "the arms' amounts by nation, slope and spare water (two_floors_third.txt), and how many squares miss or grow any (348 and 125 in England, 80 and 135 in Wales). No water depth under any arm, no class below"
+arm: "`steady alike` 0.7 of error_bars.yaml, the nearest to the mapped amount of the two: 11.5 % for 10.2. Seed 0, 10 steps, 10 years. The saved arms hold only start and depth, so it is regrown to keep its water"
+sample: "every judged square of England and Wales with deep peat missed or any grown, and 500 by lot of Scotland's, weighted up. All five fifths, also where under 100 mm is spare"
+words:
+  deep: "0.4 m or more in England and Wales, 0.5 in Scotland, on both sides"
+  missed: "of a square, mapped deep peat less deep bog grown, where over 0. It is laid on the fifths without deep bog, those with the shallowest water first; evenly is told beside"
+  extra: "the same the other way, in Wales. It is laid on the deep fifths with the deepest water first"
+  water: "depth in the growing season, months of 5.5 degC or more, a mean over a century's ten years. Yearly and June to August told beside"
+  near enough: "25 cm or less in the growing season, the middle of 91 bogs abroad (14 to 46, 3-rivals.md, seventh round). Taken from real bogs and not from wold's law, so that water and growth can be told apart. 14 and 46 told beside"
+  replay: "the growth law run again on the water the arm had, with one thing changed. The water does not answer to the new peat"
+sorting of missed ground, the first that holds:
+  0 no room: "the square's mapped deep peat is more than the ground wold leaves to bog: the rest is floodplain, bank or water there"
+  d lost: "it was deep in some century and is not now. wold's natural run has no drains, cutting or farms, so only rot, washing and warm summers can do it"
+  c late: "the last 2,000 years' water and air, had they held since 11,700, would have made it deep: a replay. Split by whether it would be deep with no warm limit on its own history"
+  a never near: "water near enough in under half of all centuries. Of this, what is over the 14.5 degC limit today as well is told"
+  b too slow: "the rest. b1, no peat gathers as the warmest month is over 14.5 today; b2, it may and does not enough"
+what takes the water in a: >
+  Water alone, today's air, the grown ground, 5 years to settle and 15 read. As it is; no leak; no way sideways; neither. First that holds: still over 25 cm with neither, so the air takes it; no leak alone is enough and no sideways flow alone is not, the leak; the reverse, sideways flow;
+  each alone is enough, either; only both, both. mm a year of each beside
+sorting of Wales's extra ground, the first that holds:
+  c early: "not deep if its peat begins at 6,000: a replay. The date is round and not a source's"
+  d loss: "not deep if 5.5 t/km2 a year is washed off in place of 3, the top of the sourced range"
+  b growth: "deep though the water was near enough in under half of its bog's centuries"
+  a water: "the rest: wold holds the water near. Spare rain, slope and way to a stream beside right ground's; and by water alone, whether side flow of 6 m a day (Svartberget) or a leak of 2 mm a day would take it out of reach"
+  care: "Wales's map counts peat of over 0.4 m only, and peat cut or drained is missing from it. Neither can be told here"
+flat ground, squares of mean slope under 0.05: "deep bog of steady 0.7 and bare 1.1 with streams by hollows and as mapped, on the same squares, by how far the map's streams stand over the hollows' way. From the water-alone runs, the same sorting of takers; and sideways flow split into what the distance to a stream drives and what the slope drives"
+water under wold's own bogs: "fifths with 0.1 m or more, and deep ones, last 1,000 years, by nation, weighted by ground: yearly, growing season, June to August. And what share of deep fifths would be deep with the water at 25 cm all along: a replay"
+checks, each able to show a cause wrong:
+  the regrown arm: "start and depth the same as the saved ones to the bit, and a replay with nothing changed within 1 cm. Else nothing is told"
+  a: "with neither leak nor side flow, in the water-alone run, water comes near on ground where one of them was named (by the sorting), AND a replay on that water makes half of it deep. If not, water alone is not the cause there. Also steady 0.7 started with 0.3 m of peat: if half or more of a becomes deep, the cause is a lack of peat and not of water"
+  b1: "a replay with no warm limit makes half or more of it deep. Else the limit is not the cause"
+  b2: "a replay with water at 5 cm makes half or more deep. Else no water would do"
+  c: "steady 0.7 started with 0.3 m makes half or more of it deep. Else lateness is not the cause"
+  d: "a replay with nothing washed keeps half or more deep. Else rot is the cause"
+  Wales: "right ground put through the same sorting. A class as common on right ground as on extra explains nothing"
+ranges: "5 to 95 %, by redrawn 50 km blocks"
+forecast:
+  missed, all: "no room 5, d 2, c 15, a 60, b 18"
+  missed, England: "no room 10, d 0, c 5, a 60, b 25, nearly all b1"
+  missed, slope under 0.05: "no room 10, d 0, c 8, a 60, b 22"
+  missed, 400 to 700 mm spare: "no room 5, d 0, c 10, a 75, b 10"
+  takers in a: "the leak 50, the air 20, both 20, side flow 5, either 5. 0.7 mm a day is 255 mm a year, and a good half of 400 to 700 mm must go sideways as well"
+  flat ground: "neither its sideways flow nor its streams: the leak. The mapped streams change deep bog on flat squares by under 1 point of 5"
+  Wales: "a 70, c 20, d 10, b 0; and right ground sorts much alike, so the sorting will not say what is wrong there"
+  water under wold's bogs: "6 cm in the year and 9 in the growing season, 5 cm deeper in England than in Scotland. At 25 cm under a tenth would be deep"
+what would show this wrong: "a under 40 % of missed ground in England, or b the larger"
