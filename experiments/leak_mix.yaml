@@ -42,3 +42,13 @@ forecast:
 what it says of the missing measurements:
   no mix: "measured leaks, however many, would not mend wold while one rule of leaks is used for all Britain. What is left is a thing that parts Wales from England"
   a mix: "the spread of leaks within a square is worth measuring, and above all the share of tight ground"
+
+result, building:  # leak_mix_scores.txt; 400 redraws of blocks
+  the bound: "NO mix, by 9 %: at the nearest England grows 2.1 for at least 2.3 and Wales 9.8 for at most 9, with 0.36 of ground at 0.1 mm a day and 0.64 at 9.6, the two ends of the ladder. NOT firm: -27 to +38 % over redraws, a mix in 35 % of them"
+  each mark left out: "without Wales's there is a mix, by 19 %, and in 88 % of redraws; without England's, by 29 %. Scotland's and the band's do not bind"
+  Wales against England: "England at 2.3, Wales at least 10.8 (5.0 to 20.3); at 3.4, 16.2. Wales at 9, England at most 1.9"
+  under 0.1: "not grown. From 0.2 to 0.1 England gains 0.6 and Wales 0.9, so a shut floor would come nearer and by that step would still miss. Not tested"
+  the sourced mix: "FAILS. England 1.8, Wales 10.7, Scotland 21.7, the band 7.1; place -6.1 (-8.4 to -1.7). At 0.24 of tight ground Wales passes and England and the band fail; at 0.61 England passes and Wales grows 14.6"
+  two for the third: "one mix each, for 4.5, 23.0 and 3.4 mapped: Wales 14.0 (7.9 to 19.8), Scotland 13.0 (8.2 to 18.8), England 0.8 (0.3 to 1.6)"
+  the other growth law: "Scotland 70.6 for R2's 37.6, all 31.0, England 7.2, Wales 30.4; right 27.0 for 43.0, in time 89. Under 6 degrees it covers 92 % where 30 is mapped and R2 grows 2; peat twice as deep. Its amount is far over R0's, so its -16.8 is not at a like amount"
+  forecast: "HIT: no mix, Wales the one in the way, two ends of the ladder, Wales 14 from the other two. MISSED: the sourced mix fails on Wales too, and its place is 6 points worse and not even; Scotland told 18 to 25 from the others, found 13; the other law told 42 in Scotland, found 71"
