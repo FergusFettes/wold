@@ -1,5 +1,5 @@
 issue: 18
-status: building; frozen before any pit was fetched, to be read once after exp/leak-range's Round 10 has pushed its chosen Britains
+status: building; frozen at 10866fc before any pit was fetched, read once on 1 January 2027 after the choice of Britains was pushed (3928a75). The look is spent
 question: "Do wold's Britains hold as much peat in the top metre of wet Scottish ground as the soil survey found at places it chose blind to peat?"
 data: >
   National Soil Inventory of Scotland 1978 to 1988, pits on the 10 km crossings, through ISRIC WoSIS (GB-SCT-NSIS1, CC BY 4.0). Dealt by the librarian, nsis-deal-1: the 142 building pits set aside for mean depth, one use.
@@ -44,3 +44,17 @@ tried: "29 made-up pits, the fetch and the units on 25 pits in Kenya, and the ve
 slip: "while the guard was tried, `read` ran: it compared two untracked files with a commit that held neither and saw no difference. It asked for the 98 by the old numbers, which the service does not know, and no layer came back. The guard now wants both files in the commit, byte for byte, and was tried again with the network cut"
 cost: "10 s a seed for each Britain; the look itself under a minute; 1 process"
 to run: "pits_scots.py read RANGE out/pits-scots DEAL FROZEN NAME...   once; it stops if the script or this file differs from the pushed FROZEN commit, or if the pits were read before"
+result:  # the one look, 1 January 2027, at 10866fc
+  pits: "98 of 98 known. Mean 30.3 cm (22.9 to 38.4). A metre whatever the foot 33.8 (25.5 to 42.9); as dug 28.6 (22.1 to 35.8); from 35 % organic 35.0 (27.6 to 42.8)"
+  how they end: "43 bare, 27 on mineral, 21 in peat at 70 cm or deeper, 7 in peat above it. No layer carries a letter, so rock cannot be told. 27 have unsampled ground between layers or over the first"
+  wold, cm by area / as holes read it / after the worst loss: {spread-c0049: [28.3, 25.9, 19.1], spread-b0054: [31.4, 28.4, 21.2], spread-c0141: [35.3, 31.7, 24.2], c0106: [46.2, 39.6, 32.6], c0075: [34.2, 30.3, 23.1], c0061: [33.7, 30.4, 22.7]}
+  verdict: "all six meet the pits under every rule"
+  how little it shuts out: "a Britain fails only with under 22.9 cm by area, or over 38.4 after the worst loss, which is near 53 by area. The range is 1.3 times either side where 1.16 to 1.19 was expected. It shuts out none of the six and could not have told 28 cm from 46"
+  forecast: "33 (23 to 43) right; a metre in 20 % right; peat in 65 % wrong, 50; 5 pits ending short in peat, 7; 3 on rock, unanswerable"
+seen after the look, no verdict:  # pits_thin.py; % of the ground
+  pits: "10 cm or more 50 (40 to 60), from 35 % organic 64 (54 to 74). A metre 20 (13 to 28), as dug 10 (6 to 14)"
+  wold at 10 cm: "69 to 85 by area; 64 to 74 as holes read it; 47 to 58 after the worst loss"
+  wold deep: "c0106 apart, 3 % or less a metre by area and 5 to 8 as holes read it; 11 to 16 at 70 cm, where the pits' metre begins"
+  so: "no case that wold spreads thin peat too widely: loss and the line between peat and humose soil each close the gap. The lead is at the other end: five of six hold too little ground at 70 cm or more, with a right mean"
+  flaw in the rule: "a pit whose first sample is peat but starts under 10 cm of unsampled ground was called bare. At most 27 pits could be so; not counted, as no new figure was to be taken. It could only raise the pits' peat"
+credit: "ISRIC WoSIS, GB-SCT-NSIS1, CC BY 4.0, 10.17027/isric-wdcsoils-20231130"
