@@ -254,3 +254,23 @@ THE THREE NEAREST ON ALL THE GROUND, seeds 0, 1, 2
   c0106-0: gap 0.72; England 1.40 (out by 0.01), Wales 5.11 (out by 0.43), Scotland 24.34, slope 0.89 (out by 0.04), thinning 0.24, place -1.37 (out by 0.72), dates 58.45 (out by 0.28)
   c0106-1: gap 0.56; England 1.33 (out by 0.11), Wales 4.98 (out by 0.35), Scotland 25.43, slope 0.87, thinning 0.18, place -1.06 (out by 0.56), dates 59.42 (out by 0.10)
   c0106-2: gap 0.91; England 1.37 (out by 0.05), Wales 5.16 (out by 0.47), Scotland 24.98, slope 0.88 (out by 0.04), thinning 0.19, place -1.72 (out by 0.91), dates 59.42 (out by 0.10)
+
+JUDGED TOGETHER, ALL THE GROUND, seeds 0, 1, 2 (whole_joint.py)
+  b0058-0: gap 1.21, joint 17.7 (chance 0.008); England 1.18 (out by 0.38), Wales 4.75 (out by 0.18), Scotland 22.12, slope 0.89 (out by 0.06), thinning 0.12, place -2.31 (out by 1.21), dates 58.45 (out by 0.28)
+  b0058-1: gap 1.12, joint 21.9 (chance 0.001); England 1.15 (out by 0.44), Wales 4.62 (out by 0.09), Scotland 23.31, slope 0.86, thinning 0.08 (out by 0.54), place -2.14 (out by 1.12), dates 58.94 (out by 0.19)
+  b0058-2: gap 1.33, joint 21.4 (chance 0.002); England 1.10 (out by 0.54), Wales 4.44, Scotland 21.00, slope 0.93 (out by 0.16), thinning 0.09 (out by 0.21), place -2.53 (out by 1.33), dates 59.42 (out by 0.10)
+  c0015-0: gap 1.45, joint 26.6 (chance 0.000); England 1.73, Wales 5.38 (out by 0.61), Scotland 28.64 (out by 0.07), slope 0.92 (out by 0.14), thinning 0.39 (out by 0.56), place -2.76 (out by 1.45), dates 60.87
+  c0015-1: gap 1.22, joint 27.8 (chance 0.000); England 1.58, Wales 5.15 (out by 0.46), Scotland 27.86, slope 0.97 (out by 0.26), thinning 0.46 (out by 0.88), place -2.32 (out by 1.22), dates 59.42 (out by 0.10)
+  c0015-2: gap 1.53, joint 29.5 (chance 0.000); England 1.65, Wales 5.31 (out by 0.56), Scotland 28.00 (out by 0.00), slope 0.97 (out by 0.26), thinning 0.44 (out by 0.77), place -2.91 (out by 1.53), dates 60.39
+  c0049-0: gap 0.91, joint 21.5 (chance 0.002); England 1.53, Wales 5.87 (out by 0.91), Scotland 20.87, slope 0.32 (out by 0.47), thinning 0.33 (out by 0.22), place 3.52, dates 66.18
+  c0049-1: gap 1.23, joint 25.4 (chance 0.000); England 1.65, Wales 6.47 (out by 1.23), Scotland 22.65, slope 0.31 (out by 0.57), thinning 0.32 (out by 0.18), place 3.61, dates 68.12
+  c0049-2: gap 1.38, joint 25.5 (chance 0.000); England 1.69, Wales 6.75 (out by 1.38), Scotland 21.85, slope 0.33 (out by 0.45), thinning 0.31 (out by 0.11), place 3.60, dates 66.67
+  c0061-0: gap 0.68, joint 21.1 (chance 0.002); England 1.41, Wales 5.50 (out by 0.68), Scotland 18.04, slope 0.33 (out by 0.40), thinning 0.36 (out by 0.41), place 2.97, dates 59.90 (out by 0.02)
+  c0061-1: gap 0.65, joint 20.2 (chance 0.003); England 1.38 (out by 0.04), Wales 5.44 (out by 0.65), Scotland 18.89, slope 0.31 (out by 0.56), thinning 0.31 (out by 0.10), place 3.26, dates 60.39
+  c0061-2: gap 0.74, joint 19.4 (chance 0.004); England 1.45, Wales 5.60 (out by 0.74), Scotland 18.70, slope 0.33 (out by 0.45), thinning 0.30 (out by 0.09), place 3.08, dates 60.39
+  c0075-0: gap 0.88, joint 17.9 (chance 0.007); England 1.13 (out by 0.49), Wales 4.83 (out by 0.24), Scotland 20.08, slope 0.57, thinning 0.37 (out by 0.44), place 2.19, dates 55.07 (out by 0.88)
+  c0075-1: gap 0.62, joint 17.2 (chance 0.009); England 1.19 (out by 0.36), Wales 4.91 (out by 0.30), Scotland 22.10, slope 0.52, thinning 0.38 (out by 0.51), place 2.11, dates 56.52 (out by 0.62)
+  c0075-2: gap 0.88, joint 18.9 (chance 0.005); England 1.15 (out by 0.44), Wales 5.01 (out by 0.37), Scotland 22.04, slope 0.56, thinning 0.37 (out by 0.48), place 2.15, dates 55.07 (out by 0.88)
+  c0106-0: gap 0.72, joint 14.9 (chance 0.022); England 1.40 (out by 0.01), Wales 5.11 (out by 0.43), Scotland 24.34, slope 0.89 (out by 0.04), thinning 0.24, place -1.37 (out by 0.72), dates 58.45 (out by 0.28)
+  c0106-1: gap 0.56, joint 13.3 (chance 0.041); England 1.33 (out by 0.11), Wales 4.98 (out by 0.35), Scotland 25.43, slope 0.87, thinning 0.18, place -1.06 (out by 0.56), dates 59.42 (out by 0.10)
+  c0106-2: gap 0.91, joint 15.3 (chance 0.019); England 1.37 (out by 0.05), Wales 5.16 (out by 0.47), Scotland 24.98, slope 0.88 (out by 0.04), thinning 0.19, place -1.72 (out by 0.91), dates 59.42 (out by 0.10)

@@ -72,3 +72,9 @@ result:  # whole_range_scores.txt; building
   worth, grown draws alone, weighted by nearness, 2,000 redraws: "mean peat depth on wet ground first in all; middle start of bogs on slopes second in all. Then a group not told apart: past climate, moss level, moss rot, leak. The rest take off 5 % or less. The first two are partly the answer itself"
   departures: "a third wave; worth by grown draws and not by the stand-in, as the coordinator ruled; 1 h 50 of growing and not one"
   forecast: "right: none of 360; none on the whole; Wales and dates pull apart. Wrong: 'a few pass on the filter half' (none); Wales 12 % (2), thinning 15 (1), Scotland 30 (10), dates 50 (84); leak first in worth (in the third group); third wave's least gap 0.2 (0.36, and 0.56 on all the ground)"
+judged together:  # whole_joint.py; added after the result was seen, on the coordinator's rule
+  why: "seven 90 % marks at once are passed by a true model with independent errors only 53 % of the time"
+  rule: "squares of (value less middle) over (half width / 1.645), summed; logs for amounts, slope and thinning; place and dates count only under their floor. 12.7 has chance 0.05"
+  all 660, by the sample: "none at chance 0.05 or more, six at 0.01 or more: c0075 15.0, c0106 15.0, c0015 15.5, c0049 16.3, b0058 16.5, c0148 16.9"
+  on all the ground, seeds 0 to 2: "c0106 14.9, 13.3, 15.3 (0.02 to 0.04); c0075 17.9, 17.2, 18.9 (0.005 to 0.009); b0058 17.7, 21.9, 21.4; c0061 21.1, 20.2, 19.4; c0049 21.5, 25.4, 25.5; c0015 26.6, 27.8, 29.5"
+  says: "modest evidence of a missing process, one in 25 to 50, mostly Wales high against England low. The search over 660 and the maps that marks share are not allowed for"
