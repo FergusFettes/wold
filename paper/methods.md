@@ -1123,7 +1123,7 @@ With `yearly_level=True`, `MapGround` supplies the current year's monthly water 
 | 1.1 | Height of low ground, on pixels of 50 m | lidar, England | 94 % of pixels within 1 m | 90 % |  | 10,000 pixels | 2 |  | pass |
 | 1.2 | Slope of the ground, on pixels of 50 m | lidar, England | slopes on low ground come out 1.17 times too steep; within 2 % elsewhere | 1.10 on every kind of ground |  | 125 squares | 2 |  | **fails** |
 | 1.6 | How high the ground beside a river stands over its water | lidar, England | median error 0.78 m | 0.5 m | 1.23 m | 986 pixels | 5 | which way rivers run. After the frozen run, what the check scores: 0.66 m with the smoothed river beds that stores use; it fails either way | **fails** |
-| 2.2 | Which squares are peat today, as wold judges it from the geology map | the peat maps of England, Scotland and Wales | finds 32 % of mapped peat; 83 % of what it calls peat is correct | 80 and 70 % | 18 and 47 % | 16,357 squares of peat | 5 | nothing that is in use | **fails** |
+| 2.2 | Which squares are peat today, as wold judges it from the geology map | the peat maps of England, Scotland and Wales | finds 32 % of mapped peat; 83 % of what it calls peat is correct | 80 and 70 % | 18 and 47 % | 16,255 squares of peat | 6 | nothing that is in use | **fails** |
 | 2.4 | How deep the water lies in summer, in three classes | wells dipped by hand, England | 72 % right | better than always saying deep | 75 % | 330 wells | 7 | the mark; and a fault in the check | **fails** |
 | 2.5 | Depth of peat where there is some, as wold judges it from maps | peat probed in the field, England | median error a factor of 1.65 | 2, and better than one depth for all | 1.79 | 1,229 squares | 3 |  | pass |
 | 3.1 | Yearly flow of rivers | river gauges, Britain | 96 % within a factor of 2 | 95 % | 63 % | 197 gauges | 13 | which way rivers run; how months are made | pass |
@@ -2389,7 +2389,7 @@ What the checks are scored on. None of it goes into a store.
 | 1.1 | Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50) |
 | 1.2 | Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50) |
 | 1.6 | Open Government Licence v3 (Environment Agency lidar; Ordnance Survey Terrain 50, Open Rivers; HadUK-Grid) |
-| 2.2 | Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute). Non-Commercial Government Licence: Welsh Government (deep peat, derived in part from the National Soil Map, © Cranfield University (NSRI) and for the Controller of HMSO 2022) |
+| 2.2 | Open Government Licence v3: Natural England 2025 (England Peat Map), NatureScot (Carbon and Peatland 2016, James Hutton Institute). Peatlands of Wales, Welsh Government 2022. © Crown copyright. Mapping derived from soils data © Cranfield University (NSRI) and for the Controller of HMSO 2020 © Crown copyright 2020. Contains OS data © Crown copyright and database right 2020. Contains Natural Resources Wales information © Natural Resources Wales and Database Right. Contains data from BGS © UKRI. All rights Reserved. Licensed under the Open Government Licence v3.0. Changed: share of each 1 km square with an evidence score of 2 or more |
 | 2.4 | Open Government Licence v3, Environment Agency (levels) and Met Office HadUK-Grid (climate); TerraClimate, CC BY 4.0 (years) |
 | 2.5 | Open Government Licence v3: Natural England, EPM Peat Depth Survey v1 |
 | 3.13 | Open Government Licence v3 (OS Open Rivers, OS Terrain 50) |
