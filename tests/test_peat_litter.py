@@ -97,9 +97,21 @@ def test_side_k_and_clogs_drain_slopes_and_match_the_engine_mark():
     # clayey also applies when side_k is set with clogs=0
     k_noclog = peat._hill_k(steep, peat.HILL_K, 0.0, np.array([False, True]), 0)
     assert k_noclog[0, 0] == pytest.approx(peat.HILL_K) and k_noclog[1, 0] < peat.HILL_K
+    # Per-place clogs keeps side_k fixed through time where clogs == 0 without forcing core*CORE_SCALE
+    per_place = np.array([peat.CLOG_YR, 0.0])
+    k_early = peat._hill_k(steep, peat.HILL_K, per_place, None, peat.START)
+    k_today = peat._hill_k(steep, peat.HILL_K, per_place, None, 0)
+    assert k_early[0, 0] > peat.HILL_K and k_early[1, 0] == pytest.approx(peat.HILL_K)
+    np.testing.assert_allclose(k_today, peat.HILL_K)
+    per_clog_bog, lost_pc = peat.bogs(steep, _air, every=1000, years=4, side_k=peat.HILL_K, clogs=per_place)
+    assert lost_pc < 1e-7 and per_clog_bog[-1, 0, 1] >= per_clog_bog[-1, 0, 0]
     # Validation guards
     with pytest.raises(ValueError, match="clogs"):
         peat.bogs(steep, _air, clogs=peat.CLOG_YR)
+    with pytest.raises(ValueError, match="clogs"):
+        peat.bogs(steep, _air, side_k=peat.HILL_K, clogs=np.array([peat.CLOG_YR, -1.0]))
+    with pytest.raises(ValueError, match="clogs"):
+        peat.bogs(steep, _air, side_k=peat.HILL_K, clogs=np.array([peat.CLOG_YR, 0.0, 0.0]))
     with pytest.raises(ValueError, match="side_k"):
         peat.bogs(steep, _air, side_k=0.0)
     with pytest.raises(ValueError, match="slab_k"):
