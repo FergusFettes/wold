@@ -460,7 +460,7 @@ eighth round, results:  # slope_return.py at 260fa12, both arms grown, one weath
     far draws, told: "a0281, which has too little bog, 503 to 133 and 42. The other four worse at both shares"
   kill rules, twice the leak then the old leak:
     Wales over England: "1.05, 1.10, 1.18, 1.14, 1.06 at 0.5, but 1.03, 0.97, 1.17, 0.93, 0.94 at 1: does not fire. Old leak 0.71, 0.69, 0.78, 0.79, 1.26 and 0.57, 0.53, 0.70, 0.74, 1.37: does not fire"
-    summer flow: "FIRES. No nearer 0.40 in four of five at 0.5 and three at 1, the third, c0075, by 0.009 mm a day. Old leak: nearer in four of five at both shares, does not fire. Only c0106 and b0058 of the four that stood over 0.40 come within 0.55"
+    summer flow: "FIRES. No nearer 0.40 in four of five at 0.5 and three at 1, the third, c0075, by 0.009 mm a day. Old leak: nearer in four of five at both shares, does not fire. c0061 and c0075 stay over 0.55 at every share and leak"
     wet ground: "FIRES in both arms. No share adds to the likeness in three of five, in Scotland or England"
   winter flow, for at most 1.85: "twice the leak: c0061 1.90 and 1.82, b0058 2.32 and 2.30, c0075 2.29 and 2.22; c0106 1.69 and 1.62, c0049 1.07 and 1.05. Old leak: all under"
   amounts, %, England, Wales, Scotland:
@@ -470,7 +470,7 @@ eighth round, results:  # slope_return.py at 260fa12, both arms grown, one weath
     twice, 1: "1.25, 4.87, 26.5; 1.37, 5.34, 19.5; 0.85, 3.87, 18.6; 1.19, 4.29, 19.6; 1.70, 5.50, 25.1"
   by half, told and not judged, filter then test half:
     dates met, %: "share 0: 65, 51; 65, 51; 66, 50; 60, 50; 74, 57. Twice, 0.5: 64, 50; 60, 49; 54, 37; 61, 50; 77, 53. Twice, 1: 73, 54; 67, 56; 56, 39; 73, 55; 79, 67. Old leak, 0.5: 81, 60; 78, 62; 76, 55; 82, 63; 86, 76"
-    the gap between halves: "mean of five: 14 at share 0, 16 and 15 at twice the leak, 17 and 17 at the old. Feeding starts bogs sooner everywhere and does not close it"
+    the gap between halves: "mean of five: 14 at share 0, 15 and 15 at twice the leak, 17 and 17 at the old. Feeding starts bogs sooner everywhere and does not close it"
     joint: "share 0: 22.3, 24.8; 43.5, 49.9; 20.6, 31.4; 40.5, 45.5; 19.6, 13.2. Twice, 0.5: 19.7, 34.6; 49.1, 49.9; 46.1, 73.6; 56.7, 64.3; 18.8, 13.6. Twice, 1: 23.8, 24.5; 27.5, 24.9; 39.0, 65.6; 42.0, 41.8; 22.4, 13.6. Old leak, 0.5: 15.3, 13.4; 34.1, 23.6; 18.7, 16.7; 36.7, 26.8; 28.9, 19.1. None is under 14.2 on both"
   check: "the 386 steepest fifths of the sample are the same to the bit in all ten draws at the old leak"
   after:
@@ -479,6 +479,6 @@ eighth round, results:  # slope_return.py at 260fa12, both arms grown, one weath
       at the old leak and a share of 1 the law adds in three of five (0.04 to 0.08) but beats the even spread in only two of those; at 0.5 it adds in two; at twice the leak in one. So the rule fires with the fault mended too
   forecast against result: >
     Judged arm. Right: the bar failed, the summer rule fired, winter over in the three named, Wales with England at 0.5. Wrong: at a share of 1 I looked for over 28 % in Scotland and over 7 in Wales; 19 to 27 and 4 to 6 came. Wrong: better than the first arm in four of five; at 0.5 worse in four.
-    First arm. Right: England 1.3 to 2 in three of five and a little over in two; the far draws. Wrong: a worse score in all five, and Wales up by more than England; England rose 1.4 to 1.8 times, Wales 1.1 to 1.2, c0049 apart
+    First arm. Right: England 1.3 to 2 in three of five and a little over in two; the far draws. Wrong: a worse score in all five, and Wales up by more than England; England rose 1.5 to 1.8 times, Wales 1.1 to 1.2, c0049 apart
   why twice the leak is not made good: "the reckoning by shares took it that the feet have room. Little is taken: at twice the leak winter flow falls only 0.02 to 0.08 mm a day from a share of 0.5 to 1. INFERRED, room itself was not read"
   limits: "one weather seed; c0106's own fall of 0.9 is nothing. The first arm was named as told before it was grown, so its pass is a lead and not a result. Halves are of the sample, not of all the ground"
