@@ -1,0 +1,17 @@
+issue: 18
+status: building
+question: "Thirty steps a month of even rain gave Scotland 8 to 49 % more deep peat than history's ten (wet_hills.yaml). Where does it settle, what makes the error, and does it rescue the search that whole_loam.yaml closed?"
+runs: "d0083, d0031, c0003 on the 2,614 fifths, old mudstone as loam, even rain, seed 0. 10 and 30 steps are saved; 60, 120 and 240 grown"
+settled: "a number of steps is settled if every nation's deep peat in all three draws is within 3 % of that at 240. If 120 is not within 3 % of 240, nothing is said to be settled"
+refit: "at the fewest steps that are settled, the leak times 0.15, 0.4, 1 and 2.5; the filter half picks"
+rule: >
+  The search is done again only if, for one draw, the joint score with the leak so picked is lower by 3.8 or more on both halves than the draw as grown at ten steps,
+  or Wales with Scotland at 20 or at 25 % (between the leaks, by straight line) is lower by 3 points or more than at ten steps. Otherwise it stays closed, and the steps are a fault to mend.
+  Told beside it and not in the rule: the same against ten steps with the leak picked in the same way
+where the error comes from: "peat held still, the last ten years' water at 4 to 120 steps against 480, with the leak, the side flow, thirst or the moss's law shut in turn. What takes the error away with it makes it"
+trees: "200 fifths at random with over 300 mm to spare; soil of 0.6 m under trees with no layer and with one leaking 0.2, 1 and 2 mm a day; 4 steps, as today, 4 with spill_last, and 20 against 480"
+forecast:
+  settles: "at 60. Scotland then 10 to 60 % over ten steps, Wales 10 to 30"
+  cause: "rain lands at once at the start of a step and the bog sheds it from too high a level. Shutting the side flow takes most of the error in bog; in bare soil the spill before the leak makes it"
+  reopens: 6 in 100
+  trees: "under 1 cm with no layer; 5 to 15 cm too deep with one leaking 1 or more, by spill_last.yaml"
