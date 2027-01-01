@@ -1,0 +1,38 @@
+# Wet clay hills: what parts England's from Wales's, and does a sourced soil mend them without spoiling Wales? Building squares only; label: building
+asked: "round 13, after bases_mark.yaml: on hard rock that wold calls clay it grows next to no bog, where England's maps have 24 and 48 % deep peat and Wales's 2 and 4"
+credit: "Soil data (c) Cranfield University (LandIS: NATMAP, NATMAPassociations, SOILSERIES, HORIZONfundamentals, HORIZONhydraulics), Open Licence. Water let go is their formula and no measurement"
+the bar on the soil map: "it is barred from history (landscape log, 2026-12-23). So no square's own soil goes into a run: only one number for the whole rock, as the ruling on the sweet-ground curve of 2026-12-25 allows. The map square by square is for looking at the gap alone"
+
+what parts them:  # wet_clay.py parts, before anything was grown; deep peat, %, ranges by drawing 10 km blocks again
+  600 to 1,000 mm to spare: "England 24 (11 to 35), 36 squares in 14 blocks; Wales 2 (0 to 5), 167 in 53"
+  1,000 to 1,500: "England 48 (30 to 62), 20 in 11; Wales 4 (3 to 6), 129 in 40"
+  over 1,500: "England 25 (15 to 42), 20 in 7; Wales 18 (10 to 30), 46 in 17: no gap shown"
+  the maps' meaning: "not the cause. One survey with one rule for both, the soil map, has deep peat on 16 and 2 %, then 40 and 3: 14 of the 22 points and 37 of the 44 are there by one yardstick"
+  gap closed by taking squares alike, points of 22 and of 44: {rock unit: [-2, 14], drift unit: [7, 12], height: [0, 1], May to August water: [0, 0], yearly water finer: [1, 0], slope: [-1, 0], flattest fifth: [0, 1], way to a hollow: [0, 0], warmest month: [2, 2]}
+  what is left after each: "20 to 24 and 30 to 46, each uncertain by some 13 and 16; but for drift, 15 (7 to 25) and 32 (11 to 49)"
+  not causes but the same peat by another name: "peat and peaty tops on the soil map close 12 and 8, deep peat soil 10 and 23; drift, where it says peat"
+  rock: "22 of the 36 English squares and 13 of the 20 are Millstone Grit; 137 of 167 and 103 of 129 Welsh ones are old shales. Five Welsh squares in each band are grit, too few to tell"
+  so: "nothing wold is given tells them apart. A soil that fills England will fill Wales"
+
+where the clay comes from: "ROCK_TEXTURE, mudstone_shale = clay, a prior. The bog runs take the lookup by rock. wold's own default since 23 December is the topsoil named by BGS's parent material map, and on the 418 squares with 600 mm or more to spare it never names clay: sand, sandy loam, loam, silt loam, or (17 squares) nothing"
+the rule:  # wet_clay.py rule; no peat map read, deep peat soils left out
+  soils there: "631 squares of both nations: 23 % clay, 32 % sand; loam 37 % of ground, silt loam 30, clay loam 16 to 22, sandy loam 8, clay 1"
+  water let go, full to 5 kPa: "7.4 % of volume in the middle, 5.1 to 9.9 from a tenth to nine tenths of ground; 7.6, 7.6 and 7.0 on old shale, grit and Welsh red beds; without peaty tops 7.3"
+  taken: "mudstone and shale = loam. One entry, for the table has one. wold's loam lets go 8 %, which the second line says by itself"
+  Scotland: "the table goes by rock, so the same there; LandIS does not reach it. It hardly matters: 3 squares of hard-rock clay north of 560 km"
+
+arms:  # wet_clay_grow.py; d0031 and d0083, seeds 0 to 2, hard-rock clay squares of England and Wales with over 100 mm to spare
+  as now: "must give the saved runs again"
+  loam: "the rule. Table, flow sideways, soak and roots all from the loam row"
+  yield alone: "clay with 0.07 for 0.02, in the table and in the sideways store alike; its soak stays 14 mm a day"
+  named: "told beside, not judged: the topsoil BGS names, as wold's default has it; loam where it names none"
+pass: "deep peat (0.4 m), mean of three seeds: England 11 to 35 and 30 to 62 %, Wales 0 to 5 and 3 to 6, in the bands from 600 and from 1,000 mm, for both draws. Water kept to 1e-7"
+then: "the joint score of all Britain with these squares put in, by whole_dates.py's mark; told beside"
+forecast:
+  by hand: "wold's sandy loam, 0.21, has 48 to 51 % deep in Wales in the second band and 16 in the first; its loams in Scotland 7 to 12 and 16 to 38. Loam is between"
+  loam: "England 5 (2 to 15) and 25 (12 to 40); Wales 4 (1 to 12) and 25 (12 to 40)"
+  yield alone: "within 5 points of loam"
+  named: "more than loam: Wales 12 and 40"
+  passes: "2 in 100 for either arm. Likeliest way to fail, 85 in 100: Wales over in the second band; England under in the first, 75 in 100"
+  joint score: "worse than now in both draws, 85 in 100, by Wales; over 14.2 in both, 65 in 100"
+  dates: "up by 3 points"

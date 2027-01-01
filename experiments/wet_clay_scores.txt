@@ -1,0 +1,73 @@
+all, all but deep peat: 631 squares; clay 23 %, sand 32; lets go to 5 kPa 5.1, 7.4, 9.9 % at a tenth, half and nine tenths of ground; loam 37 %, silt_loam 30 %, clay_loam 16 %, sandy_loam 8 %, clay_loam, silty 6 %, clay 1 %, sandy clay loam 1 %, loamy_sand 1 %, silty_clay 0 %
+all, and no peaty tops: 631 squares; clay 24 %, sand 31; lets go to 5 kPa 4.8, 7.3, 9.3 % at a tenth, half and nine tenths of ground; loam 37 %, silt_loam 26 %, clay_loam 19 %, sandy_loam 9 %, clay_loam, silty 7 %, clay 1 %, loamy_sand 1 %, silty_clay 1 %, sandy clay loam 0 %
+600 mm or more to spare, all but deep peat: 418 squares; clay 23 %, sand 33; lets go to 5 kPa 5.1, 7.6, 9.9 % at a tenth, half and nine tenths of ground; loam 45 %, silt_loam 23 %, clay_loam 18 %, clay_loam, silty 6 %, sandy_loam 6 %, sandy clay loam 1 %, clay 1 %, loamy_sand 0 %, silty_clay 0 %
+600 mm or more to spare, and no peaty tops: 418 squares; clay 24 %, sand 33; lets go to 5 kPa 4.8, 7.4, 9.3 % at a tenth, half and nine tenths of ground; loam 47 %, clay_loam 23 %, silt_loam 14 %, clay_loam, silty 8 %, sandy_loam 6 %, clay 1 %, loamy_sand 0 %, silty_clay 0 %
+older_hard_rock, all but deep peat: 387 squares; clay 24 %, sand 31; lets go to 5 kPa 4.8, 7.6, 9.9 % at a tenth, half and nine tenths of ground; loam 44 %, silt_loam 23 %, clay_loam 19 %, clay_loam, silty 7 %, sandy_loam 3 %, clay 1 %, loamy_sand 1 %, silty_clay 0 %
+older_hard_rock, and no peaty tops: 387 squares; clay 25 %, sand 31; lets go to 5 kPa 4.8, 7.3, 9.1 % at a tenth, half and nine tenths of ground; loam 45 %, clay_loam 24 %, silt_loam 17 %, clay_loam, silty 9 %, sandy_loam 3 %, clay 2 %, loamy_sand 1 %, silty_clay 0 %
+millstone_grit, all but deep peat: 77 squares; clay 19 %, sand 43; lets go to 5 kPa 4.8, 7.6, 16.2 % at a tenth, half and nine tenths of ground; sandy_loam 37 %, silt_loam 22 %, loam 21 %, clay_loam 8 %, sandy clay loam 7 %, clay_loam, silty 2 %, silty_clay 2 %, clay 1 %, loamy_sand 0 %
+millstone_grit, and no peaty tops: 77 squares; clay 18 %, sand 46; lets go to 5 kPa 4.7, 9.9, 16.2 % at a tenth, half and nine tenths of ground; sandy_loam 50 %, loam 23 %, clay_loam 12 %, silt_loam 9 %, clay_loam, silty 3 %, silty_clay 2 %, clay 1 %, loamy_sand 1 %
+old_red_wales, all but deep peat: 167 squares; clay 23 %, sand 28; lets go to 5 kPa 5.5, 7.0, 9.0 % at a tenth, half and nine tenths of ground; silt_loam 48 %, loam 25 %, clay_loam 13 %, sandy_loam 9 %, clay_loam, silty 4 %, silty_clay 0 %, loamy_sand 0 %, clay 0 %, sandy clay loam 0 %
+old_red_wales, and no peaty tops: 167 squares; clay 23 %, sand 28; lets go to 5 kPa 6.0, 7.0, 9.0 % at a tenth, half and nine tenths of ground; silt_loam 48 %, loam 25 %, clay_loam 14 %, sandy_loam 8 %, clay_loam, silty 4 %, silty_clay 0 %, loamy_sand 0 %, clay 0 %, sandy clay loam 0 %
+CLAY on hard rock, 600 to 1000 mm to spare
+  England: 36 squares in 14 blocks of 10 km; deep peat by the nation's own map 24 (11 to 35); the first peat map, which in England counts shallow peat too 39 (25 to 52); soil map deep peat 16 (4 to 30)
+    soil map, %: deep peat 16, peaty gley 15, peaty podzol 10, other gley 9, brown or podzol 40, other 10; mineral soil above 0.6 m: clay 21.7, let go to 5 kPa 8.2, sand 38.0
+    rock {'older_hard_rock': 4, 'millstone_grit': 22, 'old_red_wales': 10} | drift {'none_mapped': 29, 'alluvium': 1, 'peat': 6} | topsoil named, coarsest {'sand': 10, 'unknown': 6, 'silt_loam': 10, 'sandy_loam': 10}
+    middle height 267, slope 0.111, flattest fifth 0.060, water to spare 754, May to August 22, warmest month 14.7
+  Wales: 167 squares in 53 blocks of 10 km; deep peat by the nation's own map 2 (0 to 5); the first peat map, which in England counts shallow peat too 2 (0 to 5); soil map deep peat 2 (1 to 4)
+    soil map, %: deep peat 2, peaty gley 5, peaty podzol 1, other gley 16, brown or podzol 69, other 7; mineral soil above 0.6 m: clay 25.1, let go to 5 kPa 7.3, sand 30.2
+    rock {'older_hard_rock': 137, 'old_red_wales': 25, 'millstone_grit': 5} | drift {'none_mapped': 152, 'alluvium': 11, 'peat': 4} | topsoil named, coarsest {'loam': 43, 'sandy_loam': 33, 'silt_loam': 74, 'sand': 14, 'unknown': 3}
+    middle height 154, slope 0.111, flattest fifth 0.046, water to spare 804, May to August 20, warmest month 15.3
+  gap left among squares alike in rock unit: 24 (10 to 36) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in drift unit: 15 (7 to 25) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in where clay comes from: 13 (5 to 20) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in height: 22 (9 to 34) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in summer water: 22 (10 to 35) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in yearly water, finer: 21 (8 to 34) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in slope: 23 (11 to 35) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in warmest month: 20 (8 to 31) points; 97% of England's squares have a like in Wales
+  gap left among squares alike in way to a hollow: 22 (9 to 35) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in flattest fifth: 22 (10 to 34) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in soil map: peat and peaty tops: 10 (-4 to 28) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in soil map: deep peat alone: 12 (3 to 20) points; 100% of England's squares have a like in Wales
+CLAY on hard rock, 1000 to 1500 mm to spare
+  England: 20 squares in 11 blocks of 10 km; deep peat by the nation's own map 48 (30 to 61); the first peat map, which in England counts shallow peat too 62 (46 to 75); soil map deep peat 40 (24 to 51)
+    soil map, %: deep peat 40, peaty gley 24, peaty podzol 8, other gley 5, brown or podzol 17, other 6; mineral soil above 0.6 m: clay 20.5, let go to 5 kPa 8.6, sand 39.6
+    rock {'older_hard_rock': 7, 'millstone_grit': 13} | drift {'none_mapped': 14, 'peat': 6} | topsoil named, coarsest {'sandy_loam': 5, 'silt_loam': 10, 'unknown': 5}
+    middle height 305, slope 0.153, flattest fifth 0.062, water to spare 1253, May to August 139, warmest month 14.2
+  Wales: 129 squares in 40 blocks of 10 km; deep peat by the nation's own map 4 (3 to 6); the first peat map, which in England counts shallow peat too 4 (3 to 6); soil map deep peat 3 (1 to 5)
+    soil map, %: deep peat 3, peaty gley 13, peaty podzol 14, other gley 9, brown or podzol 55, other 7; mineral soil above 0.6 m: clay 22.2, let go to 5 kPa 8.0, sand 33.7
+    rock {'older_hard_rock': 103, 'old_red_wales': 21, 'millstone_grit': 5} | drift {'none_mapped': 126, 'alluvium': 3} | topsoil named, coarsest {'loam': 51, 'sand': 6, 'sandy_loam': 16, 'silt_loam': 55, 'unknown': 1}
+    middle height 257, slope 0.184, flattest fifth 0.082, water to spare 1172, May to August 106, warmest month 14.7
+  gap left among squares alike in rock unit: 30 (13 to 47) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in drift unit: 32 (13 to 48) points; 70% of England's squares have a like in Wales
+  gap left among squares alike in where clay comes from: 46 (19 to 58) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in height: 43 (23 to 57) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in summer water: 44 (25 to 59) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in yearly water, finer: 44 (25 to 59) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in slope: 44 (25 to 58) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in warmest month: 42 (19 to 57) points; 95% of England's squares have a like in Wales
+  gap left among squares alike in way to a hollow: 44 (24 to 57) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in flattest fifth: 43 (25 to 57) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in soil map: peat and peaty tops: 36 (19 to 51) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in soil map: deep peat alone: 21 (7 to 33) points; 100% of England's squares have a like in Wales
+CLAY on hard rock, 1500 to 9000 mm to spare
+  England: 20 squares in 7 blocks of 10 km; deep peat by the nation's own map 25 (14 to 43); the first peat map, which in England counts shallow peat too 44 (33 to 58); soil map deep peat 33 (22 to 49)
+    soil map, %: deep peat 33, peaty gley 3, peaty podzol 3, other gley 1, brown or podzol 38, other 22; mineral soil above 0.6 m: clay 17.1, let go to 5 kPa 9.2, sand 41.6
+    rock {'older_hard_rock': 17, 'millstone_grit': 3} | drift {'none_mapped': 17, 'peat': 3} | topsoil named, coarsest {'loam': 4, 'sandy_loam': 11, 'sand': 1, 'clay_loam': 1, 'silt_loam': 1, 'unknown': 2}
+    middle height 421, slope 0.337, flattest fifth 0.145, water to spare 2017, May to August 295, warmest month 13.3
+  Wales: 46 squares in 17 blocks of 10 km; deep peat by the nation's own map 18 (9 to 29); the first peat map, which in England counts shallow peat too 18 (9 to 29); soil map deep peat 7 (3 to 12)
+    soil map, %: deep peat 7, peaty gley 10, peaty podzol 40, other gley 2, brown or podzol 33, other 8; mineral soil above 0.6 m: clay 18.5, let go to 5 kPa 9.2, sand 38.6
+    rock {'older_hard_rock': 42, 'old_red_wales': 1, 'millstone_grit': 3} | drift {'none_mapped': 44, 'alluvium': 1, 'peat': 1} | topsoil named, coarsest {'sandy_loam': 4, 'sand': 5, 'loam': 24, 'silt_loam': 10, 'unknown': 3}
+    middle height 397, slope 0.226, flattest fifth 0.109, water to spare 1708, May to August 232, warmest month 13.6
+  gap left among squares alike in rock unit: 8 (-11 to 31) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in drift unit: 4 (-12 to 18) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in where clay comes from: 10 (-1 to 24) points; 95% of England's squares have a like in Wales
+  gap left among squares alike in height: 7 (-5 to 25) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in summer water: 7 (-10 to 28) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in yearly water, finer: 1 (-15 to 26) points; 90% of England's squares have a like in Wales
+  gap left among squares alike in slope: 9 (-6 to 26) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in warmest month: -1 (-12 to 15) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in way to a hollow: 10 (-6 to 29) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in flattest fifth: 8 (-6 to 25) points; 95% of England's squares have a like in Wales
+  gap left among squares alike in soil map: peat and peaty tops: 13 (5 to 26) points; 100% of England's squares have a like in Wales
+  gap left among squares alike in soil map: deep peat alone: -16 (-28 to -3) points; 75% of England's squares have a like in Wales
