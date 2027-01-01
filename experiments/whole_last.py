@@ -231,11 +231,47 @@ def full(*a):
             print(path.name, flush=True)
 
 
+def parted(t, a):
+    """The marks of each half of the blocks on all the ground, where no sample errs."""
+    import slope_under as su
+
+    s, g, n, on = t.s, t.g, t.n, t.s.known
+    cut = np.where(s.scots, 0.5, 0.4)[:, None]
+    half = t.z["half"]
+    at, block = {tuple(v): half[j] for j, v in enumerate(s.g.at)}, {(v[0] // 50, v[1] // 50): half[j] for j, v in enumerate(s.g.at)}
+    where = np.array([at.get(tuple(v), block.get((v[0] // 50, v[1] // 50), 0)) for v in g["at"]])
+    P, Y, deg = (g["pr"] - g["sun"]).sum(1), g["tas"].mean(1), np.degrees(np.arctan(g["slope"]))
+    ok = (g["sampled"] & (P > 900) & (P < 1700) & (Y > 7) & (Y < 9))[:, None] & g["there"]
+    near, has = g["near"], (g["near"] >= 0).any(1)
+
+    def found(deep):
+        b = (deep[n] >= cut).mean(1) * s.free
+        return b, [(100 * b[on & h].mean(), 200 * (b * s.deep)[on & h].sum() / (b[on & h].sum() + s.deep[on & h].sum())) for h in t.halves]
+
+    arms = sorted([found(np.load(Path(a[5]) / f"reading-R0-{x}.npz")["deep"])[1] for x in (0.4, 0.7, 1.2)], key=lambda v: v[0][0])
+
+    def read(z):
+        out, (b, put) = [], found(z["deep"])
+        w = (s.free * on)[:, None] * (z["deep"][n] >= cut)
+        hit = (np.where(near[..., None] >= 0, z["start"][np.maximum(near, 0)], 0) > g["near_age"][:, None, None]).any((1, 2))
+        for j in (1, 2):
+            h = t.halves[j]
+            few = [v for v in t.line if not arms[0][j][0] - 0.5 < v[j][0] < arms[-1][j][0] + 0.5]
+            line = sorted([v[j] for v in (*arms, *few)])
+            q = ok & (where == j - 1)[:, None] & (z["deep"] >= wr.peat.BOG_M)
+            v = {k: 100 * b[f(h)].mean() for k, f in t.groups.items()} | {"slope": b[t.wet[1] & h].mean() / b[t.wet[0] & h].mean(), "thinning": np.exp(su.shape(z["deep"][q], deg[q]))[2]}
+            v |= {"down": middle(z["down"][n].ravel(), (w * h[:, None]).ravel()), "place": put[j][1] - np.interp(put[j][0], *zip(*line, strict=True)), "dates": 100 * hit[has & (t.date_half == j - 1)].mean()}
+            out.append(v)
+        return out
+
+    return read
+
+
 def verdict(*a):
     import whole_joint as wj
 
     t, last = told(a), Path(a[10])
-    read, n, s = wr.whole(t, a[5], a[8]), t.n, t.s
+    read, halves, n, s = wr.whole(t, a[5], a[8]), parted(t, a), t.n, t.s
     made = np.sort(wj.simulated() + np.random.default_rng(913).normal(size=1_000_000) ** 2)
     cut, w = np.where(s.scots, 0.5, 0.4)[:, None], (s.free * s.known)[:, None] * np.ones(5)
     for p in sorted([*last.glob("full-*.npz"), *last.glob("old-*.npz")]):
@@ -246,6 +282,8 @@ def verdict(*a):
             x = float(joint(v, None, MARKS | other))
             told_.append(f"{text} {x:.1f} (chance {wj.chance(x, made):.3f}; box fails {', '.join(k for k, q in over(v, None, MARKS | other).items() if q > 0) or 'none'})")
         print(f"  {p.stem}: " + ", ".join(f"{k} {v[k]:.2f}" for k in KEYS) + "; joint: " + "; ".join(told_))
+        both = halves(z)
+        print("    halves of all the ground: " + " | ".join(f"joint {float(joint(v, ratios(t, h))):.1f}: " + ", ".join(f"{k} {v[k]:.2f}" for k in KEYS) + "; most of it " + ", ".join(f"{k} {q:.1f}" for k, q in sorted(squares(v, ratios(t, h)).items(), key=lambda e: -e[1])[:3]) for h, v in enumerate(both, 1)))
 
 
 def pits(*a):
