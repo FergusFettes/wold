@@ -94,7 +94,7 @@ def thicken(peat, water, tas, years, sedge=False, rot=ROT, drowned=True, roots=T
     `months`: warmth by month, months last; a bog's litter is then moss and other plants, each rotting by its own warmth. Roots, all of the other plants, take that litter's mean rot
     down to the water. With bounded litter paths, exposed gives the fraction of time the whole column is in air.
     `rot_months`: monthly temperatures for old peat alone, paired with monthly exposure fractions (months last).
-    `gathers`: 0 where no litter is kept as peat, else 1.
+    `gathers`: fraction of fresh input retained, from 0 to 1.
     `raw_k`: initial litter rot a year while `peat < BOG_M` (raw mineral soil before bog moss establishes); 0 uses LITTER_K throughout."""
     if not np.isfinite(raw_k) or raw_k < 0:
         raise ValueError("`raw_k` must be 0 or more")
@@ -192,7 +192,16 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
     return k
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, start_band: float = 0.0, **engine):
+def _wet_progress(depths, eligible, factor):
+    """Relative distance covered per year, separately for each run and square."""
+    years, runs, _ = depths.shape
+    wet = depths.reshape(years, runs, *eligible.shape) <= LITTER_M
+    count = eligible.sum(-1)
+    share = (wet & eligible).sum((0, 3)) / (years * np.maximum(count, 1))
+    return np.where(count, factor ** (2 * share - 1), 1.0)
+
+
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, spread_wet: float = 1.0, start_band: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -207,6 +216,10 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `start_band`: below warmest, ramp fresh input on ground below BOG_M and front speed
     from zero to full over this many degrees C. Zero keeps the sharp cutoff.
     `spread_parts`: when > 1, places are grouped in contiguous blocks of `spread_parts` terrain parts (slowest-draining first); an established bog in part k-1 creeps laterally into part k at `spread_rate` (m/yr) over distance `spread_step` (m) while rain exceeds evaporation, warmest month <= `warmest`, and `spread_on` holds.
+    With spread_wet above one, the remaining route is that many times longer
+    on dry ground and shorter by the same factor on wet ground. Interpolate
+    on a log scale by the share of eligible part-years with mean water depth
+    at most LITTER_M. Count progress in units of the original route.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
     of peat in each active interval. With `spread_once`, only the first crossing
     supplies peat, even if the receiver already has bog. Later losses stand. A newly crossed part only passes the time remaining in the interval to the next front. This adds peat, not a transfer of water.
@@ -227,6 +240,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         raise ValueError("`side_k` must be over 0")
     if not np.isfinite(start_band) or start_band < 0 or (start_band and not np.isfinite(warmest)):
         raise ValueError("start_band needs a finite nonnegative width and a finite warmest limit when enabled")
+    if not np.isfinite(spread_wet) or spread_wet < 1 or (spread_wet != 1 and not spread_parts):
+        raise ValueError("spread_wet needs a finite factor of at least one and spread_parts when enabled")
     if spread_parts:
         if not isinstance(spread_parts, (int, np.integer)) or spread_parts < 2 or len(p.names) % spread_parts != 0:
             raise ValueError("`spread_parts` must be 2 or more and divide the number of places")
@@ -259,9 +274,15 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         k = climate(age)
         levels = (e.year(weather(k, runs, rng))["water_depth"][:, :, 0] for _ in range(years))
         if monthly_rot or bound_peat:
-            water, exposed = _exposure(peat, np.stack(list(levels)), monthly=monthly_rot, bound_peat=bound_peat)
+            depths = np.stack(list(levels))
+            water, exposed = _exposure(peat, depths, monthly=monthly_rot, bound_peat=bound_peat)
+            if spread_wet != 1:
+                # A cap on the litter path must not make dry terrain count as wet.
+                annual = depths.mean(-1) if bound_peat else water
+            del depths
         else:
-            water, exposed = np.stack([d.mean(-1) for d in levels]), None
+            annual = water = np.stack([d.mean(-1) for d in levels])
+            exposed = None
         previous = peat
         summer = k["tas"].max(-1)
         gathers = summer <= warmest
@@ -279,6 +300,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
                 before = previous.reshape(pd.shape)
                 rising = (before < BOG_M) & (pd >= BOG_M)
                 local_time[rising] *= (pd[rising] - BOG_M) / (pd[rising] - before[rising])
+            if spread_wet != 1:
+                progress = _wet_progress(annual, s_on, spread_wet)
             carry = np.zeros(pd.shape[:-1])
             for part_i in range(1, spread_parts):
                 dt = np.maximum(local_time[:, :, part_i - 1], carry)
@@ -287,6 +310,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
                 if spread_once:
                     active &= was_below
                 rate_i = s_rate[None, :, part_i]
+                if spread_wet != 1:
+                    rate_i = rate_i * progress
                 if start_band:
                     rate_i = rate_i * fraction.reshape(pd.shape)[:, :, part_i]
                 step_i = s_step[None, :, part_i]
