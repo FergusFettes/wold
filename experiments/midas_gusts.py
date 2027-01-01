@@ -14,6 +14,7 @@ import hashlib
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -133,9 +134,62 @@ def panel(got: dict, deal: dict, terrain: dict, least: int, era: tuple | None = 
     return rows
 
 
-def score(rows: list[dict], label: str) -> None:
-    if len(rows) < 5:
-        print(f"\n{label}: only {len(rows)} stations")
+@dataclass(frozen=True)
+class Errors:
+    rms50: float
+    both: int
+    worst50: float
+    worst10: float
+    all_below: bool
+
+
+def errors(p50, o50, o10) -> Errors:
+    """Count stations within the inclusive band at both periods, before rounding."""
+    ratio50, ratio10 = p50 / o50, storm.gust(p50, 0.9) / o10
+    both = (0.9 <= ratio50) & (ratio50 <= 1.1) & (0.9 <= ratio10) & (ratio10 <= 1.1)
+    return Errors(float(np.sqrt(np.mean(np.log(ratio50) ** 2))), int(both.sum()),
+                  float(np.max(np.abs(ratio50 - 1))), float(np.max(np.abs(ratio10 - 1))),
+                  bool(all(np.all((0.9 < r) & (r < 1.1)) for r in (ratio50, ratio10))))
+
+
+def forecast(climate25, climate20, whole20) -> None:
+    """Apply the frozen MIDAS marks separately from check 5.4's stricter station rule."""
+    least, climate = (25, climate25) if len(climate25) >= 10 else (20, climate20)
+    print(f"\nClimate mark panel: at least {least} years")
+    for name, rows in (("climate", climate), ("whole record", whole20)):
+        if not rows:
+            print(f"  {name}: no stations, cannot judge")
+            continue
+        o50, o10 = (np.array([r[k] for r in rows]) for k in ("g50", "g10"))
+        x, y, lift = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift"))
+        default = errors(storm.fifty_year_gust(x, y, lift), o50, o10)
+        candidate = errors(storm.fifty_year_gust(x, y, lift, **CANDIDATE), o50, o10)
+        if name == "climate":
+            spread = np.median([r["sp"] for r in rows])
+            passed = (candidate.rms50 <= 0.10 and candidate.rms50 < default.rms50
+                      and candidate.both / len(rows) >= 0.60 and 0.07 <= spread <= 0.08)
+        else:
+            passed = candidate.rms50 <= 0.11 and candidate.both >= default.both
+        # Check 5.4 compares with the station mean separately at each return period.
+        simple = max(np.max(np.abs(obs.mean() / obs - 1)) for obs in (o10, o50))
+        worst = max(candidate.worst10, candidate.worst50)
+        print(f"  {name}: forecast marks met {passed}, worst at either period "
+              f"default {max(default.worst10, default.worst50):.1%}, candidate {worst:.1%}, "
+              f"station mean {simple:.1%}, candidate below 10% everywhere {candidate.all_below}")
+
+
+def minimax(p50, o50, o10):
+    """At unit rise the two extreme ratios a and b bound every station and period.
+    Balance the opposite errors 1 - rise*a and rise*b - 1 to minimise the larger.
+    """
+    ratios = np.concatenate((p50 / o50, storm.gust(p50, 0.9) / o10))
+    a, b = ratios.min(), ratios.max()
+    return 2 / (a + b), (b - a) / (a + b)
+
+
+def score(rows: list[dict], label: str, *, building: bool = False) -> None:
+    if not rows:
+        print(f"\n{label}: no stations")
         return
     o50, o10 = (np.array([r[k] for r in rows]) for k in ("g50", "g10"))
     base = np.array([1.52 * float(storm.region(r["x"], r["y"])) * float(storm.on_hill(r["lift"])) for r in rows])
@@ -145,9 +199,10 @@ def score(rows: list[dict], label: str) -> None:
     def show(name: str, pred) -> np.ndarray:
         p50 = np.asarray(pred, float)
         p10 = storm.gust(p50, 0.9)
-        both = (np.abs(p50 / o50 - 1) <= 0.1) & (np.abs(p10 / o10 - 1) <= 0.1)
-        print(f"  {name:28s} rms50 {np.sqrt((np.log(p50 / o50) ** 2).mean()):.3f} rms10 {np.sqrt((np.log(p10 / o10) ** 2).mean()):.3f} "
-              f"mean {(p50 / o50 - 1).mean():+.1%} both {both.sum():2d}/{len(rows)} worst {np.max(np.abs(p50 / o50 - 1)):.1%}")
+        e = errors(p50, o50, o10)
+        print(f"  {name:28s} rms50 {e.rms50:.3f} rms10 {np.sqrt((np.log(p10 / o10) ** 2).mean()):.3f} "
+              f"mean50 {(p50 / o50 - 1).mean():+.1%} both {e.both:2d}/{len(rows)} "
+              f"worst50 {e.worst50:.1%} worst10 {e.worst10:.1%}")
         return p50
 
     gust = lambda r, **kw: float(storm.fifty_year_gust(r["x"], r["y"], r["lift"], **kw))  # noqa: E731
@@ -157,6 +212,17 @@ def score(rows: list[dict], label: str) -> None:
     candidate = show("candidate", [gust(r, **CANDIDATE) for r in rows])
     show("coast (opt-in)", [gust(r, coast_km=r["dsea"]) for r in rows])
     show("rise fitted here", [gust(r, rise=float(np.exp(np.log(o50 / base).mean()))) for r in rows])
+    if building:
+        # Whatever the cap, shelter leaves non-negative lifts alone.
+        exposed = np.array([r["lift"] >= 0 for r in rows])
+        unit = np.array([gust(r, rise=1., shelter=CANDIDATE["shelter"]) for r in rows])
+        if exposed.any():
+            _, floor = minimax(unit[exposed], o50[exposed], o10[exposed])
+            print(f"  {exposed.sum()} non-negative lifts bound worst error for any rise and shelter to at least {floor:.2%}")
+        rise, _ = minimax(unit, o50, o10)
+        show(f"minimax rise {rise:.4f}, shelter", unit * rise)
+    if len(rows) < 5:
+        return
     rng = np.random.default_rng(42)
     idx = rng.integers(0, len(rows), (2000, len(rows)))
     change = np.sqrt((np.log(candidate[idx] / o50[idx]) ** 2).mean(1)) - np.sqrt((np.log(default[idx] / o50[idx]) ** 2).mean(1))
@@ -164,6 +230,8 @@ def score(rows: list[dict], label: str) -> None:
           f"(90% station bootstrap {np.quantile(change, 0.05):+.4f} to {np.quantile(change, 0.95):+.4f})")
     for reg in sorted({r["reg"] for r in rows}):
         m = np.array([r["reg"] != reg for r in rows])
+        if not m.any():
+            continue
         print(f"  leaving out northing band {reg}: candidate rms50 {np.sqrt((np.log(candidate[m] / o50[m]) ** 2).mean()):.3f}, default {np.sqrt((np.log(default[m] / o50[m]) ** 2).mean()):.3f}")
     diagnostics(rows)
 
@@ -192,6 +260,8 @@ def diagnostics(rows: list[dict]) -> None:
     if hollow.any() and (~hollow).any():
         print(f"  implied rise at stations of lift under -0.02 ({hollow.sum()} stations): {np.exp(np.log(o50[hollow] / base[0.0][hollow]).mean()):.3f};"
               f" at the rest: {np.exp(np.log(o50[~hollow] / base[0.0][~hollow]).mean()):.3f}")
+    if len({r["reg"] for r in rows}) < 2:
+        return
     pooled = {0.0: [0, 0.0], 0.15: [0, 0.0]}  # held-out stations within 10% at both periods, squared log errors
     for reg in sorted({r["reg"] for r in rows}):
         out_m = np.array([r["reg"] == reg for r in rows])
@@ -199,10 +269,10 @@ def diagnostics(rows: list[dict]) -> None:
         for sh in (0.0, 0.15):
             rise = float(np.exp(np.log(o50[~out_m] / base[sh][~out_m]).mean()))
             p50 = np.array([gust(r, rise=rise, shelter=sh) for r in rows])
-            both = (np.abs(p50 / o50 - 1) <= 0.1) & (np.abs(storm.gust(p50, 0.9) / o10 - 1) <= 0.1)
-            pooled[sh][0] += int(both[out_m].sum())
-            pooled[sh][1] += float((np.log(p50[out_m] / o50[out_m]) ** 2).sum())
-            held += f" shelter {sh}: rise {rise:.3f}, rms50 {np.sqrt((np.log(p50[out_m] / o50[out_m]) ** 2).mean()):.3f}, both {both[out_m].sum()}/{out_m.sum()};"
+            e = errors(p50[out_m], o50[out_m], o10[out_m])
+            pooled[sh][0] += e.both
+            pooled[sh][1] += e.rms50 ** 2 * out_m.sum()
+            held += f" shelter {sh}: rise {rise:.3f}, rms50 {e.rms50:.3f}, both {e.both}/{out_m.sum()};"
         print(held)
     n = len(rows)
     print(f"  pooled held-out: shelter 0 both {pooled[0.0][0]}/{n}, rms50 {np.sqrt(pooled[0.0][1] / n):.3f};"
@@ -262,18 +332,22 @@ def main(folder: Path, part: str) -> None:
     keep = ROOT / f"out/midas-gusts-terrain-{part}-{rows_mark}.json"
     terrain = json.loads(keep.read_text()) if keep.exists() else terrain_of(stations, keep)
     eras(got, deal)
-    for label, rows in [
-        ("1981-2010 climate (October years 1980-2009), 25 years or more", panel(got, deal, terrain, 25, (1980, 2009))),
-        ("1981-2010 climate, 20 years or more", panel(got, deal, terrain, 20, (1980, 2009))),
+    climate25 = panel(got, deal, terrain, 25, (1980, 2009))
+    climate20 = panel(got, deal, terrain, 20, (1980, 2009))
+    whole20 = panel(got, deal, terrain, 20)
+    panels = [
+        ("1981-2010 climate (October years 1980-2009), 25 years or more", climate25),
+        ("1981-2010 climate, 20 years or more", climate20),
         ("whole record, 30 years or more", panel(got, deal, terrain, 30)),
-        ("whole record, 20 years or more", panel(got, deal, terrain, 20)),
+        ("whole record, 20 years or more", whole20),
         ("1999-2024, 20 years or more", panel(got, deal, terrain, 20, (1999, 2024))),
         ("winters 1999-2012 (the NOAA window)", panel(got, deal, terrain, 14, (1999, 2012), winter=True)),
-    ]:
-        score(rows, label)
-    rows = panel(got, deal, terrain, 20)
+    ]
+    for label, rows in panels:
+        score(rows, label, building=part == "build")
+    forecast(climate25, climate20, whole20)
     for name in ("LARKHILL", "ESKDALEMUIR", "TIREE"):
-        r = next((r for r in rows if name in r["name"]), None)
+        r = next((r for r in whole20 if name in r["name"]), None)
         if r:
             pred = float(storm.fifty_year_gust(r["x"], r["y"], r["lift"]))
             print(f"{r['name']}: {r['n']} years, seen 50/10 {r['g50']:.1f}/{r['g10']:.1f}, default {pred:.1f}/{float(storm.gust(pred, 0.9)):.1f}")

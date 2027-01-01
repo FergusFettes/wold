@@ -13,6 +13,9 @@ panels: # the same everywhere, build now and test later; the first is the mark p
   - 1981-2010 climate (October years 1980-2009), 25 covered years or more. wold's present climate is 1981-2010 for temperature, rain and evaporation, and the wind map is of that age, so gusts are judged on the same years
   - the same years, 20 or more (fall-back if under ten test stations hold 25)
   - whole record, 30 or more; whole record, 20 or more; 1999-2024, 20 or more; winters of 1999-2012 beside the NOAA window of low_gusts.yaml
+# 2027-01-01 audit of the post-freeze correction in 3c69375. The build estimates
+# in why and if_it_fails changed from 1.09/1.13/1.04 to 1.075/1.124/1.018.
+# The candidate, marks and test panels did not change.
 candidate:
   rule: storm.fifty_year_gust(x, y, lift, rise=1.10, shelter=0.15), spread unchanged at 0.075; no coast term
   why: >
@@ -34,6 +37,7 @@ forecast: # for the test stations, when the librarian delivers them and orch giv
 build_result: # midas_gusts.py on the 110 delivered build stations; Sule Skerry left out (outside the mapped outline)
   run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
   cost: 110 stations, about 4 minutes the first time (extraction and terrain cached in out/), CPU only
+  default_mean_relative_error_50: {climate_25: -0.071, whole_20: -0.028}
   # Each row: stations, median years, median spread, implied rise (geometric), rms50 default, rms50 candidate, within 10% at both periods default, candidate
   panels:
     climate_25: [21, 30, 0.0757, 1.124, 0.113, 0.083, "10/21", "17/21"]
@@ -100,3 +104,37 @@ build_result: # midas_gusts.py on the 110 delivered build stations; Sule Skerry 
     and a default change wants the test look first. No rule tried holds every station within
     10% (best 48 of 66), so check 5.4's mark is not expected to be met station by station;
     its written verdict is unchanged.
+
+rise_limit:
+  status: building, fitted separately on each build panel, 2027-01-01
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  cost: CPU, 113 s for extraction and terrain, 3 s with both caches, deterministic station pairs
+  question: Can changing the common rise and shelter alone put every station within 10% at both periods?
+  method: >
+    Keep the wind map, lifts and spread fixed, with no coast term. At rise one take the
+    smallest and largest predicted-to-observed ratios a and b over both periods. Multiplying
+    by 2/(a+b) makes the largest overshoot equal the largest shortfall. Any other rise
+    makes one worse. First apply this to stations with non-negative lift. No shelter cap
+    changes their gusts, so (b-a)/(b+a) is a lower bound on the worst error for the entire
+    panel for ANY rise and shelter. Then fit the rise on all stations with shelter fixed
+    at 0.15. This is an optimistic fit to the same observations used to score it.
+  # Non-negative lifts, lower bound (%), fitted rise at shelter 0.15, worst absolute error
+  # across both periods (%) for default / frozen / fitted, fitted count within 10% at both.
+  panels:
+    climate_25: [12, 11.70, 1.0818, 19.3, 18.0, 16.1, "16/21"]
+    climate_20: [17, 12.29, 1.0873, 20.3, 18.0, 16.7, "23/29"]
+    whole_30: [19, 13.47, 1.0507, 15.3, 19.0, 13.7, "25/36"]
+    whole_20: [36, 21.86, 1.0747, 24.4, 24.7, 21.9, "46/66"]
+    modern_1999_2024: [26, 14.29, 1.0636, 19.9, 24.7, 20.6, "35/48"]
+    winters_1999_2012: [20, 15.18, 1.0761, 22.8, 22.2, 19.5, "21/39"]
+  comparison: >
+    On climate_25 and whole_20 a separate station mean at each period misses by at worst
+    18.7% and 32.3%. The frozen settings meet the aggregate forecast marks on these build
+    panels. Fitting to the worst miss loses one and two joint passes against the frozen
+    settings. Park tuning these two numbers for the every-station mark. The bound concerns
+    the fitted station curves, which have sampling error. It says nothing about unseen stations.
+  scoring: >
+    The old worst column covered only 50 years. Report both periods. Comparing ratios
+    directly with 0.9 and 1.1 keeps an exact 10% miss inside the MIDAS band. The six
+    original joint counts for each rule reproduced unchanged. Check 5.4 retains its strict
+    cutoff. No test or sealed observations used.

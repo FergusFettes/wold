@@ -21,6 +21,7 @@ def ground(monkeypatch):
     f = {"site_fraction[class]": share, "pr": np.full((2, 3, 12), 60.0), "pet": np.full((2, 3, 12), 55.0), "tas": np.full((2, 3, 12), 9.0), "elevation": np.arange(6.0).reshape(2, 3),
          "soil_depth[class]": np.ones((2, 3, 3)), "base_status[class]": np.full((2, 3, 3), 0.4), "hill_lift[class]": np.tile([0.0, 0.0, 0.1], (2, 3, 1)),
          "rsds": np.tile(np.arange(12.0), (2, 3, 1))}  # fmt: skip
+    f["hill_lift[class]"][0, 0, 1] = -0.1
     f["pet_sun"] = f["pet"]
 
     def read(store, bounds, r, c, **how):
@@ -353,8 +354,11 @@ def test_storms_differ_each_year_and_change_nothing_else(ground):
 def test_a_shaped_50_year_gust_comes_when_asked_for_and_changes_nothing_else(ground):
     plain, shaped = ground(1, storms=3), ground(1, storms=3, gust_rise=1.10, gust_shelter=0.15)
     p, s = plain.forcing(range(1)), shaped.forcing(range(1))
-    blown = p["gust_50"] > 0  # the fixture's lifts are never below nought, so shelter cannot bite and the rise alone shows
-    assert np.allclose(s["gust_50"][blown] / p["gust_50"][blown], 1.10 / 1.04) and np.allclose(s["gust"][p["gust"] > 0] / p["gust"][p["gust"] > 0], 1.10 / 1.04)
+    for key in ("gust_50", "gust"):
+        expected = p[key] * (1.10 / 1.04)
+        expected[:, 0, 0, 1] *= 1 - 0.15 / 1.566  # capped loss of mean wind in the hollow
+        assert p[key][0, 0, 0, 1] > 0
+        assert np.allclose(s[key], expected)
     assert all(np.array_equal(v, s[k]) for k, v in p.items() if k not in ("gust", "gust_50"))
     assert shaped._how["gust_rise"] == 1.10 and shaped._how["gust_shelter"] == 0.15 and "gust_rise" not in plain._how and "gust_shelter" not in plain._how
     with pytest.raises(ValueError, match="give `storms`"):
