@@ -1,0 +1,94 @@
+both nations
+  all: 1024 holes, 60 blocks: bare 50 % (44 to 57), thin 31 % (26 to 35), deep 19 % (15 to 23)
+  slope to 03: 236 holes, 46 blocks: bare 37 % (26 to 50), thin 25 % (19 to 32), deep 38 % (27 to 47)
+  slope to 07: 419 holes, 54 blocks: bare 45 % (37 to 53), thin 35 % (27 to 42), deep 20 % (14 to 27)
+  slope to 11: 153 holes, 42 blocks: bare 53 % (41 to 63), thin 39 % (28 to 49), deep 8 % (5 to 13)
+  slope to 15: 82 holes, 28 blocks: bare 78 % (71 to 85), thin 21 % (13 to 28), deep 1 % (0 to 4)
+  slope to 25: 66 holes, 25 blocks: bare 70 % (58 to 81), thin 30 % (20 to 40), deep 0 % (0 to 0)
+  slope to 90: 50 holes, 17 blocks: bare 74 % (62 to 85), thin 20 % (10 to 33), deep 6 % (0 to 15)
+  rough grazing and moor: 322 holes, 42 blocks: bare 46 % (34 to 59), thin 36 % (26 to 46), deep 18 % (12 to 25)
+  bare elsewhere less bare on moor, 'bog' left out: +9 points (-4 to +21)
+  all other use: 638 holes, 54 blocks: bare 52 % (44 to 60), thin 29 % (24 to 34), deep 19 % (15 to 24)
+  upland grass: 400 holes, 34 blocks: bare 46 % (38 to 54), thin 35 % (29 to 41), deep 19 % (14 to 25)
+  rough grazing: 209 holes, 31 blocks: bare 58 % (41 to 77), thin 29 % (15 to 44), deep 12 % (6 to 17)
+  upland heath: 112 holes, 22 blocks: bare 22 % (13 to 34), thin 49 % (37 to 60), deep 29 % (16 to 43)
+  coniferous: 102 holes, 16 blocks: bare 45 % (36 to 64), thin 39 % (26 to 53), deep 16 % (3 to 21)
+  permanent grassland: 80 holes, 18 blocks: bare 98 % (92 to 100), thin 1 % (0 to 5), deep 1 % (0 to 4)
+  bog: 42 holes, 14 blocks: bare 7 % (2 to 12), thin 17 % (3 to 26), deep 76 % (65 to 93)
+  rough and moor, slope to 03: 72 holes, 26 blocks: bare 38 % (25 to 56), thin 36 % (24 to 45), deep 26 % (15 to 36)
+  rough and moor, slope to 07: 147 holes, 34 blocks: bare 42 % (30 to 56), thin 38 % (24 to 53), deep 20 % (9 to 31)
+  rough and moor, slope to 11: 44 holes, 19 blocks: bare 45 % (23 to 66), thin 41 % (24 to 61), deep 14 % (5 to 24)
+  slope tells bare from peaty by 5.4 points (3.3 to 7.7)
+  slope tells deep from thin by 9.6 points (6.6 to 12.7)
+  on rough and moor, slope tells bare from peaty by -0.9 points (-3.0 to 1.6)
+  land use tells bare from peaty by 12.9 points (6.6 to 19.7)
+  land use, holes called bog left out, tells bare from peaty by 11.0 points (5.1 to 18.1)
+  land use tells deep from thin by 4.9 points (1.3 to 9.0)
+  both tells bare from peaty by 21.1 points (15.4 to 27.2)
+  both tells deep from thin by 11.8 points (7.5 to 17.1)
+Wales
+  all: 225 holes, 18 blocks: bare 49 % (34 to 62), thin 30 % (22 to 39), deep 21 % (11 to 33)
+  slope to 03: 33 holes, 13 blocks: bare 24 % (12 to 50), thin 12 % (3 to 28), deep 64 % (33 to 79)
+  slope to 07: 65 holes, 14 blocks: bare 40 % (20 to 60), thin 26 % (13 to 41), deep 34 % (13 to 57)
+  slope to 11: 39 holes, 9 blocks: bare 31 % (14 to 50), thin 59 % (40 to 76), deep 10 % (4 to 17)
+  slope to 15: 26 holes, 8 blocks: bare 69 % (52 to 89), thin 31 % (11 to 48), deep 0 % (0 to 0)
+  slope to 25: 30 holes, 10 blocks: bare 70 % (59 to 81), thin 30 % (19 to 41), deep 0 % (0 to 0)
+  slope to 90: 30 holes, 7 blocks: bare 80 % (67 to 90), thin 20 % (10 to 34), deep 0 % (0 to 0)
+  rough grazing and moor: 55 holes, 10 blocks: bare 25 % (11 to 44), thin 42 % (26 to 63), deep 33 % (11 to 57)
+  bare elsewhere less bare on moor, 'bog' left out: +36 points (+16 to +53)
+  all other use: 165 holes, 18 blocks: bare 58 % (43 to 72), thin 25 % (16 to 34), deep 18 % (10 to 26)
+  upland grass: 117 holes, 12 blocks: bare 67 % (52 to 77), thin 21 % (14 to 31), deep 12 % (6 to 21)
+  upland heath: 52 holes, 8 blocks: bare 25 % (9 to 43), thin 40 % (23 to 60), deep 35 % (12 to 60)
+  coniferous: 33 holes, 6 blocks: bare 42 % (33 to 89), thin 48 % (14 to 56), deep 9 % (0 to 12)
+  bog: 13 holes, too few
+  not recorded: 3 holes, too few
+  rough grazing: 3 holes, too few
+  rough and moor, slope to 03: 7 holes, too few
+  rough and moor, slope to 07: 19 holes, too few
+  rough and moor, slope to 11: 11 holes, too few
+  slope tells bare from peaty by 9.0 points (5.1 to 12.7)
+  slope tells deep from thin by 23.2 points (16.9 to 30.7)
+  on rough and moor, slope tells bare from peaty by 2.0 points (-4.1 to 10.1)
+  land use tells bare from peaty by 7.7 points (2.7 to 13.8)
+  land use, holes called bog left out, tells bare from peaty by 4.9 points (-1.2 to 10.9)
+  land use tells deep from thin by 3.7 points (-6.2 to 15.3)
+  both tells bare from peaty by 16.4 points (10.7 to 22.1)
+  both tells deep from thin by 28.7 points (20.5 to 35.9)
+England
+  all: 799 holes, 42 blocks: bare 51 % (44 to 59), thin 31 % (25 to 36), deep 18 % (15 to 22)
+  slope to 03: 203 holes, 33 blocks: bare 39 % (27 to 54), thin 28 % (21 to 34), deep 33 % (23 to 42)
+  slope to 07: 354 holes, 40 blocks: bare 45 % (37 to 55), thin 37 % (29 to 44), deep 18 % (13 to 24)
+  slope to 11: 114 holes, 33 blocks: bare 61 % (47 to 71), thin 32 % (22 to 43), deep 8 % (4 to 13)
+  slope to 15: 56 holes, 20 blocks: bare 82 % (76 to 88), thin 16 % (11 to 21), deep 2 % (0 to 6)
+  slope to 25: 36 holes, 15 blocks: bare 69 % (51 to 88), thin 31 % (13 to 49), deep 0 % (0 to 0)
+  slope to 90: 20 holes, 10 blocks: bare 65 % (50 to 91), thin 20 % (0 to 45), deep 15 % (0 to 29)
+  rough grazing and moor: 267 holes, 32 blocks: bare 50 % (37 to 66), thin 35 % (23 to 46), deep 15 % (10 to 19)
+  bare elsewhere less bare on moor, 'bog' left out: +2 points (-15 to +16)
+  all other use: 473 holes, 36 blocks: bare 49 % (41 to 60), thin 31 % (24 to 37), deep 20 % (15 to 25)
+  upland grass: 283 holes, 22 blocks: bare 37 % (31 to 44), thin 41 % (35 to 46), deep 22 % (15 to 29)
+  rough grazing: 206 holes, 29 blocks: bare 59 % (42 to 78), thin 29 % (14 to 43), deep 13 % (6 to 17)
+  permanent grassland: 78 holes, 16 blocks: bare 99 % (95 to 100), thin 0 % (0 to 0), deep 1 % (0 to 5)
+  coniferous: 69 holes, 10 blocks: bare 46 % (32 to 86), thin 35 % (12 to 59), deep 19 % (0 to 23)
+  upland heath: 60 holes, 14 blocks: bare 20 % (11 to 34), thin 57 % (45 to 66), deep 23 % (13 to 32)
+  none: 35 holes, 1 blocks: bare 74 % (74 to 74), thin 3 % (3 to 3), deep 23 % (23 to 23)
+  rough and moor, slope to 03: 65 holes, 20 blocks: bare 37 % (23 to 58), thin 38 % (26 to 48), deep 25 % (12 to 34)
+  rough and moor, slope to 07: 128 holes, 27 blocks: bare 46 % (32 to 62), thin 41 % (25 to 56), deep 13 % (6 to 20)
+  rough and moor, slope to 11: 33 holes, 14 blocks: bare 61 % (36 to 81), thin 30 % (15 to 50), deep 9 % (0 to 21)
+  slope tells bare from peaty by 3.6 points (1.5 to 5.8)
+  slope tells deep from thin by 4.9 points (2.5 to 7.1)
+  on rough and moor, slope tells bare from peaty by -0.8 points (-4.4 to 3.0)
+  land use tells bare from peaty by 16.1 points (8.0 to 25.9)
+  land use, holes called bog left out, tells bare from peaty by 14.1 points (6.6 to 23.5)
+  land use tells deep from thin by 2.6 points (0.0 to 6.0)
+  both tells bare from peaty by 21.9 points (14.6 to 30.0)
+  both tells deep from thin by 5.8 points (2.6 to 9.6)
+what wold foretells, % deep, at holes bare, thin, deep
+  both, by square: bare 42 (514), thin 41 (316), deep 56 (194); deep less bare +14 (+4 to +23); peaty less bare +4 (-3 to +12): skill
+  both, by square, only where wold was grown: bare 48 (54), thin 36 (27), deep 51 (21); deep less bare +4 (-7 to +19); peaty less bare -5 (-14 to +10): unclear
+  both, by the fifth nearest the logged slope, where grown: bare 61 (52), thin 70 (27), deep 94 (20); deep less bare +33 (+5 to +53); peaty less bare +19 (-6 to +39): skill
+  Wales, by square: bare 45 (110), thin 54 (68), deep 73 (47); deep less bare +28 (+15 to +36); peaty less bare +17 (+8 to +25): skill
+  Wales, by square, only where wold was grown: [11, 3, 3] holes, too few
+  Wales, by the fifth nearest the logged slope, where grown: [11, 3, 3] holes, too few
+  England, by square: bare 42 (404), thin 37 (248), deep 51 (147); deep less bare +9 (-1 to +20); peaty less bare +0 (-8 to +10): unclear
+  England, by square, only where wold was grown: bare 48 (43), thin 35 (24), deep 53 (18); deep less bare +5 (-7 to +25); peaty less bare -6 (-16 to +12): unclear
+  England, by the fifth nearest the logged slope, where grown: bare 56 (41), thin 68 (24), deep 94 (17); deep less bare +38 (+2 to +60); peaty less bare +22 (-9 to +44): skill

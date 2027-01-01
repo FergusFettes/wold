@@ -74,7 +74,7 @@ def skill(x, y, b, rng):
 
     guess = np.zeros(len(y))
     for a, t in GroupKFold(10).split(x, groups=b):
-        guess[t] = LogisticRegression(C=1.0, max_iter=2000).fit(x[a], y[a]).predict_proba(x[t])[:, 1]
+        guess[t] = LogisticRegression(max_iter=2000).fit(x[a], y[a]).predict_proba(x[t])[:, 1]
     gap = lambda q: 100 * (guess[q][y[q]].mean() - guess[q][~y[q]].mean())  # noqa: E731
     lo, hi = spread(b, gap, rng)
     return f"{gap(np.arange(len(y))):.1f} points ({lo:.1f} to {hi:.1f})"

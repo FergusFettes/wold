@@ -16,3 +16,11 @@ odds:
   farming today not the answer: 55
   wold has skill by square, both nations: 15
   wold has none by square, both nations: 45
+# After the run (bare_holes_scores.txt).
+found:
+  slope alone: 5.4 points (3.3 to 7.7), fails. Yet bare is 37 % to 3 degrees and 70 to 78 over 11, and deep 38 % and 0 to 6
+  land use, bog left out: 11.0 (5.1 to 18.1), passes, narrowly. Slope and use together, bog kept, 21.1
+  on moor alone slope tells nothing of bare (-0.9); by nation it does not either
+  farming today: elsewhere bare is 9 points more common than on moor (-4 to +21), so by the rule not the answer for both together. The nations differ - England +2 (-15 to +16), Wales +36 (+16 to +53), where 52 of the 55 moor holes are heath. On heath 20 % are bare in England and 25 in Wales
+  wold: 42 % at bare holes, 41 at thin, 56 at deep; deep less bare +14 (+4 to +23), skill. Wales 45, 54, 73. Bare against thin, none
+odds: right on slope and, for both nations together, on farming; wrong on land use (30) and on wold's skill (15)
