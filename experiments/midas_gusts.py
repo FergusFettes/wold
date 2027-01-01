@@ -29,7 +29,7 @@ from wold.sources.terrain import os_terrain50
 ROOT = Path(__file__).parents[1]
 KNOT = 0.514444
 LOW_M = 250
-COVER = 0.8  # share of a half-year's hours that must hold a gust
+COVER = 0.8  # share of a half-year's hours required per variable
 S_HOURS = 4392  # April to September, every year
 
 
@@ -42,7 +42,7 @@ Y10, Y50 = float(-np.log(-np.log(0.9))), float(-np.log(-np.log(0.98)))
 
 
 def station(folder: Path) -> tuple[str, dict]:
-    """Per October year: hours holding a gust in each half, the half and year peaks, the year's
+    """Per October year: gust and mean report counts in each half, the half and year peaks, the year's
     strongest hourly mean wind, and the median gust over mean on hours with a mean of 20 kt or more."""
     hours = {}
     for p in sorted(folder.glob("*.csv.gz")):
@@ -63,17 +63,20 @@ def station(folder: Path) -> tuple[str, dict]:
     years = {}
     for when, (gust, mean) in hours.items():
         year, month = int(when[:4]), int(when[5:7])
-        d = years.setdefault(year - (month <= 9), {"w_n": 0, "s_n": 0, "w": 0.0, "s": 0.0, "mean": 0.0, "gf": []})
+        d = years.setdefault(year - (month <= 9), {"w_n": 0, "s_n": 0, "w_mean_n": 0, "s_mean_n": 0, "w": 0.0, "s": 0.0, "mean": 0.0, "gf": []})
         half = "w" if month >= 10 or month <= 3 else "s"
         if gust is not None:
             d[half + "_n"] += 1
             d[half] = max(d[half], gust)
         if mean is not None:
+            d[half + "_mean_n"] += 1
             d["mean"] = max(d["mean"], mean)
             if gust is not None and mean >= 20:
                 d["gf"].append(gust / mean)
     return folder.name[:5], {
-        str(y): {"w_n": d["w_n"], "s_n": d["s_n"], "gust": round(max(d["w"], d["s"]) * KNOT, 3), "winter": round(d["w"] * KNOT, 3),
+        str(y): {"w_n": d["w_n"], "s_n": d["s_n"],
+                 "w_mean_n": d["w_mean_n"], "s_mean_n": d["s_mean_n"],
+                 "gust": round(max(d["w"], d["s"]) * KNOT, 3), "winter": round(d["w"] * KNOT, 3),
                  "mean": round(d["mean"] * KNOT, 3), "gf": round(float(np.median(d["gf"])), 4) if len(d["gf"]) >= 20 else None}
         for y, d in sorted(years.items())
     }
@@ -95,7 +98,7 @@ def peaks(folder: Path, part: str, deal: dict) -> dict:
     jobs = [p for p in sorted((folder / "mean-wind").iterdir()) if p.name[:5] in deal]
     if not jobs:
         raise ValueError(f"no {part} stations under {folder}/mean-wind")
-    keep = ROOT / f"out/midas-gusts-{part}-{delivery_mark(folder, jobs)}.json"
+    keep = ROOT / f"out/midas-gusts-v2-{part}-{delivery_mark(folder, jobs)}.json"
     if keep.exists():
         return json.loads(keep.read_text())
     with ProcessPoolExecutor(2) as ex:
@@ -213,7 +216,12 @@ def eras(got: dict, deal: dict) -> None:
     for src, years in got.items():
         if src not in deal:
             continue
-        ok = {int(y): d for y, d in years.items() if d["w_n"] >= COVER * w_hours(int(y)) and d["s_n"] >= COVER * S_HOURS}
+        # Compare the two maxima over exactly the same October years.
+        ok = {
+            int(y): d for y, d in years.items()
+            if min(d["w_n"], d["w_mean_n"]) >= COVER * w_hours(int(y))
+            and min(d["s_n"], d["s_mean_n"]) >= COVER * S_HOURS
+        }
         for key in diff:
             sides = [[d[key] for y, d in ok.items() if (y < 1995) == early and d[key]] for early in (True, False)]
             if min(map(len, sides)) >= 12:

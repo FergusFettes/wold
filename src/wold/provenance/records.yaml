@@ -601,7 +601,7 @@ rules:
     numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
   strongest gust in 50 years:
     code: [engine.storm.fifty_year_gust, engine.storm.region]
-    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift)  (default);  gust_factor * v_map(x, y) * on_hill(lift) * near_sea(coast_km)  (opt-in coast_km)'
+    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift, shelter=shelter)  (default);  gust_factor * v_map(x, y) * on_hill(lift, shelter=shelter) * near_sea(coast_km)  (opt-in coast_km)'
     status: adapted
     cite: SCI P394 (UK National Annex to BS EN 1991-1-4); BS 6399-2:1997 table 4
     read: source
@@ -648,7 +648,7 @@ rules:
     status: adapted
     cite: Taylor and Lee 1984; Walmsley et al. 1989
     read: source
-    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml). Allowing negative lift down to a chosen loss of mean wind (shelter, default zero) is a prior; at MIDAS build stations in hollows it is the direction the records ask for (experiments/midas_gusts.yaml).'
+    how: 'their gain over single hills carried to any land by linear theory (Jackson and Hunt 1975, unread). Stores carry the lift of each habitat, on 200 m squares. Chosen on 13 German hills, right on average on 14 others (experiments/hill_pairs.yaml) Allowing negative lift down to a chosen loss of mean wind (shelter, default zero) is a prior; at MIDAS build stations in hollows it is the direction the records ask for (experiments/midas_gusts.yaml).'
     numbers: {0.25: 'taper of the height map near its border'}
   strongest gust of a year:
     code: [engine.storm.gust, engine.storm.rarity]
