@@ -1,0 +1,35 @@
+# How different must the leaks under two groups of rock be for wold to meet the maps? Round 13. It designs a measurement; it is no search for a default
+question: "with mudstone as loam, which pairs of leaks, one for Millstone Grit and coal rocks and one for the other old hard rocks, meet all eight marks on both halves?"
+label: "building, not blind"
+seen before: >
+  The pushed report of leak/2 Round 11 and rock_leak.yaml (3c77020), with shares of deep peat by rock from the soil map, read partly on test and sealed squares, were read by me before this plan and before they were barred.
+  No number, grouping or range here is from them. The two groups are the coordinator's words of the task, by type of rock. leak/3's wet_clay.yaml, with its counts by rock on building squares, was read too, so nothing here is blind
+squares: "peat shares are read on the 7,971 squares of part 1 of peat_map.npz alone (7,896 with a known map), counted again for this round. The store's open part gives rock, slope and weather, and no mask for peat. So it was in every round before this"
+
+ground:
+  loam: "wold's table calls old mudstone clay. Where it did, on hard rock and on mudstone, the soil is loam: water let go, side flow, soaking in and roots, as wet_clay.yaml. The soft clays (Mercia, Jurassic and younger) stay clay"
+  grit: [millstone_grit, coal_bearing]
+  old: [older_hard_rock, old_red_wales, old_red_scotland, torridonian, moine, dalradian, felsic_igneous, mafic_igneous, volcaniclastic, gneiss_migmatite, metamorphic_psammite_quartzite, metamorphic_pelite_schist]
+  neither, as drawn: [sandstone, mudstone_shale, siltstone_heterolithic, conglomerate_breccia]  # one name for rocks of several ages, Carboniferous to Cretaceous. Told beside: these with the grit
+  drift: "ground under mapped till, gravel, head or lake clay is neither, as its leak is the drift's"
+  leaks: "0.44 to 5.13 mm a day, the sourced range for hard rock (leak_map.yaml), five even steps of the log; between them by weight, 17 by 17 pairs, tried by leaving out the second and fourth"
+draws: "d0031, d0083, d0064; then every fortieth of the 810 in the order of told.npz, from the 21st. Not by score"
+judge: "whole_dates.py's joint score of eight marks, 14.2 or less on the filter half, then on the test half"
+by lot: "five leaks each for two groups of the 14 names: all 90 other pairs of names against the rest, and 200 splits at even odds; for the three named draws and any that comes to 25 or less"
+all the ground: "the draws that come through on the sample, the three named first, four at most, seeds 0 to 2, 25 pairs"
+rivers: "what the bog runs let down from November to March on fifths with over 700 mm to spare, by group, beside leak/4's seventh round: old hard rock 1.47, at most 1.97; sandstone, limestone and grit 1.20, at most 1.67 mm a day. Those are means of whole basins, so a mean over the group is what is set beside them"
+wells: "ten a hill. The spread from hill to hill is not sourced here, so the count is given for a range of it, as an IF. leak/2's reckoning, nine hills a rock see a fourfold gap and not a twofold one, is taken from the task as a claim to check"
+
+pass rule:
+  two leaks are wanted: "all of: a pair passes both halves and the whole on all the ground at every seed; the best pair beats the best single leak by over 3.84 on the filter half, for the one number more; it beats 95 % of the splits by lot on the worse half; and some of the region lies under the rivers' most"
+  a gap is needed: "only if no equal pair is in the region of that draw. If equal leaks get in, no well could refute one leak"
+  otherwise: "said so, and no well is asked for on this ground"
+forecast:
+  a pair passes both halves on the sample: "d0031 or d0083 55 %; any of the 20 others 20 %"
+  equal leaks pass anywhere: "15 %"
+  smallest ratio in the region: "old over grit 2 (1.5 to 3)"
+  marks: "Wales pulls the old rocks' leak up; Scotland pulls it down, as most of its bog is on old rock; England pulls the grit's leak down. Scotland against Wales is what makes the region small"
+  grit and coal beat 95 % of splits by lot: "35 %, for Scotland and Wales share a side"
+  under the rivers' most: "45 % if there is a region"
+  all of the pass rule: "12 %"
+  hills a rock: "a twofold gap needs over 20 hills a rock if nine see a fourfold one, so wells on nine hills could not refute the region's near end: 70 %"
