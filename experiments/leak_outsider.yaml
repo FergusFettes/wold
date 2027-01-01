@@ -362,3 +362,59 @@ seventh round, results:  # rivers, as frozen in ac9b4d5; `after` was written onc
   forecast against result: "right: the falls, 2.9, 2.1, 1.6, 1.2 foretold; at once 1 and 2 allowed. Wrong: 4 at once, foretold ruled out; all four Britains through the slow store, foretold ruled out, none is; hard rock foretold lower than sandstone and grit, it is higher"
   a fault mended before the forecast: "the store that catches the leak had filled after some years and pressed on the layer: 0.7 mm a day where 1.9 goes down. It is now emptied each year and the books close within 15 mm a year. water_why.py on exp/leak-range catches a leak the same way over 15 years, at 0.7 mm a day; not checked there"
   limits: "the wold side stands on 226 sampled squares in 23 basins; 15 % for gauges is a guess; summer leaves out what trees and wet valley floors drink from the stream, which would favour the leak; falls keep small rains out of sight, which raises the ceiling"
+
+eighth round, design and forecast:  # slope_return.py. Written before any draw was grown under the law. Status: building
+  question: "leaked water that comes out lower on the same slope: does it mend the marks of deep peat, and does it bring rivers and wet ground right?"
+  law: >
+    What leaks under a fifth of a square goes into a store that empties to the stream in 20 days. A share of that outflow is offered, as it goes, in equal parts to every gentler fifth of the same square.
+    A fifth takes what its layer has room for; the rest goes on to the stream. The steepest fifth gets none. If all leak alike, the fifths are offered, gentlest first, 2.1, 1.1, 0.6, 0.25 and 0 times the leak of one, by the share
+  numbers:
+    share: >
+      0, 0.5, 1. The one number that may be fitted, and its range is not narrowed by any source found. Nearest: a Danish lowland stream, 59 to 66 % of its gain from springs and seeps on the valley floor, 4 % through the bed (Steiness 2019, doi 10.3390/w11091905);
+      the paper names other reaches from over 50 % through the bed to all of it over the surface. None is a British hill. Rivers bound how much comes back to the stream, not by which way
+    wait: "20 days, held. From rivers' summer flow (seventh round), not from peat. It was seen after, so it is a choice and not a test"
+  what it adds to each thing tried:
+    water_why, streams by hollows: "moves where streams run, so how far a place drains sideways; no water passes from one fifth to another"
+    topmodel: "not an option in the code of any branch here; only named in paper/chapters/01. Its idea, wet where much ground drains through, is nearest to this law, but this one counts fifths and not ground above"
+    river_under: "a ceiling on the leak from rivers; says nothing of where it comes out"
+    beds: "in rivers.py, how low a river bed lies, so how high ground stands over it; no water moves"
+    hill_side: "faster flow sideways inside the soil of one fifth, straight to the stream. Here the water goes under the soil and up into another"
+    downhill, slope_feeds, seepage: "the same idea on today's water. Feeding helped only where the ground leaks; on the national run it wet low ground but picked mapped fen no better than chance (1.03). New here: a share, a wait, and peat's whole history"
+  ground: "the sample of whole_last.yaml with the other fifths of its squares, which weigh nothing, and the rivers' squares of the seventh round: 2,224 squares, 11,120 fifths"
+  draws: >
+    Near: c0106, c0061, b0058, c0075, c0049, each with its own one leak (c0049's own is 1.62). Far, by rule: of the first wave with a leak of 0.4 or more, the draw furthest in its 22 inputs from all taken so far, five times: a0281, a0146, a0018, a0161, a0045.
+    Share 0 is on disk. 20 runs to grow
+  bars:
+    earns its keep: "joint score lower by 3.8 or more, and lower on both halves, in at least three of five near draws at the same share; and the best near draw with it under the best without"
+    rival: "one leak of another size and no water returned, from spread_leak.yaml's saved runs at six leaks. The law must beat the best of those too"
+    rivers: "slow water reaching the stream, 27 basins: winter at most 1.85 mm a day, lowest tenth of summer months at most 0.55 (upper ends 1.61 and 0.48, by 1.15). Sums kept from the seventh round; no gauge is opened"
+    wet ground: >
+      Scotland, the soil map's wet mineral soils and peaty tops, 789 squares; England, mapped fen, flush and reedbed, 376 squares, 40 with any. Likeness by square with rain, slope and warmth taken out. Passes if the law adds to it with the 5 % end over nought in three of five draws,
+      and more than water spread evenly over the square does. On made-up random wet ground 2 of 30 single rows had that end over nought, so one draw alone counts for nothing. England's 40 are few
+  forecast:
+    steepest fifth: "the same to the bit in every draw. A check, not a mark"
+    Scotland: "up in all ten; near draws 20 to 25 % at 0, over 30 at 0.5 and over 35 at 1, so past the mark"
+    Wales: "up by more, in parts, than England: from about 5 % to 8 or more at 0.5. Wet hills leak most, and are fed most"
+    England: "up, 1.3 to 2 at 0.5. Held down by the limit of warmth, which feeding does not lift"
+    slope: "towards 1, up in c0061. Steep squares have gentle fifths too, and those are fed"
+    thinning: "stronger, so the number falls. Gentle ground gains depth, steep ground little"
+    down under deep bog: "up by under a tenth"
+    place: "up a little; dates up by 2 to 10 points, as feet start sooner"
+    joint score: "worse in all five near draws at both shares, as they were chosen with no water returned. In the far draws, better in those with too little bog (a0281), worse in the rest"
+    rivers: "winter down by a tenth or less; summer down more. c0061 and c0075 come under 0.55 at 1 and not at 0.5"
+    wet ground: "adds in Scotland, but not over the even spread; nothing shown in England"
+    chance it earns its keep as run: "one in ten"
+  what would kill it: >
+    Wales rises by as large a factor as England or larger, in all near draws: then it cannot mend their ratio, whatever else is refitted. Or rivers' summer flow is no nearer. Or wet ground is no better placed than by water spread evenly.
+    A worse joint score alone does not kill it: see limits
+  limits:
+    - The draws were picked to fit with no water returned. More water to the feet needs more leak or a thirstier layer to balance it, and nothing is refitted here. The test is hard on the law; the ratios between marks are the fairer reading
+    - Water that should come out on the next square down, or under a river, is not moved. It goes to the stream of its own square
+    - Fifths are ordered by slope, not by which drains to which. A gentle top is fed as a gentle foot is
+    - The water brings no bases, so a fed foot is as good for bog moss as a rained one. Spring water often is not, so this makes too much bog
+    - How much is offered in a month is reckoned from last month's leak and put right in the next. At most 24 mm was carried over on the trial ground
+  checks made, on made-up inputs or stand-in files:
+    share 0: "uses the engine's own class. 60 fifths of c0106 grown again match the saved draw to the bit. Through the new class at share 0, start, peat and water down are the same to the bit; the yearly swing of water differs by up to 5 cm on 26 of 60 fifths, all dry ground. It feeds water_10, which no mark reads"
+    books: "out by at most 2e-8 mm over 590 years at shares 0.5 and 1, waits of 20 and 45 days, and spread evenly"
+    judge: "run on stand-in files that hold share 0 under each name: every gain is 0.0"
+  needs: "water down under deep bog at share 0 for the ten draws, from Round 11 (out/last/down-*.npz): the c and b draws are not written yet"

@@ -113,6 +113,36 @@ def _held(base, given, loose):
     return _full(base, given, loose) if base > 0 else 0.0
 
 
+def now(u, i, k, was, engine, years):
+    """`years` of today's air, after five to settle, over fifths k of squares i that keep `was` m of peat, by draw `u` and an engine of its own. The share of months of 5.5 degC or more with water within 0.3 m, and how many such months."""
+    import error_bars as eb
+    import whole_range as wr
+
+    from wold.engine import Places
+    from wold.engine.params import CANOPY
+    from wold.history import nation, peat
+
+    g, w, n = eb.GROUND, wr.values(u), len(i)
+    one, texture = np.ones((n, 1)), g["texture"][i][:, None]
+    shed = 1000 * w["side_under"] * w["depth"] * (g["tan"][i, k] / (2 * g["way"][i, k]) + np.pi**2 * w["depth"] / (16 * g["way"][i, k] ** 2))
+    takes = np.where(was >= peat.BOG_M, np.minimum(w["leak"] + shed, peat.passes(was, w["thin_days"], w["deep_days"])), w["leak"])
+    p = Places([""] * n, ["lower_slope"], one, peat.SOIL_M * one, 100 * one, 0.5 * one, texture, bog=np.zeros(n, bool), plain_m=np.zeros(n), to_channel=g["way"][i, k], slope=g["tan"][i, k][:, None],
+               perch=w["depth"] * one, perch_leak=1000.0 * one, peat_m=0 * one, peat_pass=takes[:, None], slab_k=w["side"] * one)  # fmt: skip
+    e = engine(p, ["detailed"], ["simple"], ["off"], cover="grass", **nation.month(10))
+    e._open = np.full_like(e._open, CANOPY["grass"][1])
+    e.reshape(bog=(was[None] >= peat.BOG_M)[..., None], **peat.ground(was[None], peat.SOIL_M, texture))
+    high = 1 + (w["rain"] - 1) * np.clip(g["elevation"][i] / eb.HILL_M, 0, 1)
+    air = {"tas": g["tas"][i].astype(float), "pr": g["pr"][i] * high[:, None], "pet": g["sun"][i] * np.where(was >= peat.BOG_M, w["thirst_bog"], w["thirst_ground"])[:, None]}
+    rng, grows, wet = np.random.default_rng(0), air["tas"] >= 5.5, np.zeros(n)
+    for y in range(5 + years):
+        m = e.year(peat.weather(air, 1, rng))["water_depth"][0, :, 0]
+        if y >= 5:
+            wet += ((m <= 0.3) & grows).sum(-1) / years
+    if np.abs(e.residual()).max() > 1e-6:
+        raise ValueError(f"the books are out by {np.abs(e.residual()).max()} mm")
+    return wet / np.maximum(grows.sum(-1), 1), grows.sum(-1)
+
+
 def books(main, kept, folder, cores):
     ground, whole = str(Path(folder) / "out/prepared.npz"), str(Path(folder) / "out/whole")
     with np.load(ground) as z:
