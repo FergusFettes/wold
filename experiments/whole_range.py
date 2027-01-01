@@ -56,13 +56,14 @@ def draws(n=4096):
 
 
 def one(job):
-    name, u, folder, rows = job
+    name, u, folder, rows, *seed = job
+    seed, kept = (seed or [0])[0], not seed
     g, (i, k) = eb.GROUND, rows
     told, n, full = [], len(i), lambda x: np.full(len(i), float(x))
     with contextlib.ExitStack() as held:
         if name.startswith("r0"):
             v = {a: full(b) for a, b in (eb.MIDDLE | {"steady": u}).items()}
-            d = eb.grow(g, i, k, v, full(1000), 0, told=told, **CLOCK)
+            d = eb.grow(g, i, k, v, full(1000), seed, told=told, **CLOCK)
         else:
             w = values(u)
             moss = peat.PLANTS[0][0] * w["moss_level"]
@@ -74,11 +75,14 @@ def one(job):
                 held.enter_context(patch.object(peat, a, b))
             held.enter_context(reading.cores_law(w["moss_slope"]))
             v = {a: full(b) for a, b in (eb.MIDDLE | {a: w[a] for a in LAST} | {"growth": whole, "warm_limit": peat.BLANKET_WARMEST if w["warm"] < 0.5 else 99.0, "steady": w["leak"], "under": 1.0}).items()}
-            d = eb.grow(g, i, k, v, full(1000), 0, told=told, cap=w["depth"], empty="months", by_plant=True, **CLOCK)
+            d = eb.grow(g, i, k, v, full(1000), seed, told=told, cap=w["depth"], empty="months", by_plant=True, **CLOCK)
     season = np.mean([reading.season(m.mean(0), tas)[0] for m, tas, _ in told[-5:]], 0)
+    out = {"start": eb.begun(d, CLOCK["every"]).astype("f4"), "deep": d[-1].astype("f4"), "season": season.astype("f4")}
+    if not kept:
+        return out
     path = Path(folder) / f"{name}.npz"
     with open(path.with_suffix(".part"), "wb") as f:
-        np.savez_compressed(f, u=u, start=eb.begun(d, CLOCK["every"]).astype("f4"), deep=d[-1].astype("f4"), season=season.astype("f4"))
+        np.savez_compressed(f, u=u, **out)
     path.with_suffix(".part").rename(path)
     return n
 
@@ -92,6 +96,26 @@ def run(ground, sample, folder, cores, jobs):
             f.result()
             if j % 50 == 0 or j == len(todo):
                 print(f"{j} of {len(todo)} in {time.time() - t:.0f} s", flush=True)
+
+
+def full(ground, folder, cores, *names):
+    """Draws named, grown on all the ground with over 100 mm to spare, and on all near dated peats, seeds 0, 1 and 2, for `reading.py`'s like."""
+    g = eb.load(ground)
+    at = np.nonzero(g["there"] & ((g["pr"] - g["sun"]).sum(1) > 100)[:, None])
+    bits = np.array_split(np.arange(len(at[0])), 90)
+    with ProcessPoolExecutor(int(cores), initializer=eb.load, initargs=(ground,)) as pool:
+        for name in names:
+            for seed in (0, 1, 2):
+                path = Path(folder) / f"full-{name}-{seed}.npz"
+                if path.exists():
+                    continue
+                u = np.load(Path(folder) / f"{name}.npz")["u"]
+                got = {k: np.zeros(g["there"].shape, "f4") for k in ("start", "deep", "season")}
+                for b, z in zip(bits, pool.map(one, [(f"tmp-{name}-{seed}-{j}", u, folder, (at[0][b], at[1][b]), seed) for j, b in enumerate(bits)]), strict=True):
+                    for k in got:
+                        got[k][at[0][b], at[1][b]] = z[k]
+                np.savez_compressed(path, **got)
+                print(path.name, flush=True)
 
 
 class Told:
@@ -201,6 +225,10 @@ if __name__ == "__main__":
         run(*a[:4], [(f"r0-{x}", x) for x in R0])
     elif what == "near":
         run(*a[:4], [(f"b{j:04d}", u) for j, u in enumerate(np.load(a[4])["u"][: int(a[5])])])
+    elif what == "closer-grow":
+        run(*a[:4], [(f"c{j:04d}", u) for j, u in enumerate(np.load(a[4])["u"])])
+    elif what == "full":
+        full(*a)
     elif what == "check":
         check(*a)
     else:

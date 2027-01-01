@@ -76,7 +76,7 @@ def warm(u):
 
 
 def gather(t, folder):
-    files = sorted([*Path(folder).glob("a*.npz"), *Path(folder).glob("b*.npz")])
+    files = sorted([p for c in "abc" for p in Path(folder).glob(f"{c}*.npz")])
     u, rows = [], []
     for p in files:
         z = dict(np.load(p))
@@ -101,7 +101,8 @@ def main(what, ground, rivals, out, store, countries, folder, tenths, sample, wh
             test = np.flatnonzero(first)[LEARN:] if what == "stand" else np.flatnonzero(~first)
             keys = list(y)
             stand = dict(zip(keys, pool.map(learn, [(x[learned], y[k][learned]) for k in keys]), strict=True))
-            tried(stand, x, y, test, m)
+            if len(test):
+                tried(stand, x, y, test, m)
             if what == "pick":
                 return
             far = warm(qmc.Sobol(len(wr.NAMES), seed=904).random(2**16))
@@ -116,7 +117,24 @@ def main(what, ground, rivals, out, store, countries, folder, tenths, sample, wh
                 take.append(best[np.argmax(d)])
             np.savez(Path(whole) / "near.npz", u=far[take])
             return
+        if what == "closer":
+            return closer(pool, u, x, y, m, whole)
         final(pool, first, u, x, y, rows, m)
+
+
+def closer(pool, u, x, y, m, whole):
+    """A third wave: 75 draws about the eight nearest so far, and 75 where the stand-in, taught on all, puts the least gap on the whole."""
+    rng, near = np.random.default_rng(909), np.argsort(joint(y, 0, m))[:8]
+    about = np.clip(u[near[np.arange(75) % 8]] + rng.normal(0, 0.1, (75, u.shape[1])), 0, 1)
+    about[:, -1] = u[near[np.arange(75) % 8], -1]
+    stand = dict(zip(MARK, pool.map(learn, [(x, y[k, 0]) for k in MARK]), strict=True))
+    far = warm(qmc.Sobol(len(wr.NAMES), seed=910).random(2**17))
+    gap = joint({(k, 0): np.concatenate(list(pool.map(apply, [(stand[k], b) for b in np.array_split(far, CORES)]))) for k in MARK}, 0, m)
+    best, take, d = np.argsort(gap)[:600], [np.argmin(gap)], np.inf
+    for _ in range(74):
+        d = np.minimum(d, ((far[best] - far[take[-1]]) ** 2).sum(1))
+        take.append(best[np.argmax(d)])
+    np.savez(Path(whole) / "closer.npz", u=np.concatenate([about, far[take]]))
 
 
 def tried(stand, x, y, test, m):
@@ -140,7 +158,7 @@ def tried(stand, x, y, test, m):
 
 def final(pool, first, u, x, y, rows, m):
     zero = {(k, h): miss(k, y[k, h], h, m) == 0 for k in MARK for h in range(3)}
-    for text, q in (("first wave", first), ("second wave", ~first)):
+    for text, q in (("first wave", first), ("second and third waves", ~first)):
         if not q.any():
             continue
         print(f"{text}, {q.sum()} whole Britains. Pass each mark, %, on the whole, filter half, test half: " + "; ".join(f"{k} " + ", ".join(f"{100 * zero[k, h][q].mean():.0f}" for h in range(3)) for k in MARK))
@@ -158,6 +176,15 @@ def final(pool, first, u, x, y, rows, m):
     print("which marks the twelve nearest miss: " + ", ".join(f"{k} {(~zero[k, 0][o]).sum()}" for k in MARK))
 
     keys = list(y)
+    if (~first).any():  # the stand-in tried again where it matters: each fifth of the second wave by one taught on all the rest
+        fold = np.full(len(x), -1)
+        fold[~first] = np.random.default_rng(908).permutation((~first).sum()) % 5
+        jobs = [(k, f) for k in keys for f in range(5)]
+        guess = {k: np.full(len(x), np.nan) for k in keys}
+        for (k, f), model in zip(jobs, pool.map(learn, [(x[fold != f], y[k][fold != f]) for k, f in jobs]), strict=True):
+            guess[k][fold == f] = model(x[fold == f])
+        print("taught on all but the fifth of the second wave it is tried on,", end=" ")
+        tried({k: lambda q, k=k: guess[k][~first] for k in keys}, x, y, np.flatnonzero(~first), m)
     stand = dict(zip(keys, pool.map(learn, [(x, y[k]) for k in keys]), strict=True))
     far = warm(qmc.Sobol(len(wr.NAMES), seed=905).random(2**17))
     use = [(k, 0) for k in (*MARK, *MORE)]
