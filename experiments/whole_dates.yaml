@@ -1,0 +1,20 @@
+issue: 18
+status: building; one rescoring, which stands whichever way it falls
+not blind: "the scores of round 11 were known to all when the mark for dates was questioned, and to the one who derived the new one. In round 11 d0064 failed on the test half, most of it by dates"
+why: "60 % of dates in time, with 5.6 points for half a width, was the coordinator's figure with nothing behind it, and took 207 dates as standing alone when they are worth some 50 (exp/leak-rivals a3273e9). So round 11's 'bogs start too late in some regions' is withdrawn: luck alone parts the halves as far in 17 to 31 %"
+mark for dates: "derived from made Britains, exp/leak-rivals a80ef0e, dates_mark.yaml. Share met, middle and 5 % point: all ground 62.7 and 45.5; filter half 66.2 and 47.3; test half 59.2 and 37.9. Charge (1.645 (middle - share) / (middle - 5 % point)) squared under the middle, none over it. In the box its end is the 5 % point. It cannot see bogs that start too early"
+circle: "the made truths are nine draws grown on all the ground, d0064 among them. With d0064 as the truth the middle is 66.7, and 62.6 on the test half: harder on it, not easier"
+all else: "as whole_last.yaml: the other seven marks, the bar 14.2, the same 810 draws and halves, no new wave. Filter half by the sample, then test half by the sample, then all the ground with seeds 0 to 2, where each seed must pass. Box told beside"
+best three: "of those that pass both halves, the lowest on the filter half. None from the third wave. If fewer than three pass, those alone; if none, the three of round 11 tell which mark bars"
+what hangs on the mark: "the same path by two others, told beside: strict, no patches nor pockets, 82.6 and 73.3 (halves 84.6 and 77.5, 80.3 and 65.6); and the hardest pick of spot, 55.7, 60.1 and 52.2 with the mark's own widths"
+too early: "peat_early.py's score on the 14 open building places, told beside: the largest gap between the shares of places begun by each age, signed. 0.49 comes by luck one time in twenty. That score had one start a square; here the earliest fifth of five, which leans early, and the middle one beside it"
+if one passes: "its shape goes into dartmoor_kept.yaml, pushed, and the work stops"
+forecast:
+  by hand from round 11: "d0064's test half on all its ground falls from 22 to 24 to about 11, d0031's from 25 to 34 to about 10"
+  filter half: "keeps 5 to 10, all but one fresh"
+  test half: "passes two to four of them, d0064 and d0031 likely among them"
+  all the ground: "d0064 passes on all seeds; d0031 near the bar, as England and thinning stay"
+  box: "none"
+  strict mark: "nothing passes, so the verdict turns on the guess about patches"
+  hardest pick: "as the mark"
+  too early: "all begin too early by the earliest fifth, gap 0.5 to 0.7"
