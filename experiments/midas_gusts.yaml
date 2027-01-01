@@ -230,3 +230,44 @@ period_rise:
     stations over time could mimic changing weather. This cannot choose the
     decades for a simulation without observations (swarm#59). Keep the frozen
     forecast and release default unchanged. No test or sealed records read.
+
+paired_year_tail:
+  status: building
+  code: a0f4868
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  cost: 35 s on CPU with annual peaks cached, 378348 KiB peak, three resampling seeds
+  inputs: Same MIDAS Open build delivery a21a57cdfc29 and terrain as period_rise.
+  question: Can matching the 50-year level beat 51 joint passes out of 66 and reduce the worst miss below 25.9%?
+  rule: >
+    Keep period_rise's matched years, exclusions, unit gusts and shelter.
+    Divide annual peaks by each reference station's unit 50-year gust.
+    Average within years then across years. For each pair of years take
+    the mean absolute difference across stations reporting in both.
+    Half the average across such pairs estimates the second L-moment.
+    Divide it by ln(2) for the Gumbel scale and add the distance from
+    the mean to the 98th percentile in those units to the annual mean.
+    Use this estimated 50-year ratio as gust_rise. The simulated spread
+    stays 0.075, so this tests where to anchor the same curve.
+  # Stations, minimum references per matched year, joint passes mean / tail,
+  # RMS log error at 50 years mean / tail, tail RMS10, tail worst % at 50 / 10.
+  panels:
+    climate_25: [21, 24, 16, 16, 0.0829, 0.0844, 0.0728, 22.3, 18.5]
+    climate_20: [29, 24, 21, 22, 0.0826, 0.0852, 0.0741, 22.3, 18.5]
+    whole_30: [36, 22, 29, 29, 0.0781, 0.0736, 0.0657, 18.0, 14.9]
+    whole_20: [66, 22, 51, 51, 0.0888, 0.0878, 0.0812, 25.7, 24.4]
+    modern_1999_2024: [48, 31, 35, 36, 0.0868, 0.0811, 0.0785, 21.9, 22.6]
+    winters_1999_2012: [39, 34, 24, 24, 0.1027, 0.1036, 0.0908, 21.0, 20.9]
+  paired: >
+    Tail minus matched mean RMS50, medians of 2000 paired station resamples
+    each for seeds 42, 43, 44. Whole_30 gave -0.00455, -0.00434, -0.00457.
+    Only here did all three central 90% intervals exclude zero (outer limits
+    -0.00830 to -0.00011). Dropping each northing band from scoring gave
+    -0.0076 to -0.0021. Whole_20 gave -0.00108, -0.00103, -0.00106 and
+    climate_25 +0.00151, +0.00149, +0.00152. Shared weather and reference
+    estimates stay fixed in these resamples. Panels overlap.
+  decision: >
+    Keep fit_tail optional for long records. The full panel gained no joint
+    passes. On recent records the tail fit tied the default for passes but
+    the worst miss rose to 22.6% against 19.9% default. On climate_25 the
+    frozen candidate still wins with 17 passes and an 18.0% worst miss.
+    Leave the default and forecast unchanged pending swarm#59.
