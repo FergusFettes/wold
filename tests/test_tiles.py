@@ -243,10 +243,12 @@ def test_rhs_cut_records_the_fitted_bank_rule(raw, tmp_path):
     from wold import rivers
 
     with pytest.warns(UserWarning, match="River Made"):
-        m = cut(BOX, "open", tmp_path, raw, habitat_preset="mosaic", width_rule="rhs")
+        m = cut(BOX, "open", tmp_path, raw, habitat_preset="mosaic", width_rule="rhs", beds="pixel")
     card = (tmp_path / "open/CARD.md").read_text()
     assert "River Habitat Survey" in card and "bankfull_x_mean" not in card
     params = m["habitat_params"]
+    assert "bed_reach_m" not in params and "bed_reach_m" not in card
+    assert "bank_top_min_width_m" in params and "bank_top_min_width_m" in card
     assert "bankfull_x_mean" not in params and "width_coef" not in params
     for key in ("bankfull_at_mean", "bankfull_exp"):
         assert params[key] == dict(zip(("value", "source"), rivers.PARAMS[key], strict=True))
@@ -263,6 +265,16 @@ def test_survey_credit_follows_the_fitted_parameters(raw, tmp_path, width_rule, 
         expected.extend(["bank_top_coef", "bank_top_exponent"])
     if width_rule == "rhs":
         expected.extend(["bankfull_at_mean", "bankfull_exp"])
+    card = (tmp_path / "open/CARD.md").read_text()
+    params = m["habitat_params"]
+    assert ("Bankfull widths use" in card) == (width_rule == "rhs")
+    assert ("Bank heights use" in card) == (heights == "water")
+    for key in ("bank_top_coef", "bank_top_exponent", "bank_top_min_width_m", "bed_reach_m"):
+        assert (key in params) == (heights == "water")
+    detail = next(line for line in card.splitlines() if line.startswith("- `height_over_stream[class]`"))
+    assert detail.count("`river_carve_m`") == 1
+    for key in ("bed_reach_m", "bank_top_min_width_m", "bankfull_x_mean"):
+        assert (key in detail) == (key in params)
     assert ("rhs" in m["sources"]) == ("(`rhs`)" in report) == bool(expected)
     if expected:
         survey = m["sources"]["rhs"]

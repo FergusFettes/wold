@@ -830,7 +830,13 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     used = {s: raw.registry[s] for s in sorted(ids)}
     lic = {s: v["licence"] for s, v in used.items()}
     licence.check(lic, profile)
-    params = habitat.PARAMS
+    params = habitat.PARAMS.copy()
+    # Routing computes a drop even when ground heights discard it.
+    if heights == "ground":
+        for key in ("bank_top_coef", "bank_top_exponent", "bank_top_min_width_m"):
+            del params[key]
+    if heights == "ground" or beds == "pixel":
+        del params["bed_reach_m"]
     if habitat_preset and width_rule == "rhs":
         from . import rivers
 

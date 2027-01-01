@@ -19,7 +19,7 @@ PRIORS = {
                               "floodplain_min_km2", "steep_deg", "band_edges_m"), {}),
     "soil_depth[class]": (("soil_max_m",), {}),
     "base_status[class]": ((), {"lookup values, 16 bedrock and 12 superficial classes": 28, "weight of cover against bedrock": 1}),
-    "height_over_stream[class]": ((*_CHANNEL, *_WIDTH, "river_carve_m", "bed_reach_m", "bank_top_min_width_m"), {}),
+    "height_over_stream[class]": ((*_CHANNEL, *_WIDTH, "bed_reach_m", "bank_top_min_width_m"), {}),
     "hill_lift[class]": ((*_CHANNEL, "floodplain_min_km2", "steep_deg", "band_edges_m"), {}),
     "wetness[class]": (("wet_slope_floor", "river_carve_m"), {"transmissivity by geology": 4, "fixed values for water and riverbank": 2}),
     "wetness_rescaled[class]": (("wet_slope_floor", "river_carve_m"),
@@ -29,12 +29,16 @@ PRIORS = {
 CLASS_KEYS = ("wetness", "flood_days", "scour", "treeless")
 
 
-def priors(field: str, water: str, *, valleys: bool = False, width_rule: str = "hey") -> tuple[int, list[str]]:
+def priors(field: str, water: str, *, valleys: bool = False, width_rule: str = "hey", heights: str = "water", beds: str = "even") -> tuple[int, list[str]]:
     """How many assumed numbers a field rests on, and which."""
     names, other = PRIORS.get(field, ((), {}))
     out, n = [], 0
     for k in names:
         if k in _WIDTH and width_rule == "rhs":
+            continue
+        if k == "bed_reach_m" and (heights == "ground" or beds == "pixel"):
+            continue
+        if k == "bank_top_min_width_m" and heights == "ground":
             continue
         if k == "valley_search_m" and not valleys:
             continue
@@ -104,13 +108,15 @@ def render(m: dict) -> str:
         "## Licence", "", f"**{lic['name']}** (because of {', '.join(lic['because'])}). Full terms: `LICENCE.md`.", "",
         *[f"- {t}" for t in lic["restrictions"]], *([""] if lic["restrictions"] else []),
         "## Fields", "",
+        *(["Bank heights use the fit to the Environment Agency River Habitat Survey (OGL v3).", ""] if m.get("heights") == "water" else []),
         *(["Bankfull widths use the fit to the Environment Agency River Habitat Survey (OGL v3).", ""] if m.get("width_rule") == "rhs" else []),
         "Priors counts the assumed numbers behind a field. Coverage is the share of land cells with a value.", "",
         "| Field | Units | Coverage | Land cells without | Priors | Sources |", "|---|---|---|---|---|---|",
     ]
     detail = []
     for k, v in m["fields"].items():
-        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()), width_rule=m.get("width_rule") or "hey")
+        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()), width_rule=m.get("width_rule") or "hey",
+                         heights=m.get("heights") or "water", beds=m.get("beds") or "even")
         src = ", ".join(sorted(v["sources"])) or "none"
         cover = "missing" if v["status"] == "missing" else f"{100 * v['land_coverage']:.2f} %"
         lines.append(f"| `{k}` | {v['units']} | {cover} | {v.get('land_cells_missing', '')} | {n or ''} | {src} |")
