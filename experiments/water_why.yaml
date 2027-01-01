@@ -59,3 +59,17 @@ added after the first sorting was read, before what follows was run:  # explorat
     control: "it lays deep bog on 8 % of ground where there is neither; on steep or dry ground little"
     takers: "the leak 60, the air 10"
     leak: "150 of 540 mm a year on missed ground; the rest runs off a full layer in winter"
+
+result, building:  # water_why_first.txt, the sorting as registered; water_why_read.txt, looked at after
+  grown: "1,164 squares, 5,780 fifths, and 400 squares of control; start and depth the same as the saved arm's to the bit, replay off by 0"
+  missed, as registered: "no room / lost / late / never near / too warm / too slow: all 5, 0, 8, 56, 0, 30; England 10, 0, 3, 83, 0, 4; slope under 0.05 21, 0, 3, 76, 0, 0; 400 to 700 mm 7, 0, 3, 91, 0, 0"
+  "`a` fails its own check": "66 % of it is deep in the saved arm that starts with 0.3 m of peat; half was the bar. So want of water is not shown to be the cause"
+  why: "in the year the water of `a` is 7 m down as the law reads it, 13 cm if no month is read under the layer at 0.35 m; 12 m and 18 cm in the growing season. The layer is empty for part or all of 23 % of growing months on England's missed ground"
+  the takers as registered: "the air 47, leak 24, either 21, both 7, side flow 1. VOID: they rest on the same reading. Their mm of leak too, in the first output"
+  the reading mended, exploratory: "makes 48 % of missed ground deep (37 to 59), England 60 (42 to 72), 400 to 700 mm 77 (64 to 87), flat 52 (31 to 67). Never near falls to 7, in England 20, most of it over the warm limit"
+  control: "FAILS as a cure. Deep bog becomes 30 % of all ground for 10.2 mapped, Scotland 70 for 23, England 7.3 for 3.4. Ground neither mapped nor grown: England 2 %, Scotland 70"
+  takers, mended: "of the little still never near: leak alone 40, leak or side flow either one 46, the air 10. Missed mineral ground, mm a year: rain 1,193, air 493, leak 170, sideways 42, off the top of a full layer 489"
+  flat: "sideways flow takes 5 mm a year, the leak 153. The map's streams, half as far off, lower deep bog from 4.8 to 3.9 %, and by 10.6 points where over 700 mm is spare"
+  Wales: "extra: early 6, loss 6, growth 0, water 89; right ground 5, 3, 0, 92. By the check, the sorting explains nothing. Extra ground is steeper, 0.138 for 0.094 (+0.024 to +0.055)"
+  water under wold's deep bogs: "year 16 cm, growing season 17, June to August 18; England 15, 16, 17; Wales 15, 16, 17; Scotland 16, 17, 19. Held at 25 cm 52 % would still be deep, at 14 cm 99"
+  forecast: "HIT on `a` the largest, on lost and on flat ground (leak, streams under a point). MISSED on warmth in England (25 told, 4), on takers, on water under the bogs (9 told, 17) and on 25 cm (under a tenth told, 52 %). Of those added after: control 8 told, 15; all missed ground 40 told, 48; the leak 150 told, 170"

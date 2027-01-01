@@ -1,0 +1,52 @@
+MISSED, with no month read deeper than the layer. %, 5 to 95 by redrawn blocks
+  0.35 m, all: no room 5 (3 to 8), lost 0 (0 to 1), the reading alone 48 (37 to 59), late 6 (3 to 9), never near, over the limit 4 (2 to 7), never near, under it 3 (1 to 6), near, too warm 2 (1 to 4), near, too slow 30 (20 to 42)
+  0.35 m, England: no room 10 (3 to 20), lost 0 (0 to 0), the reading alone 60 (42 to 72), late 2 (0 to 4), never near, over the limit 13 (7 to 23), never near, under it 7 (2 to 15), near, too warm 4 (2 to 7), near, too slow 4 (0 to 9)
+  0.35 m, Wales: no room 7 (0 to 12), lost 1 (0 to 2), the reading alone 32 (12 to 51), late 3 (0 to 6), never near, over the limit 15 (0 to 27), never near, under it 0 (0 to 1), near, too warm 30 (12 to 75), near, too slow 11 (3 to 17)
+  0.35 m, Scotland: no room 3 (1 to 5), lost 0 (0 to 1), the reading alone 44 (31 to 58), late 9 (5 to 12), never near, over the limit 0 (0 to 0), never near, under it 1 (0 to 2), near, too warm 0 (0 to 1), near, too slow 43 (29 to 56)
+  0.35 m, slope under 0.05: no room 21 (13 to 32), lost 0 (0 to 0), the reading alone 52 (31 to 67), late 1 (0 to 3), never near, over the limit 17 (8 to 28), never near, under it 3 (0 to 7), near, too warm 5 (2 to 9), near, too slow 1 (0 to 3)
+  0.35 m, 400 to 700 mm spare: no room 7 (2 to 12), lost 0 (0 to 0), the reading alone 77 (64 to 87), late 3 (0 to 8), never near, over the limit 3 (0 to 8), never near, under it 6 (1 to 16), near, too warm 4 (1 to 7), near, too slow 0 (0 to 0)
+  0.35 m, England, slope under 0.05: no room 29 (12 to 50), lost 0 (0 to 0), the reading alone 27 (8 to 50), late 0 (0 to 0), never near, over the limit 35 (21 to 53), never near, under it 4 (0 to 9), near, too warm 5 (1 to 10), near, too slow 0 (0 to 0)
+  0.35 m, England, 400 to 700 mm: no room 1 (0 to 1), lost 0 (0 to 0), the reading alone 83 (61 to 97), late 0 (0 to 0), never near, over the limit 1 (0 to 3), never near, under it 15 (1 to 35), near, too warm 1 (0 to 4), near, too slow 0 (0 to 0)
+  0.5 m, all: no room 5 (3 to 8), lost 0 (0 to 1), the reading alone 45 (34 to 56), late 7 (5 to 10), never near, over the limit 6 (3 to 9), never near, under it 5 (3 to 8), near, too warm 1 (1 to 2), near, too slow 30 (19 to 42)
+  0.5 m, England: no room 10 (3 to 20), lost 0 (0 to 0), the reading alone 53 (35 to 65), late 3 (1 to 6), never near, over the limit 16 (9 to 26), never near, under it 13 (6 to 22), near, too warm 1 (0 to 4), near, too slow 4 (1 to 9)
+  0.5 m, Wales: no room 7 (0 to 12), lost 1 (0 to 2), the reading alone 31 (11 to 48), late 4 (0 to 6), never near, over the limit 23 (3 to 40), never near, under it 8 (2 to 18), near, too warm 22 (6 to 63), near, too slow 3 (0 to 6)
+  0.5 m, Scotland: no room 3 (1 to 5), lost 0 (0 to 1), the reading alone 42 (29 to 57), late 10 (6 to 13), never near, over the limit 0 (0 to 1), never near, under it 2 (1 to 3), near, too warm 0 (0 to 0), near, too slow 44 (30 to 57)
+  0.5 m, slope under 0.05: no room 21 (13 to 32), lost 0 (0 to 0), the reading alone 51 (29 to 66), late 1 (0 to 3), never near, over the limit 20 (11 to 33), never near, under it 5 (2 to 9), near, too warm 2 (1 to 4), near, too slow 0 (0 to 0)
+  0.5 m, 400 to 700 mm spare: no room 7 (2 to 12), lost 0 (0 to 0), the reading alone 71 (56 to 81), late 6 (2 to 12), never near, over the limit 4 (1 to 11), never near, under it 10 (3 to 22), near, too warm 2 (0 to 5), near, too slow 0 (0 to 0)
+  0.5 m, England, slope under 0.05: no room 29 (12 to 50), lost 0 (0 to 0), the reading alone 25 (5 to 48), late 0 (0 to 0), never near, over the limit 39 (24 to 58), never near, under it 6 (1 to 13), near, too warm 1 (0 to 2), near, too slow 0 (0 to 0)
+  0.5 m, England, 400 to 700 mm: no room 1 (0 to 1), lost 0 (0 to 0), the reading alone 75 (48 to 91), late 3 (0 to 8), never near, over the limit 1 (0 to 5), never near, under it 20 (4 to 44), near, too warm 1 (0 to 2), near, too slow 0 (0 to 0)
+  growing months in which the layer is empty for part or all, %, last 1,000 years: all 11 (8 to 13), England 23 (18 to 31), Wales 15 (12 to 18), Scotland 5 (3 to 8), slope under 0.05 26 (21 to 35), 400 to 700 mm spare 20 (18 to 23), England, slope under 0.05 41 (29 to 56), England, 400 to 700 mm 21 (17 to 27)
+  as first read `a`, and near 25 cm as read now: all 77 (70 to 84), England 59 (41 to 71), Wales 82 (66 to 99), Scotland 92 (86 to 96), slope under 0.05 71 (48 to 84), 400 to 700 mm spare 76 (59 to 87), England, slope under 0.05 38 (9 to 61), England, 400 to 700 mm 66 (39 to 84)
+CONTROL: ground turned deep by the reading alone, %
+  0.35 m: missed ground all 51 (38 to 62), England 66 (50 to 78), Wales 35 (12 to 56), Scotland 45 (31 to 61), slope under 0.05 66 (43 to 80), 400 to 700 mm spare 83 (70 to 91), England, slope under 0.05 38 (12 to 62), England, 400 to 700 mm 83 (62 to 97)
+         neither mapped nor grown, all 15 (9 to 22), England 2 (0 to 3), Wales 10 (0 to 25), Scotland 70 (60 to 80), slope under 0.05 8 (3 to 14), 400 to 700 mm spare 25 (13 to 40), England, slope under 0.05 1 (0 to 1), England, 400 to 700 mm 7 (0 to 17)
+         deep bog in all, % of ground (mapped; the arm): all 30.1 (10.2; 11.4), England 7.3 (3.4; 1.7), Wales 23.6 (4.5; 11.2), Scotland 69.5 (23.0; 27.3), slope under 0.05 12.7 (5.6; 4.2), 400 to 700 mm spare 39.0 (10.3; 7.3), England, slope under 0.05 1.2 (1.5; 0.0), England, 400 to 700 mm 22.9 (7.3; 1.1)
+  0.5 m: missed ground all 47 (35 to 59), England 58 (42 to 70), Wales 33 (11 to 53), Scotland 43 (30 to 59), slope under 0.05 65 (40 to 79), 400 to 700 mm spare 76 (61 to 87), England, slope under 0.05 35 (8 to 59), England, 400 to 700 mm 75 (49 to 92)
+         neither mapped nor grown, all 8 (4 to 12), England 0 (0 to 1), Wales 7 (0 to 20), Scotland 37 (25 to 50), slope under 0.05 2 (1 to 4), 400 to 700 mm spare 17 (8 to 28), England, slope under 0.05 0 (0 to 0), England, 400 to 700 mm 3 (0 to 8)
+         deep bog in all, % of ground (mapped; the arm): all 24.8 (10.2; 11.4), England 5.5 (3.4; 1.7), Wales 21.5 (4.5; 11.2), Scotland 57.6 (23.0; 27.3), slope under 0.05 8.1 (5.6; 4.2), 400 to 700 mm spare 31.6 (10.3; 7.3), England, slope under 0.05 0.6 (1.5; 0.0), England, 400 to 700 mm 16.7 (7.3; 1.1)
+WHAT TAKES THE WATER, of ground never near as read now (0.35 m), growing season
+  all: air 10 (2 to 22), leak 40 (21 to 58), side flow 3 (0 to 7), either 46 (27 to 65), both 1 (0 to 3)
+  England: air 12 (3 to 27), leak 44 (23 to 63), side flow 0 (0 to 0), either 42 (20 to 63), both 2 (0 to 4)
+  Wales: air 0 (0 to 0), leak 2 (0 to 50), side flow 16 (0 to 33), either 82 (50 to 85), both 0 (0 to 0)
+  Scotland: air 0 (0 to 0), leak 37 (0 to 73), side flow 14 (0 to 48), either 50 (12 to 100), both 0 (0 to 0)
+  slope under 0.05: air 17 (4 to 37), leak 44 (26 to 69), side flow 0 (0 to 0), either 39 (5 to 61), both 0 (0 to 0)
+  400 to 700 mm spare: air 0 (0 to 0), leak 54 (0 to 84), side flow 10 (1 to 34), either 32 (4 to 80), both 4 (0 to 7)
+  England, slope under 0.05: air 20 (5 to 42), leak 44 (25 to 70), side flow 0 (0 to 0), either 37 (3 to 60), both 0 (0 to 0)
+  England, 400 to 700 mm: air 0 (0 to 0), leak 81 (0 to 92), side flow 0 (0 to 0), either 13 (0 to 100), both 7 (0 to 8)
+WATER, mm a year, and depth read no deeper than the layer, cm in the growing season. Means over missed ground on mineral soil
+  all: rain 1193, air 493, leak 170, sideways 42, off the top 489 | as it is 18, no leak 9, no side 17, neither 8
+  England: rain 1057, air 505, leak 154, sideways 18, off the top 380 | as it is 20, no leak 11, no side 20, neither 10
+  Wales: rain 1351, air 561, leak 143, sideways 22, off the top 625 | as it is 16, no leak 9, no side 15, neither 8
+  Scotland: rain 1303, air 472, leak 188, sideways 67, off the top 576 | as it is 16, no leak 7, no side 15, neither 5
+  slope under 0.05: rain 1028, air 505, leak 153, sideways 5, off the top 365 | as it is 20, no leak 11, no side 20, neither 11
+  400 to 700 mm spare: rain 1042, air 498, leak 171, sideways 18, off the top 355 | as it is 21, no leak 10, no side 21, neither 9
+  England, slope under 0.05: rain 853, air 508, leak 138, sideways 3, off the top 204 | as it is 24, no leak 16, no side 24, neither 16
+  England, 400 to 700 mm: rain 1018, air 494, leak 169, sideways 10, off the top 345 | as it is 22, no leak 10, no side 22, neither 9
+  under wold's deep bogs: England leak 217, sideways and off the top 1213, Wales leak 221, sideways and off the top 1272, Scotland leak 224, sideways and off the top 1097
+WALES, extra less right ground, and range
+  slope: 0.138 and 0.0936, +0.0448 (+0.0242 to +0.0549)
+  way to a hollow, m: 209 and 261, -52.1 (-76.5 to +27.2)
+  spare rain, mm: 1.41e+03 and 1.55e+03, -140 (-311 to +3.33)
+  warmest month: 14 and 13.4, +0.567 (-0.0566 to +0.723)
+  deepest water of the growing season, cm: 16.8 and 14.5, +2.35 (+1.24 to +2.7)
+  out of reach at a leak of 2 mm, %: 12.4 and 2.56, +9.83 (+3.79 to +16.7)
