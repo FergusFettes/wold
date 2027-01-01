@@ -527,9 +527,11 @@ class MapGround:
         awc = VALUE["awc_mm_m"] * np.minimum(deep, ROOTED_M)
         if self.engine.awc_structure is not None:
             held = self.engine.rooted_capacity(ROOTED_M)
-            if self.parted:  # the extra bog class belongs to the separate mire engine
-                peat = np.minimum(self.slow["soil_depth"][self.at][:, -1], ROOTED_M)
-                held = np.c_[held, 1000 * VALUE["bog_held"] * peat]
+            if self.mire is not None and (self.grown is None or self.turned is not None):
+                peat = self.mire.rooted_capacity(ROOTED_M)
+                held = self._with_peat({"awc": held}, {"awc": peat[None]})["awc"]
+            elif self.parted:  # before the first century the extra class has no land
+                held = np.c_[held, np.zeros(len(held))]
             awc[self.at] = (held * by_land[self.at]).sum(-1)
         return {"elevation": self.high, "soil_depth": deep, "base_status": base, "awc": awc}
 
@@ -676,7 +678,7 @@ class MapGround:
             row, kind = np.nonzero((self.bog_share[:, None] >= 1) & self.under_bog)
             for v in out.values():
                 v[row, kind] = v[row, -1]
-        if self.head is not None:
+        if self.head is not None and "water_depth" in out:
             j = np.flatnonzero(self.drowned)
             h = int(np.flatnonzero(self.low)[0])
             out["water_depth"][j, h], out["wetness"][j, h] = 0.0, 1.0

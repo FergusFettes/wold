@@ -1,0 +1,71 @@
+status: building
+question: What does replacing 150 mm per metre by JP069 table 14 change?
+engine: 58d07c2
+run: OPENBLAS_NUM_THREADS=1 uv run python experiments/storage_panel.py STORE LEAK_FLOWS 32
+cost: >
+  Two draws per basin first showed a dry-year response with balance below 1e-7.
+  Full run 18 s, 653 MB, three seeds. Append --pairs for all paired gauge changes.
+input: >
+  wold-gb v2 natural/open and its river lines (452645502797709aeda11230f97eaa48949fcd23).
+  Daily mean flows from Environment Agency Hydrology, Open Government Licence v3,
+  October 2000 to September 2020, river_leak build only. Bruntland Burn forcing,
+  well geometry and observed range from hill_leak.py and hill_leak.yaml.
+rule: >
+  integration_storage sets awc_structure to moderate. Use good and poor as bounds.
+  Each mineral habitat keeps its mapped texture down the whole profile, with
+  no stones. JP069 topsoil extends to 30 cm even when the model divides its
+  stores elsewhere. A metre of loamy sand now holds 89.4 mm, silt loam 223 mm.
+  Active fen and bog keep their own rules. Explicit deep supplies still override
+  the engine store. Static capacity for trees stops at 1.5 m and excludes rock.
+sample: >
+  141 of 143 build basins have files and at least five complete June to August
+  seasons. Match each outlet as in river_leak. Draw 32 contributing river pixels
+  with replacement in proportion to local area, use their 1 km ground, and
+  require 90% coverage in every draw. All 141 retained, 7,188 distinct cells.
+  Seeds 13, 14, 15 in that order. Hold the draws fixed across all arms. Nested
+  basins share land. These repeats measure sampling sensitivity only.
+weather: >
+  Five repetitions of the average year with evaporation by the sun, then one
+  dry year with 60% of each month's rain. Four steps a month, simple soil and
+  table, no open bog floor. Grass or forest throughout. Sum net contributions
+  to streams in year five without routing. Average growing-season demand met
+  by habitat area, then over sampled cells. Take differences within basin first.
+  The gauges have actual weather, mixed cover, abstractions and flow regulation.
+reference: >
+  Median measured summer flow 65.44 mm. Assigning this value everywhere gives
+  median absolute error 39.94 mm. With uniform storage grass gives 18.96,
+  18.94, 19.34 mm and median errors 43.90, 42.70, 42.64 mm. Moderate structure
+  gives 18.30, 19.07, 19.48 mm and errors 44.15, 42.62, 42.61 mm.
+  Forest gives 17.96, 17.61, 17.98 mm with uniform storage and 17.16, 17.64,
+  18.15 mm with moderate structure. No arm closes the summer gap.
+median_paired_changes_moderate:
+  grass:
+    annual_mm: [-1.244, -1.625, -1.715]
+    summer_mm: [0.008, 0.019, 0.030]
+    summer_absolute_error_mm: [-0.008, -0.019, -0.030]
+    normal_demand_met_points: [0.225, 0.278, 0.311]
+    dry_demand_met_points: [1.431, 1.528, 1.525]
+  forest:
+    annual_mm: [-0.105, -0.250, -0.176]
+    summer_mm: [0.000, 0.000, 0.001]
+    summer_absolute_error_mm: [0.000, 0.000, -0.001]
+    normal_demand_met_points: [0.029, 0.072, 0.043]
+    dry_demand_met_points: [1.258, 1.248, 1.311]
+median_paired_dry_points:
+  poor_grass: [-0.457, -0.500, -0.549]
+  good_grass: [2.829, 2.940, 2.788]
+  poor_forest: [-0.624, -0.583, -0.615]
+  good_forest: [2.600, 2.461, 2.557]
+wells: >
+  Repeat the published building exercise at Bruntland Burn with a leak of
+  0.2 mm/day, eight years and 20 steps per month. Cap depths at the holes.
+  Mean summer depth at II moves from 0.517 to 0.510 m, at III from 0.297 to
+  0.290 m. Annual means move from 0.247 to 0.246 and 0.176 to 0.173 m.
+  At II every model month lies outside the observed 0.21 to 0.32 m range
+  under all four rules. A plausible annual mean hides the wrong seasonality.
+decision: >
+  Leaving out each of 20 gauge areas in turn gives dry-year gains of 1.31 to
+  1.67 percentage points for grass and 1.17 to 1.61 for forest at moderate
+  structure. Poor structure reverses the sign. The summer errors and the two
+  wells give no reason to change the default. Neither a historical drought
+  reconstruction nor a test of tree growth.

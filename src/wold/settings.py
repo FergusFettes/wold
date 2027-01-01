@@ -53,8 +53,8 @@ class Profile:
     perched: float | None
     label: str = ""
     double_slope: bool = False
-    awc_structure: str | None = None  # Engine mineral water capacity by texture
     monthly_rot: bool = False  # pair old-peat exposure with warmth in history.peat.bogs
+    awc_structure: str | None = None  # Engine mineral water capacity by texture
 
 
 PROFILES = {
