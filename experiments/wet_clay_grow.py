@@ -110,7 +110,7 @@ def score(ranged, *paths):
     spare, clay = (g["pr"] - g["sun"])[n].sum(1), s.known & (g["texture"][n] == "clay") & (g["kind"][n] == 5)
     for name in DRAWS:
         for arm in ARMS:
-            good = []
+            good, first = [], None
             print(f"{name}, {arm}")
             for nation, on in (("England", s.england), ("Wales", s.wales)):
                 for j, (lo, hi) in enumerate(BANDS):
@@ -119,6 +119,7 @@ def score(ranged, *paths):
                     for seed in range(3):
                         with np.load(KEPT / f"full-{name}.{arm.replace(' ', '_')}-{seed}.npz") as z:
                             b = z["deep"][n]
+                        first = b if seed == 0 else first
                         v.append((100 * ((b >= 0.4).mean(1) * s.free)[q].mean(), 100 * (b >= 0.1).mean(1)[q].mean()))
                     deep, any_ = np.array(v).T
                     told = f"  {nation}, {lo} to {hi} mm, {q.sum()} squares: mapped {100 * s.deep[q].mean():.0f}, deep {deep.mean():.1f} ({deep.min():.1f} to {deep.max():.1f}), any bog {any_.mean():.0f}"
@@ -127,6 +128,10 @@ def score(ranged, *paths):
                         good.append(a <= deep.mean() <= b)
                         told += f"; range {a} to {b}: {'in' if good[-1] else 'OUT'}"
                     print(told)
+            for nation, on in (("England", s.england), ("Wales", s.wales)):
+                for text, q in (("cool enough for bog", g["tas"][n].max(1) <= 14.5), ("too warm", g["tas"][n].max(1) > 14.5)):
+                    q = q & clay & on & (spare >= 1000) & (spare < 1500)
+                    print(f"    {nation}, 1000 to 1500 mm, {text}, {q.sum()} squares: mapped {100 * s.deep[q].mean():.0f}, seed 0 deep {100 * ((first >= 0.4).mean(1) * s.free)[q].mean():.0f}")
             print(f"  {'PASSES' if all(good) else 'FAILS'} ({sum(good)} of 4)")
 
 

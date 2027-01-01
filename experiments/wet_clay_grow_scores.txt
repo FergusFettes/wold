@@ -1,0 +1,96 @@
+d0031, as now
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 0.0 (0.0 to 0.0), any bog 0; range 11 to 35: OUT
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 0.0 (0.0 to 0.0), any bog 0; range 30 to 62: OUT
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 12.3 (10.0 to 14.0), any bog 27
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 0.0 (0.0 to 0.0), any bog 0; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 0.0 (0.0 to 0.0), any bog 0; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 13.1 (12.5 to 13.8), any bog 20
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 0
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 0
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 0
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 0
+  FAILS (1 of 4)
+d0031, loam
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 9.3 (7.7 to 11.5), any bog 16; range 11 to 35: OUT
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 47.7 (46.7 to 48.6), any bog 62; range 30 to 62: in
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 36.2 (34.7 to 37.4), any bog 54
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 0.5 (0.5 to 0.5), any bog 1; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 21.7 (21.6 to 21.8), any bog 33; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 48.2 (48.0 to 48.5), any bog 66
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 69
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 5
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 48
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 4
+  FAILS (2 of 4)
+d0031, yield alone
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 7.5 (6.0 to 9.9), any bog 13; range 11 to 35: OUT
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 44.4 (40.8 to 47.7), any bog 61; range 30 to 62: in
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 35.9 (34.7 to 37.4), any bog 54
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 0.3 (0.2 to 0.5), any bog 1; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 19.9 (19.6 to 20.1), any bog 31; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 48.2 (48.0 to 48.5), any bog 65
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 63
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 0
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 44
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 3
+  FAILS (2 of 4)
+d0031, named
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 14.9 (12.7 to 16.5), any bog 27; range 11 to 35: in
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 48.0 (46.7 to 49.6), any bog 64; range 30 to 62: in
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 36.2 (34.7 to 37.4), any bog 57
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 1.8 (1.8 to 1.8), any bog 3; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 21.7 (21.6 to 21.8), any bog 33; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 48.2 (48.0 to 48.5), any bog 67
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 69
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 5
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 48
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 4
+  FAILS (3 of 4)
+d0083, as now
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 0.0 (0.0 to 0.0), any bog 0; range 11 to 35: OUT
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 2.6 (2.0 to 3.0), any bog 18; range 30 to 62: OUT
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 19.6 (18.0 to 21.0), any bog 47
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 0.0 (0.0 to 0.0), any bog 0; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 0.1 (0.0 to 0.2), any bog 3; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 25.4 (23.1 to 27.9), any bog 57
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 3
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 0
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 0
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 0
+  FAILS (1 of 4)
+d0083, loam
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 7.7 (5.0 to 9.9), any bog 20; range 11 to 35: OUT
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 44.6 (38.7 to 48.6), any bog 68; range 30 to 62: in
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 34.0 (33.7 to 34.7), any bog 66
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 0.3 (0.1 to 0.5), any bog 3; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 20.1 (19.1 to 21.3), any bog 45; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 48.6 (48.1 to 49.3), any bog 80
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 57
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 5
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 47
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 4
+  FAILS (2 of 4)
+d0083, yield alone
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 6.0 (4.4 to 7.1), any bog 16; range 11 to 35: OUT
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 39.4 (32.8 to 43.6), any bog 65; range 30 to 62: in
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 34.0 (33.7 to 34.7), any bog 67
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 0.2 (0.0 to 0.5), any bog 2; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 16.9 (16.2 to 17.4), any bog 42; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 48.1 (47.2 to 48.9), any bog 79
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 50
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 0
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 39
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 2
+  FAILS (2 of 4)
+d0083, named
+  England, 600 to 1000 mm, 36 squares: mapped 24, deep 13.6 (10.5 to 16.5), any bog 32; range 11 to 35: in
+  England, 1000 to 1500 mm, 20 squares: mapped 48, deep 45.9 (40.7 to 49.6), any bog 75; range 30 to 62: in
+  England, 1500 to 9000 mm, 20 squares: mapped 25, deep 34.0 (33.7 to 34.7), any bog 73
+  Wales, 600 to 1000 mm, 167 squares: mapped 2, deep 1.6 (1.4 to 1.8), any bog 6; range 0 to 5: in
+  Wales, 1000 to 1500 mm, 129 squares: mapped 4, deep 20.6 (19.6 to 22.1), any bog 47; range 3 to 6: OUT
+  Wales, 1500 to 9000 mm, 46 squares: mapped 18, deep 48.6 (48.1 to 49.3), any bog 80
+    England, 1000 to 1500 mm, cool enough for bog, 13 squares: mapped 61, seed 0 deep 60
+    England, 1000 to 1500 mm, too warm, 7 squares: mapped 26, seed 0 deep 5
+    Wales, 1000 to 1500 mm, cool enough for bog, 52 squares: mapped 6, seed 0 deep 48
+    Wales, 1000 to 1500 mm, too warm, 77 squares: mapped 3, seed 0 deep 5
+  FAILS (3 of 4)

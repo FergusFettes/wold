@@ -1,0 +1,5 @@
+England, older_hard_rock: 4 squares, too few to tell
+England, millstone_grit: 24 squares in 11 blocks; mapped 60, loam in d0031 39; water to spare 955
+Wales, older_hard_rock: 58 squares in 27 blocks; mapped 5, loam in d0031 34; water to spare 1243
+Wales, millstone_grit: 3 squares, too few to tell
+Wales, old_red_wales: 10 squares in 4 blocks; mapped 0, loam in d0031 36; water to spare 1062
