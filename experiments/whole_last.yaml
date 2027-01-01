@@ -1,0 +1,31 @@
+issue: 18
+status: building; the last search on this structure
+question: "Under marks for a Britain that was never cut or drained, is there a set of sourced numbers that meets maps, pits, borings, dates and the water lost under bogs, and holds on ground it was not picked on?"
+structure: "whole_range.yaml's, one leak for all ground, untouched"
+marks:
+  moved: "exp/leak-pans 5b34911, natural_marks.yaml, pushed before this. England 1.4, 2.6, 4.7; Wales 2.5, 3.6, 5.7; Scotland 20, 25, 35 (from 144 blind pits)"
+  not blind: "the coordinator asked whether today's marks suit a wold without spades after seeing wold's Wales too high. The marks were then set without wold's scores. Wales's top, 5.7, is a guess from end to end"
+  as they stood: "slope 0.39 to 0.87 and thinning 0.10 to 0.29, middles halfway in the log; place 0 or more; dates 60 % or more; water down under deep bog 0.10 to 0.41 mm a day (spread_leak.yaml)"
+joint score: >
+  a mark's misfit is its distance from the middle in the log, over its own half width on that side / 1.645: ln(top / middle) above it and ln(middle / low end) below. So its ends still stand at 5 and 95 % and its middle at 50, and a true model's misfits are normal, so chance 0.05 stays at 14.2 for eight marks.
+  Place and dates count under their floor alone. A half of the ground is judged with each amount and slope moved by its own map, as before
+passes: "joint chance 0.05 or more on the filter half, then on the test half, then on all the ground with each of three seeds. Box, every mark inside its ends, is told beside at each step. The joint rule came after round 9"
+water down: "not saved for the 660: their fifths of deep bog are grown again for it, and for nothing else"
+fresh wave: >
+  150, the last. The stand-in learns each mark on the filter half from the first two waves (510); the third, chosen on all the ground, teaches nothing. It scores 131,072 draws over the whole ranges and as many crossings of the 30 best there, each input nudged by 0.1 of its range; 150 of the 600 best, as unlike one another as can be. Judged on the test half
+best three: "kept on the filter half and passed on the test half, by the filter's score; if fewer than three, kept and not passed; then the rest. None from the third wave, which is told apart. All the ground, seeds 0 to 2. The six of whole_range.yaml are judged again beside them"
+what hangs on the guesses: "every count and every full-ground score again with Wales's ends as today (2.5, 3.3, 4.5), with England's (1.4, 2.4, 3.4), and with both"
+pits: "mean peat of the top metre on wet Scottish ground, 22.9 to 38.4 cm: spent, so only whether each meets it: 22.9 or more by area, and 38.4 or less after the worst loss"
+worth: >
+  as round 9: spread left in Britain's deep bog, all its peat and its middle start, by a straight line through grown draws. Draws of joint chance 0.05 or more on the whole sample count alike if they are 20 or more; else all count by nearness. Added:
+  leak of wet hill ground beside bogs, the middle of ten places 1.1 apart in the log (held.PERCH_SPREAD), so within 1.8 times; peat cut away, as the mark of today's ground with its own narrower ends moved by a loss that is then known, over nine losses from least to most, England, Wales and both.
+  The marks stand for what the cut ground would tell; the North of England alone is not parted from England
+if any pass: "its name and numbers and its shape on Dartmoor are frozen here and in dartmoor_kept.yaml, and the work stops. Hillwater makes the one run"
+forecast:
+  not blind: "the saved full-ground figures of c0106, put through the new marks in the head, give some 10: a pass. It is of the third wave"
+  the 510: "joint keeps 2 % on the filter half, and the test half passes a third of them; box keeps none"
+  fresh: "a third kept on the filter half, of them half passed on the test half"
+  all the ground: "one or two of the best three pass on all three seeds; none passes the box on all. England low is the miss that stays"
+  with Wales as today: "a third as many kept. With England as today, little changes"
+  pits: "all three meet"
+  worth: "over 20 survivors. Mean depth on wet ground first, starts second, moss level or past climate third; peat cut away takes off under 5 %; leak beside bogs under 5 %"

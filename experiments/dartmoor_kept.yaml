@@ -1,0 +1,19 @@
+issue: 18
+status: building; frozen before any kept point is read, to be read once by hillwater
+question: "Peat thins with slope on Dartmoor's open squares, and a mark was set from them. Does wold's thinning hold on squares it was not set on?"
+points: "272 depths in 24 squares of 1 km, kept by the librarian (dartmoor-peat-1.md; Young et al. 2018, 10.5525/gla.researchdata.604, CC BY 4.0). 137 under 5 degrees, 113 at 5 to 10, 22 over. The 25 in the holdout are not among them"
+already seen: "by hillwater and a helper, from the paper: the middle depth of all points, the range of slopes, and that slope was the strongest lead. So neither the sign nor one middle depth is a test, and neither enters: thrice the peat everywhere changes nothing in the rule"
+shape: "the middle depth at 3 to 5, 5 to 7 and 7 to 10 degrees over that at 0 to 3, in logs. Over 10 degrees there are too few"
+wold's: "the same from its peat of 0.1 m or more on all ground of Dartmoor's climate (900 to 1,700 mm to spare, 7 to 9 degC), mean of three seeds: not Dartmoor's own fifths, so the test asks for the shape and not for the places"
+pass:
+  size: "root mean square miss of the three logs 0.55 or less"
+  against one depth for all slopes: "nearer the points than no change with slope, in 95 % or more of 4,000 redraws of whole squares"
+  both are needed: true
+power, from the 128 open points alone: >
+  one depth for all misses them by 1.36. A wold with their own shape would pass in 64 % of made-up looks at 24 squares, one with half the thinning in the log 27 %, one with a fifth 1 %; none to 1 % if depth and slope are not linked.
+  A limit of 0.68 was tried: 65 and 53 %, so it told size worse for nothing
+  So a fail is weak evidence against wold (one in three for a true shape), and a pass strong evidence against no thinning and fair evidence for the size
+says nothing of: "other hills, steep ground, or where peat ends"
+lock: "`read` stops if it, this file or slope_under.py differs from the pushed FROZEN commit, if the names or shapes are not those below, or if it has been run before. Opening the points uses up the look, even if the run then breaks. The kept file's sum is not known here and is not checked: its count and its squares are"
+frozen draws: {}
+to run: "dartmoor_kept.py read LAST BUILD KEPT FROZEN NAME..."
