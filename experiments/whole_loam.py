@@ -18,7 +18,6 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
 from pathlib import Path
 
-import error_bars as eb
 import numpy as np
 import spread_leak as sl
 import two_leaks as tl
