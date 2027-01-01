@@ -1,0 +1,57 @@
+issue: 18
+status: building
+question: "With the structure mended, is there any set of sourced numbers under which wold's bogs meet maps, pits, borings and dates together? If not, wold lacks a process and not a number. And which measurement would shrink what is left?"
+structure, fixed: "R2 reading (reading.yaml); the leak with the downhill drain under peat, held by the peat's tightness (slope_under.yaml); the cores' growth law of exp/leak-rivals 34e10c5"
+inputs:  # one value for all Britain; even over the range, in the log where r
+  leak: "0.02 to 5.13 mm a day, r. Flows through clayey till and through hard rock, the least and the most of the two kinds under most British hills (leak_map.yaml). SOURCED; that one value serves all ground is wold's"
+  side: "sideways speed of hill soil, 0.09 to 6 m a day, r. Chappell 1996 to Svartberget (hill_side.yaml). SOURCED"
+  side_under: "the same under peat, 0.07 to 6, r. Gley subsoil at Llyn Brianne (2-evidence.md) to Svartberget. Ends SOURCED, neither measured under blanket peat"
+  thin_days: >
+    what 0.1 to 0.4 m of peat passes when full, 4 to 0.25 mm a day, r (50 to 800 days for 0.2 m). Moor House at most 3.6, 0.24 and 0.26, in the top 0.4 m of peat 0.8 to 2.3 m thick on 2 to 5 degrees (Holden and Burt 2003 by thin-peat-down-1.md);
+    Dutch 0.25 to 3; Newfoundland 0.4. SOURCED there. On peat under 0.5 m, or on steep ground, nothing is measured: an EXTRAPOLATION. No draw passes 5 or more
+  deep_days: "1.6 m of peat, 3,000 to 100,000 days, r. error_bars.yaml, second round. SOURCED, Dutch and low confidence"
+  moss_level: "moss growth at 7 degC over wold's 300 g, 0.504 to 0.921: a full carpet of 189 g (Bengtsson 2020) or 307 (Moore 1989), on 80 to 90 % of the ground. Carpets SOURCED, the cover SOURCED abroad. Other plants' 246 g is held, for want of a range"
+  moss_slope: "2.4 to 6.3 % a degree at 5 degC, Bengtsson and Moore. SOURCED. Other plants take it too: wold's own"
+  moss_rot: "first rot of moss litter 0.06 to 0.13 a year, r. Frolking 2010, table 1, by peat_early.yaml. SOURCED"
+  other_rot: "of other plants' 0.32 to 0.57, r. The same. SOURCED"
+  other_warmth: "times as fast for 10 degrees, 1.84 to 2.35. Mao 2018. SOURCED"
+  old_rot: "0.65 to 5.5 in 10,000 a year, r. Clymo 1984 by leak_rivals.yaml. SOURCED"
+  air_rot: "old peat in air, 0.0108 to 0.043 a year, r: half to twice Swinnen 2019's. GUESS"
+  density: "90 to 128 kg/m3. Bogs abroad (bog-density-water-moss-1.md), the upper Dee (Swinnen 2019). SOURCED"
+  washed: "1.1 to 5.5 t/km2 a year (peat_sample.yaml). SOURCED"
+  thirst_ground: "0.80 to 1.20 of the evaporation by sun. SOURCED (error_bars.yaml)"
+  thirst_bog: "0.75 to 1.15 of it. Low end SOURCED, top a GUESS"
+  rain: "0.95 to 1.15 on hills. Top a GUESS"
+  depth: "of the mineral layer, 0.25 to 0.50 m, and so the depth no month is read under. Quarters of pits. SOURCED"
+  young: "young soil 1.05 to 11.66 times as fast, r. Top SOURCED"
+  past: "0 to 1.5 of the climate's changes. GUESS"
+  finer: "usual to finer dates of HadCM3, 0 to 1. Ends SOURCED"
+  warm: "no peat gathers over 14.5 degC in the warmest month (Gallego-Sala 2013), or no such limit, half and half. The odds are a GUESS"
+ground: >
+  2,614 fifths: 1,900 for the nations, dealt by how unsure seven saved arms leave them and weighted to give those arms' amounts back; two for each of 208 dated peats; 480 in Dartmoor's climate.
+  Tried on eleven whole arms kept out of the weights, root mean square: England 0.23, Wales 0.28, Scotland 1.17 points, where a third of the marks' widths is 0.67, 0.67 and 4.7. Place 0.9 points, slope 4 %, thinning 12 %; dates 1 point
+clock: "10 steps a month, 10 years of weather, ground moved each 200 years. Beside 100 years on 1,500 fifths: 0.7 points more deep bog of 51, and other answers on 2.3 %, where another seed gives 1.5. Seed 0 for all draws"
+check: "round 8's U2 comes back on 326 of 327 fifths, and the last by 2 cm"
+marks:  # from maps, pits and borings alone; the coordinator's ruling of 1 January 2027
+  deep bog, %: "England 1.4 to 3.4, Wales 2.5 to 4.5 (over 0.4 m); Scotland 14 to 28 (over 0.5 m)"
+  slope: "wet Scottish squares, over 12 degrees over 4 to 8: 0.39 to 0.87 (slope_under.yaml)"
+  thinning: "peat at 7 to 10 degrees over that at 0 to 3, Dartmoor's climate: 0.10 to 0.29. The two looser rules are let go: none failed them that did not fail this"
+  place: "no worse than R0 at like amounts. By ground found and right in one, not by ranked squares: a sample of single fifths cannot rank squares (off by 4.7 points), and tells this to 0.9. R0 is grown at eight leaks, 0.1 to 9.6, on the same ground and clock"
+  dates: "60 % or more of 207 dated peats in time"
+  by halves: "50 km blocks in pairs of like deep peat within a nation, parted by a coin. A half's amounts and slope are judged by its own map, in the ratio the mark has to the whole map"
+  how far off: "in half widths of the mark, beyond its end; logs for amounts, slope and thinning. Place 1.9 points and dates 5.6 stand for a half width. The gap of a draw is its worst mark"
+draws:
+  first wave: "360 by Sobol over all inputs, whole Britains each. These count how many pass"
+  stand-in: >
+    for each mark, a plane and a Gaussian process, taught on 300 and tried on the other 60. It may fill between draws for a mark if, near that mark, it is off by 0.67 half widths or less (a third of the width) and calls nine in ten right. A mark that fails is told and not leaned on
+  second wave: "150 whole Britains where the stand-in, on the filter half alone, puts the least gap: of the 2,000 nearest of 65,536, those most unlike each other. They try the stand-in again where it matters, and no claim that a draw passes rests on the stand-in"
+  left: "no survivor, or survivors, is said from grown Britains. Ranges, trades and the worth of a reading come from the stand-in taught on all, with marks as normal errors whose 5 and 95 % are the mark's ends"
+worth: "for each input and three outputs (water under bogs at 7 to 13 degrees; mean peat depth on wet ground; middle start of bogs over 7 degrees), known to the precision in whole_stand.READ: spread left over spread now in Britain's deep bog, its store of peat and its middle start; and the least gap with it in each third of its range"
+forecast:
+  first wave: "each mark alone: England 30 %, Wales 12, Scotland 30, slope 35, thinning 15, place 60, dates 50. All seven: none of 360"
+  second wave: "a few of 150 pass on the filter half, and at most one of them on the test half. On the whole none, or under five"
+  what cannot be met together: "Wales with Scotland, and thinning with dates. Less peat in Wales means a leak that makes bogs start late"
+  gap: "least 0.2 to 0.5 half widths: a near miss and no proof by itself"
+  trades: "leak against thin peat's tightness and moss level"
+  worth: "no reading takes off over a fifth of the spread. Leak first, moss level second; of outputs, peat depth on wet ground. Water on a 10 degree slope little"
+  stand-in: "passes for amounts and dates, fails for slope or thinning"

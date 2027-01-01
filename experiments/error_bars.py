@@ -116,8 +116,8 @@ def grow(g, i, k, v, leak, seed=0, steps=20, years=20, every=100, told=None, cap
         """Under bog of slope_under.yaml: the steady leak, with what the soil under it sheds downhill when full (`downhill`), and no more than the peat gives (`held`)."""
         if "under" not in v:
             return sealed(h)
-        takes = v["steady"] + UNDER[v["under"][0]][0] * side(age)[:, 0] * hill / 1000
-        takes = np.minimum(takes, peat.passes(h)) if UNDER[v["under"][0]][1] else np.broadcast_to(takes, h.shape)
+        takes = v["steady"] + UNDER[v["under"][0]][0] * side(age)[:, 0] * v.get("side_under", v["side"]) / v["side"] * hill / 1000
+        takes = np.minimum(takes, peat.passes(h, v.get("thin_days", peat.SEAL[0]), v.get("deep_days", peat.SEAL[1]))) if UNDER[v["under"][0]][1] else np.broadcast_to(takes, h.shape)
         return {"peat_m": 0 * h[..., None], "peat_pass": np.where(h >= peat.BOG_M, takes, v["steady"])[..., None]}
 
     if two:
