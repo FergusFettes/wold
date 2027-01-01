@@ -1,0 +1,22 @@
+issue: 18
+status: building
+question: "660 whole Britains (whole_range.yaml) say two readings would narrow wold most: mean peat depth on ground with over 700 mm of rain to spare, within 1.15 times, and the middle start of bogs over 7 degrees, within 300 years. Can either be had from open data, and if not, what is the least field campaign?"
+errors: "5 to 95 %, either side, as whole_stand.READ means them"
+not scored: "no mean peat depth and no middle start found here is set beside wold. For real data only counts and the width of the error are printed"
+counts:
+  grid crossings: "building squares with over 700 mm to spare that hold a crossing of Scotland's 5 and 10 km grids; no soil value opened. England's and Wales's building pits on the same kind of ground (LandIS, already dealt)"
+  dated peats: "building parts of Payne 2016, peat_bases and peat_starts, by the slope of 50 m ground at the spot and by the fifths of the square and its neighbours; how many over 7 degrees, how many of them from the base"
+mock depth surveys:
+  from wold: "three near Britains grown on all the sample's ground (b0058, c0061, c0106, seed 0). A shifted grid, or squares by lot with probes by lot. Each probe is a fifth's depth times a scatter"
+  from maps: "a probe is deep with the odds its square's map gives, and then has a depth drawn from probes on deep peat in England (peat_depth.npz, building part); else 0 to 0.4 m, even"
+  scatter: "Dartmoor's 128 building points: spread of the log of depth within a square"
+  a pit's floor: "Scotland's pits go to 0.75 m, or 1 m in peat. So they read depth cut off at 1 m, and the share over 0.5 m"
+worth: "the same sum as whole_stand.grown, for a depth cut off at 1 m, for the share of wet ground over 0.5 m, and for Scotland alone, beside the two readings as they are"
+mock dating: "cores on bogs over 7 degrees, one or more a place, places by lot among 1 km squares. Date error 60 years, and 0, 500 or 1,000 years of scatter between spots a few metres apart. Middle start of the sample against that of all such bog"
+forecast:
+  crossings: "Scotland 10 km, building and wet: 200. 5 km: 800. England and Wales pits: 100"
+  dated peats: "over 7 degrees: 25 of 208 by the spot, at 12 places; under 5 of them basal. Error of the middle over 800 years"
+  grids: "10 km reads the mean within 1.2 times, 5 km within 1.1"
+  worth: "cut off at 1 m, 0.60 for 0.55; the share over 0.5 m, 0.60. Scotland alone as good"
+  squares by lot: "100 squares of 4 probes for 1.15 from wold's Britains, 150 from maps"
+  dating: "200 cores for 300 years; worth of it is spoilt if spots scatter by over 1,000 years"
