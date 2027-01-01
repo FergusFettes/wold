@@ -501,3 +501,23 @@ ninth round, design and forecast:  # slope_return.py `seeds`, `lead`, `where`. O
     c: "holds in d0031 and d0064; d0083 in doubt. Holds: three in five"
     all: "one in twenty"
   wet feet, told and not judged: "where the law wets ground on seed 0 of the near draws, all wet ground counted: the share of it in Scottish squares with under a fifth mapped as peat, gley or peaty top, and their soils, slope and rain beside all such squares. Scotland only: England's fen map says where wet ground is, not where it is not"
+
+ninth round, results:  # slope_return.py at 73abd7d, 4 processes, 38 runs
+  first: "the wet ground rule had killed this law before the round"
+  verdict: "FAILS on a, b and c. The law is dropped for good"
+  a, fall of the joint score on the whole sample, filter half, test half: >
+    c0061 11.4, 7.9, 15.7 on seed 1 and 11.2, 8.3, 16.5 on seed 2: holds. b0058 6.6, 3.8, 6.6 holds; 8.9, -0.7, 12.1 does not. c0075 1.5, 3.0, 5.1 and 1.5, 2.9, 7.8: neither.
+    Beside them c0106 -3.4 and -6.2, c0049 -7.3 and -7.3
+  b, mean fall of three seeds: "d0031 -5.1, d0083 -9.6, d0064 -3.4. All nine runs are worse with the law: d0031 9.4 to 10.0 becomes 13.7 to 15.6, d0083 10.8 to 12.6 becomes 18.6 to 23.2, d0064 9.8 to 10.2 becomes 13.0 to 14.0"
+  c, England and Wales, times: "d0083 1.72, 1.43; d0064 1.38, 1.04; d0031 1.49, 1.54, the wrong way round"
+  why: >
+    England is mended, 1.16 to 1.33 % to 1.61 to 2.33 in the unseen draws. But Wales goes to 8.2 to 9.6 % in d0031 and d0083, past 5.7, and the slope of thinning goes from 0.11 to 0.27 to 0.31 to 0.45, past 0.29, in all nine. The two cost more than England gives
+  the eighth round's lead: "c0075's gain was one seed's. c0061's is real and is no use: 21 of its 40 points are water going down under deep bog, 1.44 for at most 0.41, which the law hardly moves"
+  thinning, a forecast of the eighth round not told there as wrong: "I looked for peat to thin more with slope, the number falling. At the old leak it rose in four of five near draws at 0.5, c0075 apart, and here in every run"
+  wet feet, Scotland, seed 0, near draws:
+    where: "2 to 6 % of ground is newly wet. 21 to 42 % of that lies in squares where under a fifth is mapped as peat, gley or peaty top, which are 15 % of ground"
+    soils: "82 to 87 % free draining there, for 74 in all such squares"
+    lie: "gentle and drier: 2.6 to 3.6 degrees for 5.1, 332 to 476 mm to spare for 610. 2 to 12 % of it is under deep peat of wold's"
+  check: "share 0 is the same to the bit as the draws grown whole wherever over 100 mm is to spare, in all 19. Below that the whole files hold nought, so the printed `same` reads False for some"
+  forecast against result: "right: a, b, c0061, d0083, d0064's c. Wrong: c0075 to hold, d0064 to fall by 3 to 8, d0031 within 3 of nought, c to hold"
+  what is left: "England can be lifted by wetter feet, but not by wetting every gentle fifth. A law that did it would have to leave free draining soils and Wales alone. None is proposed"
