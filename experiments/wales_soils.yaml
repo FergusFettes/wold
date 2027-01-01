@@ -1,0 +1,21 @@
+# On which soils does wold grow bog in Wales where the soil map has none, and is Welsh hill ground less acid? Rules and odds pushed before the looks; label: building
+asked: "leak/3 round 16 (8b416e2): peat and peaty tops together are alike in Wales and Scotland (1.00), but Wales has 1.77 times the kind that drains below and 0.59 times the wet kinds"
+squares: "building squares of checks/data/peat_map.npz through peat_part.py, sums only. Ranges draw 20 km blocks again, 300 times for soils and 2,000 for pits"
+yardstick: "the 1:250,000 soil maps, LandIS and Hutton, at 100 points a square; for looking only, barred from history"
+seen before the rules: "pit counts, 38 Welsh and 51 English (19 and 24 over 1,000 mm), and the lidar tile index. No soil class by surplus and no pH"
+
+classes, from each survey's own names:
+  peaty top, iron pan: "LandIS 6.51 and 6.52. Scotland's map does not say which peaty gleyed podzols have a pan, so the class is empty there"
+  peaty top, podzol or thin soil on rock: "LandIS other 6.5 and 3.11; Hutton peaty podzols, peaty gleyed podzols and peaty rankers"
+  peaty gley: "LandIS 7.2 and 8.5 to 8.7; Hutton peaty gleys and humic gleys"
+  drains below: "the first two together. Compare nations on this sum alone"
+
+rules:
+  look 1, soils: "surplus is wold's deep peat less the map's in each square, never under 0, from leak/3's three saved loam seeds of d0031 and of d0083; inside a square it is spread over the bare soils by their area, with the two far ends told beside. Soils that drain could mend Wales if at 400 mm or more, in both draws, they carry 3 points or more (half of the 4 to 6 wanted) AND a larger share of the surplus than on like Scottish ground, low end of Wales over the middle of Scotland. If the first holds and not the second, a cure would strip Scotland too"
+  look 2, seen without the map: "open maps can find them if slope, hollows, height, rock and drift foretell a third or more of the spread in the drained share of Welsh peaty tops, on blocks left out"
+  look 3, acidity: "topsoil of hills not farmed, Wales less England at like water and July. Under 0.3 pH either way: stop. Otherwise find a sourced size. Scotland is left out, as both halves of its pits are spent"
+  look 4, lidar: "count Welsh building squares with no 1 m ground tile in the Welsh Government's index, 2020 to 2023"
+odds:
+  soils: {drained peaty tops carry of Wales's surplus: "35 % (20 to 50)", points at 400 mm or more: "3.5 (1.5 to 6)", brown and podzol: "30 %", peaty gley: "20 %", could mend Wales: "40 in 100", a cure would strip Scotland too: "25 in 100"}
+  seen without the map: {foretold: "20 % (5 to 40)", a third or more: "20 in 100"}
+  acidity: {topsoil gap: "0.1 pH (-0.2 to 0.4)", under 0.3: "80 in 100"}
