@@ -192,7 +192,7 @@ def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float
     return k
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, start_band: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -204,6 +204,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `clogs`: years in which young mineral soil's sideways conductivity falls toward `side_k` (CLOG_YR for pure exponential, or CLOG_ASYMP_YR with `clog_ratio=CLOG_RATIO` for asymptotic relaxation), except where `clayey` is true, which keeps CORE_SCALE times its texture conductivity.
     `clog_ratio`: ratio of fresh to mature conductivity for asymptotic clogging (`1 + (clog_ratio - 1) * exp(-t / clogs)`, scaled to 1 at today); 0 uses pure exponential `exp(age / clogs)`.
     `raw_k`: initial litter rot a year while `peat < BOG_M` (raw mineral soil before bog moss establishes); 0 uses LITTER_K throughout.
+    `start_band`: below warmest, ramp fresh input on ground below BOG_M and front speed
+    from zero to full over this many degrees C. Zero keeps the sharp cutoff.
     `spread_parts`: when > 1, places are grouped in contiguous blocks of `spread_parts` terrain parts (slowest-draining first); an established bog in part k-1 creeps laterally into part k at `spread_rate` (m/yr) over distance `spread_step` (m) while rain exceeds evaporation, warmest month <= `warmest`, and `spread_on` holds.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
     of peat in each active interval. With `spread_once`, only the first crossing
@@ -223,6 +225,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         raise ValueError("`raw_k` cannot be combined with `by_plant`")
     if side_k is not None and not np.all(np.asarray(side_k, float) > 0):
         raise ValueError("`side_k` must be over 0")
+    if not np.isfinite(start_band) or start_band < 0 or (start_band and not np.isfinite(warmest)):
+        raise ValueError("start_band needs a finite nonnegative width and a finite warmest limit when enabled")
     if spread_parts:
         if not isinstance(spread_parts, (int, np.integer)) or spread_parts < 2 or len(p.names) % spread_parts != 0:
             raise ValueError("`spread_parts` must be 2 or more and divide the number of places")
@@ -259,11 +263,16 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         else:
             water, exposed = np.stack([d.mean(-1) for d in levels]), None
         previous = peat
-        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed, rot_months=k["tas"] if monthly_rot else None, gathers=k["tas"].max(-1) <= warmest, raw_k=raw_k) - washes / 1000 / DENSITY * every, 0)
+        summer = k["tas"].max(-1)
+        gathers = summer <= warmest
+        if start_band:
+            fraction = np.broadcast_to(np.clip((warmest - summer) / start_band, 0, 1), peat.shape)
+            gathers = np.where(peat < BOG_M, fraction, gathers)
+        peat = np.maximum(thicken(peat, water, k["tas"].mean(-1), every, drowned=drowned, roots=roots, wastes=wastes, months=k["tas"] if by_plant else None, exposed=exposed, rot_months=k["tas"] if monthly_rot else None, gathers=gathers, raw_k=raw_k) - washes / 1000 / DENSITY * every, 0)
         if spread_parts:
             pd = peat.reshape(runs, -1, spread_parts)
             wet_ok = np.broadcast_to(k["pr"].sum(-1) > k["pet"].sum(-1), peat.shape).reshape(pd.shape)
-            cool_ok = np.broadcast_to(k["tas"].max(-1) <= warmest, peat.shape).reshape(pd.shape)
+            cool_ok = np.broadcast_to(summer <= warmest, peat.shape).reshape(pd.shape)
             clim_ok = wet_ok & cool_ok & s_on[None]
             local_time = np.where(pd >= BOG_M, float(every), 0.0)
             if spread_timed:
@@ -278,6 +287,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
                 if spread_once:
                     active &= was_below
                 rate_i = s_rate[None, :, part_i]
+                if start_band:
+                    rate_i = rate_i * fraction.reshape(pd.shape)[:, :, part_i]
                 step_i = s_step[None, :, part_i]
                 crept[:, :, part_i] = np.where(active, crept[:, :, part_i] + rate_i * dt, crept[:, :, part_i])
                 crossed = active & was_below & (crept[:, :, part_i] >= step_i)

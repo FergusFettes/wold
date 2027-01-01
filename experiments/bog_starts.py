@@ -1,13 +1,15 @@
 """Bog initiation timing, peat depth, and spatial map under asymptotic soil clogging (Maier & van Meerveld 2021)
 and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using library settings in `wold.history.peat.bogs` (bog_starts.yaml).
 
-uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N] [till=stored|coarsest|first]
+uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N|bases] [till=stored|coarsest|first]
     SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
+    bases restricts growth to build date neighbourhoods. Append :years4 for four weather years
+    per century or :band1, :band2 or :band4 for a slower start near the summer limit (degrees C).
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
 uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
 uv run python experiments/bog_starts.py replay
-uv run python experiments/bog_starts.py mark BUILD_ONLY.csv
+uv run python experiments/bog_starts.py mark BUILD_ONLY.csv [PREDICTIONS.csv]
 
 Reads ONLY building parts (`part == "build"` of peat_bases_split.csv for coordinates only, `part == 1` of peat_map.npz and peat_depth.npz).
 No test or sealed data is read."""
@@ -78,10 +80,13 @@ def till_counts(store, countries):
 def _parse(arm: str):
     clog, spread, clay, *extra = arm.split(":")
     raw = next((e for e in extra if e.startswith("raw")), "")
+    bands = [a for a in extra if a.startswith("band")]
+    if len(bands) > 1 or (bands and "unlimited" in extra):
+        raise ValueError("Choose one start band with a finite summer limit")
     bp = "bp" in extra
     ds = "ds" in extra
     assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited"}
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "band1", "band2", "band4", "years4"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -102,11 +107,16 @@ def save(path, out, target=SAVED):
             w.writerow([r, c, *(int(v) if np.isfinite(v) else "" for v in ages)])
 
 
-def _archive():
+def _archive(saved=SAVED):
     with open(ROOT / "checks/data/peat_bases_split.csv") as f:
         deal = [q for q in csv.DictReader(f) if q["part"] == "build"]
-    with SAVED.open() as f:
+    with Path(saved).open() as f:
         rows = list(csv.DictReader(f))
+    if Path(saved) != SAVED:
+        with SAVED.open() as f:
+            expected = sorted((q["row"], q["col"]) for q in csv.DictReader(f))
+        if sorted((q["row"], q["col"]) for q in rows) != expected:
+            raise ValueError("Predictions must cover exactly the archived build squares")
     at = np.array([(int(q["row"]), int(q["col"])) for q in rows])
     x, y, place = (np.array([float(q[k]) for q in deal]) for k in ("x", "y", "place"))
     return deal, rows, around(at, x, y), place
@@ -136,9 +146,9 @@ def _place_starts(nine, place):
     return bog_mark.by_place(bases, place)
 
 
-def mark(table):
+def mark(table, saved=SAVED):
     """Use the original Mark 1 with the build-only core ages requested in swarm #28."""
-    deal, rows, base, place = _archive()
+    deal, rows, base, place = _archive(saved)
     cores = {(float(q["lon"]), float(q["lat"])): [] for q in deal}
     with open(table) as f:
         for q in csv.DictReader(f):
@@ -220,6 +230,8 @@ def _one(args):
         seed=seed,
         washes=peat.WASHED,
         warmest=_warmest(arm),
+        start_band=next((float(a[4:]) for a in arm.split(":") if a.startswith("band")), 0.),
+        years=4 if "years4" in arm.split(":") else peat.YEARS,
         monthly_rot=profile.monthly_rot,
         bound_peat=bound_peat,
         double_slope=double_slope,
@@ -239,6 +251,8 @@ def _one(args):
 
 def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=False):
     t0 = time.time()
+    bases_only = "bases" in arms
+    arms = tuple(a for a in arms if a != "bases")
     till = next((a.split("=")[1] for a in arms if a.startswith("till=")), "stored")
     few = [int(a.split("=")[1]) for a in arms if a.startswith("squares=")]
     arms, seeds = [a for a in arms if "=" not in a], [int(v) for v in seeds.split(",")]
@@ -267,7 +281,9 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
     s_probe = np.unique(grid[1229 - (pd_raw["y"][on_p] // 1000).astype(int), (pd_raw["x"][on_p] // 1000).astype(int)])
     s_probe = s_probe[s_probe >= 0]
 
-    if probes_only:
+    if bases_only:
+        s_map, s_probe = s_map[:0], s_probe[:0]
+    elif probes_only:
         s_map, s_base = s_map[:0], s_base[:0]
         pos, _ = probe_rows(s_probe, at_all, store)
         s_probe = np.unique(s_probe[pos])
@@ -324,7 +340,7 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
     base_series = np.zeros((len(seeds), len(arms), peat.START // 100, len(s_base), m), "f4")
     probe_depth = np.zeros((len(seeds), len(arms), len(s_probe), m), "f4")
 
-    bits = np.array_split(np.random.default_rng(0).permutation(act_i), max(1, len(act_i) // 60))
+    bits = np.array_split(np.random.default_rng(0).permutation(act_i), 1 if bases_only else max(1, len(act_i) // 60))
     with ProcessPoolExecutor(int(processes)) as pool:
         for a, seed in enumerate(seeds):
             ts = time.time()
@@ -365,7 +381,7 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
                 base_series=base_series[: a + 1],
                 probe_depth=probe_depth[: a + 1],
             )
-            if probes_only:
+            if probes_only or bases_only:
                 print(f"seed {seed} done in {time.time() - ts:.0f} s", flush=True)
                 continue
             print(
