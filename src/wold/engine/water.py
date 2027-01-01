@@ -329,7 +329,7 @@ class PatchRule(NamedTuple):
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False):
+def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, taper=False, drift_melt=1.0):
     """Time by cell. Only the larger patch can give more than half cover.
 
     Depths on each patch are local mm of water. Unused melt on bare ground
@@ -367,6 +367,8 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, t
                 thaw = melt * max(temp, 0.0)
                 a, b = min(bare, thaw * (1 + extra_thaw * exposure[j])), min(drift, thaw)
                 bare -= a
+                if drift_melt > 1.0:
+                    b = min(drift - bare, drift_melt * thaw)
                 drift -= b
                 liquid[k, j] += wet - fall + (1 - shelter) * a + shelter * b
                 cover[k, j] += bare >= least
@@ -434,7 +436,7 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
 
 
 @nb.njit(parallel=True, cache=True)
-def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None):
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0):
     """Stateful habitat-level daily two-patch snow step for the engine.
 
     `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
@@ -485,6 +487,9 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                     a = min(b, th)
                     c = min(dr, th)
                     b -= a
+                    # Only the excess can thaw faster. Carry a nonnegative gap across years.
+                    if drift_melt > 1.0:
+                        c = min(dr - b, drift_melt * th)
                     dr -= c
                     if held is not None:
                         for patch in range(2):
