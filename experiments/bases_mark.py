@@ -113,7 +113,7 @@ def main(ranged, prepared, rivals, out, store, countries, tenths, sample, whole,
 
 
 
-def spreading(ranged, prepared, rivals, out, store, countries, tenths, sample, whole, last, worlds="2000"):
+def spreading(ranged, prepared, rivals, out, store, countries, tenths, sample, whole, last, worlds="2000", spans=None):
     """Worlds where a fifth's start is that of its first patch and the rest follow, added after the first answer."""
     sys.path.insert(0, ranged)
     import peat_dates
@@ -128,7 +128,7 @@ def spreading(ranged, prepared, rivals, out, store, countries, tenths, sample, w
     real = np.array([[score(p.first(z["start"]), old) for z in v] for v in sets])
     for k, r in zip(TEN, real, strict=True):
         print(f"  {k}: mark by seed", " ".join(f"{v:+.2f}" for v in r[:, -1]))
-    for late in (SPREAD / 2, SPREAD, 11_700.0):
+    for late in (SPREAD / 2, SPREAD, 11_700.0) if spans is None else map(float, spans.split(",")):
         rng, n, marks = np.random.default_rng(13), 0, []
         print(f"WORLDS where patches follow the first over {late:.0f} years")
         for k, v, r in zip(TEN, sets, np.median(real, 1), strict=True):
@@ -147,4 +147,4 @@ def spreading(ranged, prepared, rivals, out, store, countries, tenths, sample, w
 
 
 if __name__ == "__main__":
-    (spreading(*sys.argv[1:-1]) if sys.argv[-1] == "spreading" else main(*sys.argv[1:]))
+    (spreading(*sys.argv[1:12], *sys.argv[13:]) if "spreading" in sys.argv else main(*sys.argv[1:]))

@@ -25,3 +25,11 @@ added after that answer, before it is run:  # bases_mark.py ... spreading
   by hand: "one core in 7,900 years is over 10,000 years old one time in five, and the oldest of four six times in ten; so a third to a half of places by 10,000, where 0.29 is dated and wold has 0.83 to 1.00"
   reading: "if at 7,900 the gap and the lead are both within luck for five draws or more, the score cannot tell a wold that begins too early from one whose bogs spread too fast, and the verdict is given so, whatever the rule above says"
   expected: "gap of a right wold 0.55, lead 1,500; within luck for some four draws of ten"
+spreading, the answer:  # bases_spread_scores.txt. By a slip (a failed check stopped the commit and not the run) the plan above was pushed with the answer and not before it
+  at 7,900 years: "a right wold's gap 0.75 to 0.93 and lead 1,300 to 2,200; the real gap is within luck in ten of ten draws and the lead in nine. So by the reading above the score CANNOT tell too early from spreads too fast"
+  at half of it: "the gap is within luck in all ten, the lead in three. d0031 and d0083 lead too far, chance 0.001 each"
+  at all 11,700: "everything is within luck"
+  forecast: "too kind to the score: 0.55 and four draws of ten foretold"
+  the two-sided mark: "-0.14 to +0.23 if patches scatter evenly (1 of 10 draws pass), +0.00 to +0.35 over 4,000 years (2), +0.16 to +0.54 over 7,900 (9). It turns wholly on that span, so it is not to be used to pass or fail a draw"
+  how wide the cores are: "7 bases have 31 dates between them: begun evenly over 6,900 years, 5,200 to 8,800 drawing the bases again (bases_ground.py). A base is often several parts of a square, or two bogs of one name, so this is the most that one fifth can have"
+last, added, before it is run: "the same worlds at 5,200 and 6,900 years. Expected: d0031 and d0083 lead too far at 5,200 (under 0.02) and hardly at 6,900 (0.04 to 0.08). And a count of bog by soil texture on hard rock, for 8 of the 11 bases in the places without bog are on clay, and they are gentler ground than the rest"

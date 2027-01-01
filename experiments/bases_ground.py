@@ -41,6 +41,17 @@ def main(ranged, prepared, rivals, out, store, countries, tenths, sample, whole,
     if base is not None:
         print("slope of the fifths, flattest to steepest, places with bog and without:", *(np.round([np.median(v[np.isin(place, np.flatnonzero(pick))]) for v in base], 2) for pick in (share >= 0.5, share < 0.5)))
 
+    with np.load(prepared) as z:
+        every, rock = z["sampled"], z["kind"] == 5
+    spare = g["pr"].sum(1) - g["sun"].sum(1)
+    with np.load(Path(last) / "full-d0031-0.npz") as z, np.load(Path(last) / "full-d0083-0.npz") as y:
+        bogs = {"d0031": z["start"] > 0, "d0083": y["start"] > 0}
+    for lo, hi in ((600, 1000), (1000, 1500), (1500, 9000)):
+        for t in ("clay", "clay_loam", "loam", "sandy_loam"):
+            on = every & rock & (spare >= lo) & (spare < hi) & (g["texture"] == t)
+            if on.sum() >= 20:
+                print(f"hard rock, {lo} to {hi} mm to spare, {t}: {on.sum()} squares, slope {np.degrees(np.arctan(np.median(g['tan'][on]))):.1f}, ground with bog", ", ".join(f"{k} {v[on].mean():.0%}" for k, v in bogs.items()))
+
 
 def widths(rivals):
     """Years over which the cores of one base began, if evenly, pooled; no base is told."""
