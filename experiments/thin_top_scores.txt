@@ -1,0 +1,71 @@
+== rest
+Wales, 34 squares, d0031: under 10 cm 16 %, 10 to 40 cm 18, 40 cm or more 66
+Wales, 34 squares, d0083: under 10 cm 9 %, 10 to 40 cm 27, 40 cm or more 64
+Wales, 34 squares, one leak of 0.7: under 10 cm 4 %, 10 to 40 cm 14, 40 cm or more 82
+Wales, 34 squares, one leak of 1.2: under 10 cm 10 %, 10 to 40 cm 24, 40 cm or more 66
+Wales, 34 squares, one leak of 2.4: under 10 cm 82 %, 10 to 40 cm 1, 40 cm or more 16
+Wales, 34 squares, one leak of 4.8: under 10 cm 82 %, 10 to 40 cm 5, 40 cm or more 13
+England, 22 squares, d0031: under 10 cm 71 %, 10 to 40 cm 9, 40 cm or more 20
+England, 22 squares, d0083: under 10 cm 59 %, 10 to 40 cm 15, 40 cm or more 26
+England, 22 squares, one leak of 0.7: under 10 cm 25 %, 10 to 40 cm 32, 40 cm or more 44
+England, 22 squares, one leak of 1.2: under 10 cm 48 %, 10 to 40 cm 16, 40 cm or more 35
+England, 22 squares, one leak of 2.4: under 10 cm 72 %, 10 to 40 cm 12, 40 cm or more 16
+England, 22 squares, one leak of 4.8: under 10 cm 86 %, 10 to 40 cm 3, 40 cm or more 11
+Scotland, 108 squares, d0031: under 10 cm 53 %, 10 to 40 cm 20, 40 cm or more 26
+Scotland, 108 squares, d0083: under 10 cm 43 %, 10 to 40 cm 29, 40 cm or more 27
+Scotland, 108 squares, one leak of 0.7: under 10 cm 14 %, 10 to 40 cm 54, 40 cm or more 32
+Scotland, 108 squares, one leak of 1.2: under 10 cm 25 %, 10 to 40 cm 52, 40 cm or more 23
+Scotland, 108 squares, one leak of 2.4: under 10 cm 49 %, 10 to 40 cm 40, 40 cm or more 11
+Scotland, 108 squares, one leak of 4.8: under 10 cm 69 %, 10 to 40 cm 29, 40 cm or more 2
+== who
+d0031
+  Wales: 272 squares; wold's bog 32.1 points, mapped peat 6.8, off mapped peat 26.7 = 83 % of its bog; bare ground that drains, plain 24 %, where that bog lies 45 %; so 12.1 points, 38 % of its bog; slope of its bog 6.7 degrees, July 13.7, water 1376 mm
+  England: 303 squares; wold's bog 23.8 points, mapped peat 20.4, off mapped peat 11.2 = 47 % of its bog; bare ground that drains, plain 22 %, where that bog lies 28 %; so 3.1 points, 13 % of its bog; slope of its bog 6.5 degrees, July 13.5, water 1403 mm
+  Scotland: 2043 squares; wold's bog 31.4 points, mapped peat 29.0, off mapped peat 12.7 = 40 % of its bog; bare ground that drains, plain 25 %, where that bog lies 30 %; so 3.8 points, 12 % of its bog; slope of its bog 6.3 degrees, July 12.8, water 1397 mm
+  steepest fifths: Wales loses 38 %, England 33, Scotland 36; of bog wold has right, 32, 37, 31 %; fails
+  driest summer: Wales loses 38 %, England 47, Scotland 48; of bog wold has right, 37, 32, 53 %; fails
+  warmest July: Wales loses 39 %, England 33, Scotland 14; of bog wold has right, 34, 21, 12 %; fails
+  least water to spare: Wales loses 38 %, England 48, Scotland 44; of bog wold has right, 39, 34, 47 %; fails
+  learned, four things: Wales loses 38 %, England 35, Scotland 11; of bog wold has right, 30, 30, 7 %; fails
+  learned, and height: Wales loses 38 %, England 33, Scotland 1; of bog wold has right, 31, 27, 1 %; fails
+  told by the soil map itself, by square: Wales loses 38 %, England 9, Scotland 7; of bog wold has right, 2, 0, 0 %; passes
+d0083
+  Wales: 272 squares; wold's bog 32.0 points, mapped peat 6.8, off mapped peat 26.6 = 83 % of its bog; bare ground that drains, plain 24 %, where that bog lies 45 %; so 12.0 points, 38 % of its bog; slope of its bog 6.7 degrees, July 13.7, water 1382 mm
+  England: 303 squares; wold's bog 24.1 points, mapped peat 20.4, off mapped peat 11.3 = 47 % of its bog; bare ground that drains, plain 22 %, where that bog lies 32 %; so 3.6 points, 15 % of its bog; slope of its bog 6.5 degrees, July 13.5, water 1405 mm
+  Scotland: 2043 squares; wold's bog 32.1 points, mapped peat 29.0, off mapped peat 13.4 = 42 % of its bog; bare ground that drains, plain 25 %, where that bog lies 31 %; so 4.1 points, 13 % of its bog; slope of its bog 6.6 degrees, July 12.7, water 1420 mm
+  steepest fifths: Wales loses 38 %, England 31, Scotland 38; of bog wold has right, 32, 35, 32 %; fails
+  driest summer: Wales loses 39 %, England 51, Scotland 50; of bog wold has right, 40, 34, 55 %; fails
+  warmest July: Wales loses 39 %, England 32, Scotland 13; of bog wold has right, 31, 20, 12 %; fails
+  least water to spare: Wales loses 38 %, England 49, Scotland 43; of bog wold has right, 38, 36, 46 %; fails
+  learned, four things: Wales loses 38 %, England 31, Scotland 11; of bog wold has right, 32, 30, 7 %; fails
+  learned, and height: Wales loses 38 %, England 31, Scotland 2; of bog wold has right, 30, 26, 1 %; fails
+  told by the soil map itself, by square: Wales loses 38 %, England 11, Scotland 8; of bog wold has right, 2, 0, 0 %; passes
+== terms
+d0031: 34 squares, 170 fifths, deep bog on 111; degrees 7.02 (4.45 to 9.65); year's warmth 7.75 (7.35 to 8.06); 10 cm passed for good 1.12e+04 (1.11e+04 to 1.13e+04) years ago; today 0.926 (0.647 to 1.27) m, water 15.2 (12.7 to 18.5) cm down in the growing season
+  water to lose, mm a day: 4.24 (3.84 to 4.79); the soil below would take 1.54 straight down and 0.504 (0.234 to 1.01) downhill
+  one steady water depth joining both ends: 15.8 (12.8 to 18.7) cm
+  years from 10 cm: to 20 cm 900 (600 to 1.3e+03) ; to 40 cm 2.85e+03 (1.92e+03 to 4.52e+03)
+  10 cm: gains 0.174 (0.136 to 0.227) mm a year, rots 0.0097 (0.0094 to 0.00994), washes 0.043; foot lets down 2.47 mm a day at most, 46.5 (42.4 to 52.8) % of the water to lose; growth stops if empty 10.5 (7.32 to 14.8) % of months, or with water 36 (36 to 36.1) cm down
+  20 cm: gains 0.174 (0.136 to 0.227) mm a year, rots 0.0194 (0.0188 to 0.0199), washes 0.043; foot lets down 2.47 mm a day at most, 46.5 (42.4 to 52.8) % of the water to lose; growth stops if empty 4.85 (3.24 to 7) % of months, or with water 32.4 (32.3 to 32.6) cm down
+  40 cm: gains 0.174 (0.136 to 0.227) mm a year, rots 0.0388 (0.0376 to 0.0398), washes 0.043; foot lets down 2.47 mm a day at most, 46.5 (42.4 to 52.8) % of the water to lose; growth stops if empty 2 (1.2 to 3.08) % of months, or with water 27 (26.8 to 27.3) cm down
+  80 cm: gains 0.174 (0.136 to 0.227) mm a year, rots 0.0776 (0.0752 to 0.0795), washes 0.043; foot lets down 0.63 mm a day at most, 14.8 (13.1 to 16.3) % of the water to lose; growth stops if empty 0.579 (0.177 to 1.12) % of months, or with water 20.1 (19.9 to 20.4) cm down
+  to rest at 10 cm old peat must rot 13.5 (9.68 to 18.6) times as fast as it does under water
+  to rest at 20 cm old peat must rot 6.74 (4.84 to 9.29) times as fast as it does under water
+  to rest at 30 cm old peat must rot 4.49 (3.23 to 6.19) times as fast as it does under water
+  to rest at 40 cm old peat must rot 3.37 (2.42 to 4.64) times as fast as it does under water
+d0083: 34 squares, 170 fifths, deep bog on 108; degrees 7 (4.37 to 9.6); year's warmth 7.74 (7.35 to 8.05); 10 cm passed for good 1.12e+04 (1.11e+04 to 1.14e+04) years ago; today 1.07 (0.825 to 1.33) m, water 15.4 (13.7 to 16.9) cm down in the growing season
+  water to lose, mm a day: 3.93 (3.48 to 4.43); the soil below would take 1.07 straight down and 0.49 (0.229 to 1) downhill
+  one steady water depth joining both ends: 14.5 (12.6 to 16.8) cm
+  years from 10 cm: to 20 cm 850 (700 to 1.15e+03) ; to 40 cm 2.68e+03 (2.1e+03 to 3.7e+03)
+  10 cm: gains 0.184 (0.153 to 0.215) mm a year, rots 0.00649 (0.00629 to 0.00665), washes 0.055; foot lets down 0.25 mm a day at most, 6.37 (5.64 to 7.19) % of the water to lose; growth stops if empty 5.84 (4.49 to 7.43) % of months, or with water 33.1 (33 to 33.2) cm down
+  20 cm: gains 0.184 (0.153 to 0.215) mm a year, rots 0.013 (0.0126 to 0.0133), washes 0.055; foot lets down 0.25 mm a day at most, 6.37 (5.64 to 7.19) % of the water to lose; growth stops if empty 2.76 (2.09 to 3.56) % of months, or with water 31 (30.9 to 31.2) cm down
+  40 cm: gains 0.184 (0.153 to 0.215) mm a year, rots 0.026 (0.0252 to 0.0266), washes 0.055; foot lets down 0.25 mm a day at most, 6.37 (5.64 to 7.19) % of the water to lose; growth stops if empty 1.22 (0.888 to 1.62) % of months, or with water 27.4 (27.3 to 27.7) cm down
+  80 cm: gains 0.184 (0.153 to 0.215) mm a year, rots 0.0519 (0.0503 to 0.0532), washes 0.055; foot lets down 0.33 mm a day at most, 8.34 (7.39 to 9.41) % of the water to lose; growth stops if empty 0.456 (0.288 to 0.656) % of months, or with water 22 (21.7 to 22.3) cm down
+  to rest at 10 cm old peat must rot 19.7 (15.4 to 24.8) times as fast as it does under water
+  to rest at 20 cm old peat must rot 9.85 (7.69 to 12.4) times as fast as it does under water
+  to rest at 30 cm old peat must rot 6.57 (5.13 to 8.27) times as fast as it does under water
+  to rest at 40 cm old peat must rot 4.93 (3.85 to 6.2) times as fast as it does under water
+one leak of 0.7 mm a day, same squares: deep bog on 82 % of fifths; months with an empty layer there 0 (0 to 0) %, where wold has under 10 cm too few %
+one leak of 1.2 mm a day, same squares: deep bog on 66 % of fifths; months with an empty layer there 0 (0 to 0) %, where wold has under 10 cm 5.25 (3.17 to 7.67) %
+one leak of 2.4 mm a day, same squares: deep bog on 16 % of fifths; months with an empty layer there 0 (0 to 0) %, where wold has under 10 cm 100 (100 to 100) %
+one leak of 4.8 mm a day, same squares: deep bog on 13 % of fifths; months with an empty layer there 0 (0 to 0) %, where wold has under 10 cm 100 (100 to 100) %

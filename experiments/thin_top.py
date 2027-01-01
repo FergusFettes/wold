@@ -2,6 +2,7 @@
 
 By SCRIPT=thin_top.py, as bases_mark.py, then WHAT LAND (leak/2's land.npz, its soils.npz beside it):
 terms  wold's own law at 10 to 80 cm of peat on Welsh fifths of this kind, from the saved ends of two draws
+rest   how much of the same ground wold leaves with 10 to 40 cm of peat (added after the first two had run)
 who    why Wales would lose most, and what Scotland and England lose by each thing a process could act through
 Soil data (c) Cranfield University (LandIS), Open Licence, and James Hutton Institute, OGL v3; only for looking."""
 
@@ -114,6 +115,18 @@ def terms(paths, land):
         print(f"one leak of {leak} mm a day, same squares: deep bog on {100 * bog.sum() / q.sum():.0f} % of fifths; months with an empty layer there {mid(empty[bog]) if bog.sum() > 9 else 'too few'} %, where wold has under 10 cm {mid(empty[q & (deep < 0.1)]) if (q & (deep < 0.1)).sum() > 9 else 'too few'} %")
 
 
+def rest(paths, land):
+    s, g, n, on, share, like, _, runs = setting(paths, land)
+    drains = share[:, 1:3].sum(1) / np.maximum(1 - share[:, 0], 0.01)
+    kind = on & (drains >= 0.5) & (share[:, 0] < 0.05)
+    of = {d: [r["deep"][n] for r in runs[d]] for d in DRAWS} | {f"one leak of {k}": [np.load(Path(paths[0]).parent / f"out/reading-R2-{k}.npz")["deep"][n]] for k in (0.7, 1.2, 2.4, 4.8)}
+    for name, who_ in (("Wales", s.wales), ("England", s.england), ("Scotland", s.scots)):
+        q = (kind & who_)[:, None] & g["there"][n]
+        for d, v in of.items():
+            h = np.concatenate([a[q] for a in v])
+            print(f"{name}, {(kind & who_).sum()} squares, {d}: under 10 cm {100 * (h < 0.1).mean():.0f} %, 10 to 40 cm {100 * ((h >= 0.1) & (h < 0.4)).mean():.0f}, 40 cm or more {100 * (h >= 0.4).mean():.0f}")
+
+
 def foretold(x, y, weight, block):
     from sklearn.ensemble import HistGradientBoostingRegressor
     from sklearn.model_selection import GroupKFold
@@ -164,4 +177,4 @@ def who(paths, land):
 
 if __name__ == "__main__":
     paths, (what, land) = sys.argv[1:11], sys.argv[11:13]
-    {"terms": terms, "who": who}[what](paths, land)
+    {"terms": terms, "rest": rest, "who": who}[what](paths, land)
