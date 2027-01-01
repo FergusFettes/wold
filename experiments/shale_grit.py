@@ -97,7 +97,7 @@ def basins(main, rule):
             continue
         for j, unit in enumerate(ROCK.values()):
             if mean(rock == unit) > rule["rock"]:
-                rows.append((j, int(g), spare, np.degrees(np.arctan(mean(steep))), mean(high), mean(drift == 6), mean(np.isin(drift, (1, 14))), mean(np.nan_to_num(dam) > 0), mean(lake)))
+                rows.append((j, int(g), spare, mean(steep), mean(high), mean(drift == 6), mean(np.isin(drift, (1, 14))), mean(np.nan_to_num(dam) > 0), mean(lake)))
     return np.array(rows).reshape(-1, 9)
 
 

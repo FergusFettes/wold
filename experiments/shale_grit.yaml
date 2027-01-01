@@ -20,3 +20,20 @@ forecast:
   live: "4 may lie under a quarter to two fifths of a basin, so it cannot live: 75 %. Nearest to living with a thin layer and no wait, or with a wait of 2 to 5 days"
   count: "shale 8 to 15, grit 2 to 4 by the first rule and 4 to 7 by the second. The gauges cannot tell: 85 %"
   power: "over 60 % at 8 a side only if the leak lies under half the basin or more"
+
+result:  # shale_grit.py at 7295ad2; no flow was opened
+  verdict: "the reading is not made. By the pushed rule 4 cannot live under old shale, and the gauges cannot tell the two rocks apart in any case"
+  live: >
+    4 may lie under 25 to 40 % of a basin where its rain to spare is as mapped, and 10 to 20 % where its flow is as gauged, over 24 layers and waits each. The idea needs 50. Under a whole basin 4 reads 3.9 to 4.4 on day 10 with a layer of 25 mm or more;
+    of the 19 basins of old hard rock none was over 4 on day 5, 7 or 10, and 16 % were over 2 on day 10
+  how far that holds, looked at after: >
+    It rests on a guess of the seventh round, that a third of what runs off takes 8 days. If all of it is gone in one day and the rest of the basin leaks nothing, the kindest case I can make, 4 may lie under 45 to 60 % with a layer of 40 or 80 mm and up to 80 % with 15, where the falls are long enough to read.
+    Never under all of it. So: 4 under most of a shale basin is unlikely, and not shown impossible
+  the cap is not shale's own: "it is the mean of old hard rock, granite and schist with it. Shale could stand higher inside it"
+  count: >
+    First rule: old shale 11 basins in 6 river areas, Millstone Grit none. Widened: 3 and 3, 2 pairs alike. Under 8 by both.
+    Told, with no rule but the shut boxes: 12 building basins lie over half on grit, 8 of them with over 0.3 % open water. So the grit basins are there, and mostly carry reservoirs or lakes. Another rule would not help
+  power, had there been enough: "4 less 2, day 5, 8 basins of each: 99 % or more if the leak lies under all the basin, 51 to 80 under half, 27 to 45 under three tenths. Three tenths is about what the rivers leave room for, so even 8 and 8 would fall short of 60"
+  a slip mended: "slope was put through an arctangent though it is in degrees already. It made the pairs looser, 1 for 2 by the widened rule; no verdict moved"
+  forecast against result: "right: cannot live, a quarter to two fifths; shale 8 to 15; the gauges cannot tell. Wrong: grit 2 to 4 and 4 to 7; 0 and 3 came. Power under half a basin is over 60 only at some waits"
+  so: "the doubter's 4 under shale has lost most of its room and is not refuted. What parts the two rocks must come from somewhere other than British building gauges"
