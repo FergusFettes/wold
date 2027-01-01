@@ -1,0 +1,41 @@
+# What do the Pennines have that no other hills have, and which of it could make their deep peat? Rules written and pushed before any look; label: building
+asked: "after rock_leak.yaml (b3c70e9): inside England the grit has 2.5 times the deep peat of old hard rock in one climate. The Pennines are one region, so anything they alone have will fit. A look can rule a thing out, not in"
+seen already: "the soil map's deep peat by rock, building squares, in rock_leak.yaml; and wider sums since withdrawn, which set nothing here"
+squares: "building squares of checks/data/peat_map.npz through peat_part.py; 400 mm or more to spare, warmest month to 15. Places are boxes in pennine.py"
+yardstick: "the soil map's deep peat (LandIS, Cranfield University, Open Licence), for looking only"
+
+sizes:  # pennine.py sizes; reads no peat. 600 to 1,500 mm to spare, warmest month to 14.5; middles, and % of ground
+  grit in the Pennines, 137 squares: {to spare: 816, May to August: 21, sun June to August: "458 hours", over the 10 km around: "112 m", 3 degrees or less: 15, in flats of 10 ha: 12, flats with 20 m of fall near: 15, till: 12}
+  Wales, 1482: {to spare: 1161, May to August: 79, sun June to August: 471, over the 10 km around: 74, 3 degrees or less: 15, in flats of 10 ha: 11, flats with 20 m of fall near: 15, till: 3}
+  Cheviot, 123: {to spare: 689, over the 10 km around: 140, in flats of 10 ha: 3, till: 2}
+  Exmoor, 167: {to spare: 1166, over the 10 km around: 97, in flats of 10 ha: 18, till: 0}
+  Dartmoor, 43: {to spare: 1358, over the 10 km around: 128, in flats of 10 ha: 13, till: 0}
+  Lake hills, 182: {to spare: 1207, over the 10 km around: 22, in flats of 10 ha: 17, till: 34}
+
+what differs, and the look that could rule it out:
+  shale bands between the grits:
+    size: "the grit stands in beds with shale between, the whole up to 1,225 m thick (BGS, from a search summary). How tight is unmeasured (rock_leak.yaml)"
+    in wold: "no; one leak for the rock"
+    look: "1, places. Not needed if the Cheviot, Dartmoor or the Lake hills, which have no such bands, hold three quarters or more of what the Pennines have at like water and warmth, low end over half. Not enough if the North York Moors, the Northumberland fells and the Glamorgan uplands, which have them, all hold under half, high end"
+  till or head on the shelves:
+    size: "till on 12 % of grit squares against 3 in Wales; the 1:625,000 map shows no head anywhere, and peat hides till"
+    in wold: "till where mapped; not under mapped peat"
+    look: "3, not made. Old hard rock in England and Wales with till mapped beside the same without, at like climate. Out if till adds under a quarter of the gap. Exmoor and Dartmoor were never under an ice sheet: peat there as in the Pennines also puts it out"
+  stepped ground with broad shelves:
+    size: "none: 15 % flat, 12 % in broad flats, 15 % on steps, against Wales's 15, 11 and 15"
+    in wold: "slope by fifths of a square; not the steps"
+    look: "2, shelves. The size has all but ruled it out"
+  height of the tops over the country round: {size: "112 m against 74", in wold: "only for storm wind", look: "2, shelves"}
+  summer cloud: {size: "458 hours of sun from June to August against 471, 3 % less; Exmoor and Dartmoor 535", in wold: "yes, sun drives its thirst", look: "4, done by size: 3 % of summer sun cannot make 2.5 times the peat, and wold has it. Out against Wales"}
+  soot and acid rain since 1800: {size: "6,400 kg of sulphur a hectare on the South Pennines and 1,580 on the North, 1880 to 1991 (Carroll, from a search summary); none found for Wales", in wold: "no", look: "5, done by time: 40 cm in 200 years is 2 mm a year, and the soot killed bog moss. It can only have taken peat. Out as a maker"}
+  fire, clearing and grazing before that: {size: "no number by place found", in wold: "no", look: "6, not made. Needs dated charcoal and the first peat at the same spot, in and out of the Pennines. Dartmoor, Bodmin Moor and the North York Moors were farmed early too: if they hold half or less at like climate, clearing alone is not enough"}
+
+look 1, places:
+  how: "a tree model learns deep peat from yearly water, May to August water and warmth on the Pennines, then on Wales, and is asked for each place outside. 10 km blocks drawn again 300 times. A place needs 20 squares and 3 blocks"
+  who is the odd one: "of the places judged, count those nearer to what the Pennines would have and those nearer to what Wales would have. Three quarters or more on one side names the other as odd; else neither"
+  forecast: {Cheviot: "60 % of the Pennines' share", Dartmoor: 60, Lake hills: 25, Exmoor: 15, North York Moors: 25, Northumberland fells: 90, Glamorgan: 20, bands not needed: "40 in 100", bands not enough: "15 in 100", odd one: "the Pennines 35 in 100, Wales 10, neither 55"}
+look 1b, told beside it: "pennine_grown.py: where wold with the sourced soil (leak/3's loam runs) grows more than the nations' own maps show. A place is over if the low end of the surplus is above 0 in both draws. If most places outside the Pennines are over and the Pennines are not, the question for wold is why peat is NOT elsewhere. Forecast: Wales, Exmoor, Lake hills and Dartmoor over; the Pennines not"
+look 2, shelves:
+  how: "the same model learns on all hills outside the Pennines and Bowland, and is asked for the Pennine grit: by climate alone, then with shelves, with lift, with both"
+  rule: "a thing is out as the main cause if the high end of the gap it closes is under half. It stays in the running, no more, if the middle is over half"
+  forecast: {shelves: "closes 3 % (-5 to 12)", lift: "10 (0 to 30)", both out: "75 in 100"}

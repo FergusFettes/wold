@@ -1,0 +1,26 @@
+600 to 1,500 mm to spare, warmest month to 14.5
+  Pennines, grit: 137 squares, 12 blocks | spare 816, summer 21, warm 13.9, sun 458, high 400, lift 112, flat 15, broad 12, stepped 15, till 12, head 0
+  Pennines, other rock: 365 squares, 12 blocks | spare 977, summer 47, warm 13.4, sun 425, high 423, lift 54, flat 15, broad 11, stepped 15, till 22, head 0
+  Bowland: 122 squares, 4 blocks | spare 1272, summer 127, warm 14.0, sun 480, high 333, lift 94, flat 14, broad 11, stepped 13, till 16, head 0
+  Lake hills: 182 squares, 10 blocks | spare 1207, summer 65, warm 14.1, sun 489, high 274, lift 22, flat 22, broad 17, stepped 21, till 34, head 0
+  Cheviot: 123 squares, 6 blocks | spare 689, summer 9, warm 12.7, sun 459, high 459, lift 140, flat 6, broad 3, stepped 6, till 2, head 0
+  Northumberland fells: 48 squares, 2 blocks | spare 727, summer 21, warm 13.4, sun 455, high 309, lift 36, flat 53, broad 50, stepped 45, till 10, head 0
+  North York Moors: 16 squares, 3 blocks | spare 625, summer -12, warm 13.8, sun 473, high 367, lift 124, flat 23, broad 21, stepped 23, till 0, head 0
+  Glamorgan uplands: 4 squares, too few
+  Exmoor: 167 squares, 5 blocks | spare 1166, summer 107, warm 14.1, sun 535, high 356, lift 97, flat 21, broad 18, stepped 21, till 0, head 0
+  Dartmoor: 43 squares, 4 blocks | spare 1358, summer 101, warm 14.2, sun 536, high 444, lift 128, flat 17, broad 13, stepped 17, till 0, head 0
+  Bodmin Moor: 1 squares, too few
+  Wales: 1482 squares, 61 blocks | spare 1161, summer 79, warm 14.1, sun 471, high 370, lift 74, flat 15, broad 11, stepped 15, till 3, head 0
+400 mm and over, to 15
+  Pennines, grit: 268 squares, 17 blocks | spare 708, summer -7, warm 14.4, sun 464, high 333, lift 79, flat 17, broad 13, stepped 16, till 22, head 0
+  Pennines, other rock: 706 squares, 26 blocks | spare 747, summer -12, warm 13.7, sun 465, high 375, lift 47, flat 20, broad 16, stepped 20, till 26, head 0
+  Bowland: 232 squares, 4 blocks | spare 1086, summer 73, warm 14.4, sun 482, high 275, lift 45, flat 19, broad 15, stepped 18, till 29, head 0
+  Lake hills: 834 squares, 12 blocks | spare 1754, summer 187, warm 13.8, sun 477, high 318, lift 38, flat 11, broad 7, stepped 11, till 13, head 0
+  Cheviot: 308 squares, 8 blocks | spare 560, summer -29, warm 13.3, sun 467, high 377, lift 72, flat 9, broad 5, stepped 9, till 10, head 0
+  Northumberland fells: 85 squares, 5 blocks | spare 640, summer -9, warm 13.4, sun 466, high 310, lift 54, flat 43, broad 39, stepped 38, till 13, head 0
+  North York Moors: 229 squares, 11 blocks | spare 475, summer -52, warm 14.3, sun 485, high 277, lift 68, flat 30, broad 28, stepped 29, till 0, head 0
+  Glamorgan uplands: 25 squares, 4 blocks | spare 1171, summer 66, warm 14.8, sun 509, high 386, lift 77, flat 10, broad 6, stepped 10, till 0, head 0
+  Exmoor: 328 squares, 7 blocks | spare 1090, summer 78, warm 14.4, sun 539, high 337, lift 78, flat 18, broad 15, stepped 18, till 0, head 0
+  Dartmoor: 163 squares, 6 blocks | spare 1431, summer 127, warm 14.2, sun 534, high 448, lift 122, flat 22, broad 18, stepped 22, till 0, head 0
+  Bodmin Moor: 13 squares, 3 blocks | spare 1037, summer 63, warm 14.8, sun 568, high 290, lift 88, flat 37, broad 33, stepped 33, till 0, head 0
+  Wales: 3244 squares, 79 blocks | spare 1137, summer 74, warm 14.3, sun 472, high 338, lift 56, flat 14, broad 10, stepped 14, till 5, head 0
