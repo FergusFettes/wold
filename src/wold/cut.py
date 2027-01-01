@@ -819,13 +819,19 @@ def cut(grid: Grid, profile: str, out: str | Path, raw: Raw | None = None, regio
     used = {s: raw.registry[s] for s in sorted(ids)}
     lic = {s: v["licence"] for s, v in used.items()}
     licence.check(lic, profile)
+    params = habitat.PARAMS
+    if habitat_preset and width_rule == "rhs":
+        from . import rivers
+
+        params = {k: v for k, v in params.items() if k not in ("bankfull_x_mean", "width_coef")}
+        params.update({k: rivers.PARAMS[k] for k in ("bankfull_at_mean", "bankfull_exp")})
     manifest = {
         "format": store.FORMAT, "wold": version("wold-ground"), "profile": profile, "region": region, "water": water, "floodplain": floodplain if habitat_preset else None,
         "heights": heights if habitat_preset else None, "follow": follow if habitat_preset else None, "beds": beds if habitat_preset else None, "width_rule": width_rule if habitat_preset else None,
         "licence": licence.output_licence(lic), "crs": grid.crs, "res": grid.res, "bounds": list(grid.bounds),
         "shape": list(grid.shape), "lattice": grid.lattice, "block_cells": block, "fields": fields, "groups": groups,
         "classes": classes, "habitat": diag,
-        "habitat_params": {k: {"value": v, "source": s} for k, (v, s) in habitat.PARAMS.items()} if habitat_preset else None,
+        "habitat_params": {k: {"value": v, "source": s} for k, (v, s) in params.items()} if habitat_preset else None,
         "sources": {s: {"title": v["title"], "version": v["version"], "licence": v["licence"], "notes": v.get("notes", ""),
                         "files": raw.used.get(s, {})} for s, v in used.items()},
         "call": call, "code": code(), "blocks": [],
