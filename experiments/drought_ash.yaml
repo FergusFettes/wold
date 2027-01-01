@@ -1,0 +1,18 @@
+# Ash's own drought slope, from two ring places. weald #9 and its GAP 21, 1 January 2027. Scorer: drought_ash.py
+status: "building. Two places; no judge. No default moves on it"
+why: "ash has no counted slope and borrows beech's, 2.68 at the hard end on evaporation by the sun. In weald's dry boxes that loan decides the wood after 600 years. The librarian finds ash slowing about as oak does in one German study (dry-year-growth-1.md)"
+rings: "the open ring bank's files (ITRDB, -rwl-noaa.txt), fitting half of drought_line_deal.csv alone; the judging and fresh halves are not fetched. Ash: Berlin (DEU305 in the deal; files DEU305 and DEU313, pooled as the librarian pooled them) and Huenenberg, Switzerland (CHE601). Both are 'fit' in the deal, looked up by name before a row was read. Rows are not in git"
+BERLIN MAY BE WATERED: "its ashes stand in town parks. Water given in dry years would make ash look hardier than it is, and its slope too gentle"
+recipe: "as oak and beech on the sun (drought_line_sun.yaml): longest span from 1956 with the same ten trees or more, loss against the five years before, 170 mm store, April to October, driest tenth and worst tenth of years, middle of the places; a place whose dry years are short by under 0.1 is not dry and has no slope"
+first: "oak's hard end 1.23 and beech's 2.68 must come back to the last digit on this rebuild, or the run stops before any ash is read"
+range: "trees drawn again with return, 2,000 times within each place, 2.5 to 97.5 %; the range is the widest of the two places, and each left out in turn is the other alone. The gap between two places is the honest width"
+known before: "wold's own test (drought_birch.yaml): a slope of its own wants 20 places or more; at four short records oak's hard end came out anywhere from 0.77 to 2.08 and beech's from 1.31 to 3.50. Two cannot do better"
+beside: "ash, oak and beech at the same two places in the librarian's file. Berlin's oaks and beeches are town trees too, so ash against them there is fairer than ash against the slopes"
+rule:
+  the loan stands: "ash's range at the hard end holds 2.68. Then that is said, and nothing more is made of it"
+  the loan is in doubt: "the whole range lies under 2.68, and both places are dry by the index. Told to Fergus; still no default"
+  no answer: "only one place is dry by the index, and its range lies under 2.68: one town park is not a slope"
+forecast:
+  Huenenberg: "wet, by the lake: not dry by our index, 60 %. If it is, its hard end is high and loose, 2.5 [1.3, 4.0]"
+  Berlin: "dry. Hard end 1.4 [0.8, 2.2], trees drawn again within 0.3 each way; kind end 0.4 [0, 1]. Ash's hard end over oak's there by 0 to 0.5"
+  verdict: "no answer 50 %, the loan stands 40 %, the loan in doubt 10 %"
