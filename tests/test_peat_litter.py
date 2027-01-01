@@ -359,7 +359,7 @@ def test_local_establishment_limits_spread_to_time_after_crossing(monkeypatch):
     def climate(age):
         return {k: np.tile(v[:1], (3, 1)) for k, v in _air(age).items()}
 
-    def grow(middle, distance, timed=True, band=0):
+    def grow(middle, distance, timed=True, band=0, wet=1):
         def local(depth, *args, **kwargs):
             return depth + peat.BOG_M * np.array([2, middle, 0])
 
@@ -367,7 +367,7 @@ def test_local_establishment_limits_spread_to_time_after_crossing(monkeypatch):
         bog, lost = peat.bogs(
             tri, climate, every=100, years=1, spread_parts=3, spread_once=True,
             start_band=band, warmest=climate(0)["tas"].max() + 1,
-            spread_timed=timed, spread_rate=1., spread_step=[1., 20., distance],
+            spread_timed=timed, spread_wet=wet, spread_rate=1., spread_step=[1., 20., distance],
         )
         assert lost < 1e-7
         return bog[0, 0, 2]
@@ -385,6 +385,10 @@ def test_local_establishment_limits_spread_to_time_after_crossing(monkeypatch):
     assert grow(1, 31) == 0
     assert grow(2, 50) == peat.BOG_M
     assert grow(2, 51) == 0
+    # Twice the progress for all 50 available years, including carry.
+    monkeypatch.setattr(peat, "_wet_progress", lambda depths, eligible, factor: factor)
+    assert grow(0, 80, wet=2) == peat.BOG_M
+    assert grow(0, 81, wet=2) == 0
     with pytest.raises(ValueError, match="spread_parts"):
         peat.bogs(tri, climate, spread_timed=True)
 
@@ -406,3 +410,20 @@ def test_start_band_scales_only_new_bog_litter():
     for band in (-1, np.nan, np.inf, 1):
         with pytest.raises(ValueError, match="start_band"):
             peat.bogs(pair, climate, start_band=band)
+
+
+def test_wet_progress_counts_only_eligible_part_years_within_each_run():
+    eligible = np.array([[True, True, False], [False, False, False]])
+    depths = np.array([
+        [[0, peat.LITTER_M, 1, 1, 1, 1], [1, 1, 0, 0, 0, 0]],
+        [[0, 0, 1, 1, 1, 1], [0, 1, 0, 0, 0, 0]],
+    ])
+    # All four wet in run zero, one of four wet in run one. Empty group is neutral.
+    np.testing.assert_array_equal(peat._wet_progress(depths, eligible, 4.), [[4, 1], [.5, 1]])
+
+
+def test_wet_spread_needs_parts_and_valid_factor():
+    pair, climate = _spread_pair()
+    for factor in (0.5, np.nan, np.inf, 2):
+        with pytest.raises(ValueError, match="spread_wet"):
+            peat.bogs(pair, climate, spread_wet=factor)

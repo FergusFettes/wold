@@ -5,6 +5,7 @@ uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEED
     SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
     bases restricts growth to build date neighbourhoods. Append :years4 for four weather years
     per century or :band1, :band2 or :band4 for a slower start near the summer limit (degrees C).
+    Append :wet2 or :wet4 to vary the distance to cross with local wetness.
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
 uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
@@ -83,10 +84,13 @@ def _parse(arm: str):
     bands = [a for a in extra if a.startswith("band")]
     if len(bands) > 1 or (bands and "unlimited" in extra):
         raise ValueError("Choose one start band with a finite summer limit")
+    wet = [a for a in extra if a.startswith("wet")]
+    if len(wet) > 1 or (wet and spread == "off"):
+        raise ValueError("Choose one wetness factor with spread enabled")
     bp = "bp" in extra
     ds = "ds" in extra
     assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "band1", "band2", "band4", "years4"}
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "band1", "band2", "band4", "years4", "wet2", "wet4"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -230,6 +234,7 @@ def _one(args):
         seed=seed,
         washes=peat.WASHED,
         warmest=_warmest(arm),
+        spread_wet=next((float(a[3:]) for a in arm.split(":") if a.startswith("wet")), 1.),
         start_band=next((float(a[4:]) for a in arm.split(":") if a.startswith("band")), 0.),
         years=4 if "years4" in arm.split(":") else peat.YEARS,
         monthly_rot=profile.monthly_rot,

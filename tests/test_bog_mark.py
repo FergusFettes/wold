@@ -114,3 +114,11 @@ def test_bog_start_band_needs_one_summer_limit():
     for extra in ("band1:band2", "band4:unlimited"):
         with pytest.raises(ValueError, match="start band"):
             bog_starts._parse("asymp:timed:all:" + extra)
+
+
+def test_wet_route_needs_one_factor_and_spread():
+    import bog_starts
+
+    for arm in ("asymp:timed:all:wet2:wet4", "asymp:off:all:wet2"):
+        with pytest.raises(ValueError, match="wetness factor"):
+            bog_starts._parse(arm)
