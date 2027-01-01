@@ -54,6 +54,8 @@ def test_climate_fallback_and_separate_station_mark(n, least, passed, capsys):
     gusts.forecast(long_records, short, short)
     output = capsys.readouterr().out
     assert f"at least {least} years" in output
+    assert "climate gust marks met True, median spread" in output
+    assert f"in band {passed}" in output
     assert f"climate: forecast marks met {passed}" in output
     assert "whole record: forecast marks met True" in output
     assert "candidate 20.0%, station mean" in output
@@ -68,3 +70,22 @@ def test_minimax_balances_a_ten_year_miss_against_a_fifty_year_miss():
     assert rise == pytest.approx(2 / (0.8 + 1.3))
     assert floor == pytest.approx(1 - 0.8 * rise)
     assert floor == pytest.approx(1.3 * rise - 1)
+
+
+def test_skyline_uses_highest_upwind_slope_and_ignores_downhill():
+    m = int(gusts.HILL_REACH_M / gusts.LIFT_M)
+    z = np.zeros((2 * m + 1, 2 * m + 1))
+    z[m, m] = 20
+    z[m, m + 3] = 500  # east, outside the storm bearings
+    assert gusts.horizon(z, m, m) == 0
+    z[m, m - 3] = 80
+    z[m, m - 6] = 100  # taller but a smaller angle
+    assert gusts.horizon(z, m, m) == pytest.approx(60 / (3 * gusts.LIFT_M) / 6)
+
+
+def test_skyline_replaces_hollow_loss_and_keeps_cap():
+    x = y = 300000
+    lifts = np.array([.02, -.04, -.04])
+    actual = gusts.skyline_gust(x, y, lifts, np.array([0., .01, .5]))
+    expected = gusts.storm.fifty_year_gust(x, y, [.02, -.01, -.075], **gusts.CANDIDATE)
+    np.testing.assert_allclose(actual, expected)

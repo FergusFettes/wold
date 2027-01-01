@@ -129,6 +129,7 @@ def panel(got: dict, deal: dict, terrain: dict, least: int, era: tuple | None = 
         rows.append({
             "name": deal[src]["name"], "x": x, "y": y, "h": height, "n": len(vals), "years": sorted(vals), "arr": arr,
             "g50": float(g50), "g10": float(g50 * (1 + spread * (Y10 - Y50))), "sp": float(spread),
+            "horizon": terrain[src].get("horizon"),
             "lift": terrain[src]["lift_near"], "dsea": terrain[src]["nearest_km"], "reg": int(y // 200_000),
         })
     return rows
@@ -167,7 +168,9 @@ def forecast(climate25, climate20, whole20) -> None:
         if name == "climate":
             spread = np.median([r["sp"] for r in rows])
             passed = (candidate.rms50 <= 0.10 and candidate.rms50 < default.rms50
-                      and candidate.both / len(rows) >= 0.60 and 0.07 <= spread <= 0.08)
+                      and candidate.both / len(rows) >= 0.60)
+            print(f"  climate gust marks met {passed}, median spread {spread:.4f} in band {0.07 <= spread <= 0.08}")
+            passed = passed and 0.07 <= spread <= 0.08
         else:
             passed = candidate.rms50 <= 0.11 and candidate.both >= default.both
         # Check 5.4 compares with the station mean separately at each return period.
@@ -185,6 +188,33 @@ def minimax(p50, o50, o10):
     ratios = np.concatenate((p50 / o50, storm.gust(p50, 0.9) / o10))
     a, b = ratios.min(), ratios.max()
     return 2 / (a + b), (b - a) / (a + b)
+
+
+def compare_skyline(rows, candidate, sky, o50, o10):
+    """Paired changes against the frozen candidate on build stations only."""
+    delta50 = np.abs(np.log(sky / o50)) - np.abs(np.log(candidate / o50))
+    delta10 = np.abs(np.log(storm.gust(sky, .9) / o10)) - np.abs(np.log(storm.gust(candidate, .9) / o10))
+    for r, a, b in zip(rows, delta50, delta10, strict=True):
+        print(f"  skyline {r['name']} change in absolute log error 50/10 {a:+.4f} {b:+.4f}")
+    for reg in sorted({r["reg"] for r in rows}):
+        mask = np.array([r["reg"] != reg for r in rows])
+        if mask.any():
+            old, new = (errors(p[mask], o50[mask], o10[mask]) for p in (candidate, sky))
+            print(f"  skyline excluding {reg}: delta rms50 {new.rms50 - old.rms50:+.4f}, joint {new.both - old.both:+d}")
+    # Separate local shelter from a change in the overall wind level.
+    bands = np.array([r["reg"] for r in rows])
+    if len(np.unique(bands)) > 1:
+        for label, pred in (("candidate", candidate), ("skyline", sky)):
+            adjusted = pred.copy()
+            for band in np.unique(bands):
+                train = bands != band
+                adjusted[~train] *= np.exp(np.mean(np.log(o50[train] / pred[train])))
+            e = errors(adjusted, o50, o10)
+            print(f"  regional fit {label}: rms50 {e.rms50:.4f}, joint {e.both}")
+    for seed in (42, 43, 44):
+        idx = np.random.default_rng(seed).integers(len(rows), size=(2000, len(rows)))
+        old, new = (np.sqrt(np.mean(np.log(p[idx] / o50[idx]) ** 2, axis=1)) for p in (candidate, sky))
+        print(f"  skyline seed {seed} delta rms50 p05/50/95", np.quantile(new - old, [.05, .5, .95]))
 
 
 def score(rows: list[dict], label: str, *, building: bool = False) -> None:
@@ -213,6 +243,9 @@ def score(rows: list[dict], label: str, *, building: bool = False) -> None:
     show("coast (opt-in)", [gust(r, coast_km=r["dsea"]) for r in rows])
     show("rise fitted here", [gust(r, rise=float(np.exp(np.log(o50 / base).mean()))) for r in rows])
     if building:
+        inputs = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift", "horizon"))
+        sky = show("skyline", skyline_gust(*inputs))
+        compare_skyline(rows, candidate, sky, o50, o10)
         # Whatever the cap, shelter leaves non-negative lifts alone.
         exposed = np.array([r["lift"] >= 0 for r in rows])
         unit = np.array([gust(r, rise=1., shelter=CANDIDATE["shelter"]) for r in rows])
@@ -301,7 +334,22 @@ def eras(got: dict, deal: dict) -> None:
         print(f"from 1995 against before, {key}: median {np.median(v):+.3f}, mean {v.mean():+.3f}, {len(v)} stations")
 
 
-def terrain_of(stations: list[dict], keep: Path) -> dict:
+def horizon(z, row, col):
+    """Mean positive skyline slope along the six storm bearings, out to 25 km."""
+    angles = np.radians(storm.STORM_WINDS)
+    steps = np.arange(1, int(HILL_REACH_M / LIFT_M) + 1)[:, None]
+    north = np.rint(steps * np.cos(angles)).astype(int)
+    east = np.rint(steps * np.sin(angles)).astype(int)
+    slopes = (z[row - north, col + east] - z[row, col]) / (LIFT_M * np.hypot(north, east))
+    return float(np.maximum(slopes.max(axis=0), 0).mean())
+
+
+def skyline_gust(x, y, lift, slope):
+    """Keep crest speed-up. Replace negative lift with shelter from higher ground upwind."""
+    return storm.fifty_year_gust(x, y, np.maximum(lift, 0) - slope, **CANDIDATE)
+
+
+def terrain_of(stations: list[dict], keep: Path, *, building=False) -> dict:
     """Hill lift and distance to the sea of each station, as in low_gusts.build_terrain.
     A station the mapped outline cannot place (a small island) is left out and named."""
     raw, land, out = Raw.default(download=False), british_land(), {}
@@ -316,8 +364,10 @@ def terrain_of(stations: list[dict], keep: Path) -> dict:
         pad = HILL_REACH_M + 2 * LIFT_M
         z = np.nan_to_num(os_terrain50(raw, Grid("EPSG:27700", LIFT_M, a - pad, b - pad, a + pad + LIFT_M, b + pad + LIFT_M)))
         up, m = storm.lift(z, LIFT_M), z.shape[0] // 2
-        _, lift, _ = min((abs(z[r, c] - h), float(up[r, c]), float(z[r, c])) for r in range(m - 1, m + 2) for c in range(m - 1, m + 2))
+        _, lift, _, row, col = min((abs(z[r, c] - h), float(up[r, c]), float(z[r, c]), r, c) for r in range(m - 1, m + 2) for c in range(m - 1, m + 2))
         out[s["src_id"]] = {"lift_near": round(lift, 4), "nearest_km": nearest}
+        if building:
+            out[s["src_id"]]["horizon"] = horizon(z, row, col)
     keep.write_text(json.dumps(out, indent=1))
     return out
 
@@ -329,8 +379,9 @@ def main(folder: Path, part: str) -> None:
     got = peaks(folder, part, deal)
     stations = [{"src_id": s, "x": float(deal[s]["x"]), "y": float(deal[s]["y"]), "height_m": float(deal[s]["height_m"])} for s in sorted(got) if s in deal]
     rows_mark = hashlib.sha256("\n".join(f"{s['src_id']},{s['x']},{s['y']},{s['height_m']}" for s in stations).encode()).hexdigest()[:12]
-    keep = ROOT / f"out/midas-gusts-terrain-{part}-{rows_mark}.json"
-    terrain = json.loads(keep.read_text()) if keep.exists() else terrain_of(stations, keep)
+    tag = "skyline" if part == "build" else "terrain"
+    keep = ROOT / f"out/midas-gusts-{tag}-{part}-{rows_mark}.json"
+    terrain = json.loads(keep.read_text()) if keep.exists() else terrain_of(stations, keep, building=part == "build")
     eras(got, deal)
     climate25 = panel(got, deal, terrain, 25, (1980, 2009))
     climate20 = panel(got, deal, terrain, 20, (1980, 2009))
