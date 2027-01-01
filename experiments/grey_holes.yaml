@@ -1,0 +1,25 @@
+# Is the ground under bare holes on cold wet hills grey (wet for long) or brown (never)? Surveyors' own colours, leak/3's 1,024 holes. Rules and odds pushed before any colour of these holes is read; label: building
+asked: "leak/3 rounds 19 and 20 (48db0b2, ba38239): 44 % of borings have no peat where wold grows bog; missing-data-2.md would pay some GBP 130,000 for 110 pits to see its colour"
+holes: "cold_wales.py's own: building squares by peat_part.py, 400 mm or more to spare, July under 14.0, with its depth classes; bare is under 10 cm of peat. Sums only"
+seen before the rules: "how full each field is, by class. To learn how colours are written I read value lists from lowland holes of south-east England, none of them here. No colour, mottle or subgroup of these holes"
+counts: "holes with a mineral layer under the topsoil or peat: Wales 91 of 110 bare, 52 of 68 thin, 12 of 47 deep; England 354 of 404, 194 of 248, 32 of 147. The middle log ends at 46 to 50 cm in bare and thin holes, so 70 cm is seldom reached. All Welsh bare holes are on the old card"
+
+grey, by the survey's own rule: "Agricultural Land Classification of England and Wales, JP069 (2025, text as 1988, method shared with the Soil Survey), p 37: greyish or pale dominant in the matrix with 2 % or more ochreous mottles; or, under a peaty or organic topsoil, grey matrix with fewer mottles. Greyish is value over 3, chroma 2 or less; pale is value over 4 chroma 3, or value over 5 chroma 4; ochreous is 10YR or redder, value under 7, chroma over 4. Its reddish-soil rule needs the colour of ped faces, which the file lacks"
+depth: "40 and 70 cm, the survey's own two depths, from the top of the mineral soil; 70 is the main one. A mineral topsoil is not judged, a mineral layer under peat is"
+empty mottle field: "the makers' card manual (Burton, 6 May 1983, p 8) gives None its own code, 0, and says nothing of an empty box; it is for the newer card. The published file's words never include none, and do include 'not recorded'. So the books do not settle it. Main: empty is none, as the file has another word for not recorded. Bound: empty is untold, and then a pale layer without a word on mottles is in doubt"
+traps:
+  iron pan or podzol: "a grey layer with an ochreous one below it and no grey under that is 'grey over bright', told apart: wet, if at all, above the pan only, or bleached by acid"
+  rock's own colour: "grey without 2 % rust is in doubt in every bare hole. Under peat it is in doubt too where the stones or the site's rock are mudstone, shale, slate, siltstone, greywacke, phyllite or schist. Grey with rust counts as grey, as rust beside grey is iron moved by water and not the rock; a second arm puts that in doubt too on such rock"
+  peat stain: "value 3 or less is not judged, unless ochreous"
+classes: [grey, grey over bright, grey spots in brown, brown, doubt, untold]
+
+rules:
+  can it see: "wet is grey or grey over bright. Mineral soil under 40 cm or more of peat beside bare holes on 11 degrees or more must stand 20 points apart or more, low end over 0 by 10 km blocks; and the surveyors' gley soils beside their brown soils 40 points or more. Otherwise stop. The second is partly circular, as surveyors name soils by colour"
+  the answer, by nation, among bare holes that can be told: "mostly brown if brown or spotted is 60 % or more with its low end over 50 by 10 km blocks; mostly grey the same way; otherwise a mix, with its shares. If the doubts, all put to one side, turn the answer, it is said to hang on them"
+  wold: "its deep bog share and its share of ground with water within 70 cm in the growing season (saved field `season`), at grey holes less brown. Skill if the low end by 10 km blocks is over 0"
+odds:
+  the rule can see: 80 in 100
+  Wales, bare holes told: {brown or spotted: "60 % (35 to 80)", mostly brown: 40 in 100, a mix: 45 in 100, mostly grey: 15 in 100}
+  England, bare holes told: {brown or spotted: "50 %", mostly brown: 25 in 100, a mix: 55 in 100, mostly grey: 20 in 100}
+  over a quarter of bare holes in doubt or untold: 65 in 100
+  wold has skill, both nations, all holes: 35 in 100
