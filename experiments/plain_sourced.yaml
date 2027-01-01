@@ -55,3 +55,26 @@ the used places, for the record: "not run again. Mound at 300 everywhere, plain_
 against the forecast:
   right: "the arm fails its ends by 3 points where 4 were foretold, 42 and 75 % for 42 and 76. 0.75 passes, 0.5 fails, 60 is 55 apart for 50"
   wrong: "1,500 at 0.65 passes, 39 and 63 %, where 30 and 60 were foretold. I took the mound to vanish in the dry east; it still wets 58 %, for 45 foretold"
+
+correction to the pit comparison:
+  status: building
+  withdrawn: >
+    The 0.55 and range 0.50 to 0.56 above average two ranks, each calculated
+    with the same floor under both pits. They do not give the chance that a
+    gleyed pit is wetter when each pit independently has gravel with the stated
+    probability. The single-floor ranks and the wet areas are unaffected.
+  rule: >
+    Compare each gleyed pit with each ungleyed pit, counting ties as half.
+    At 65% gravel the four weights are 42.25% both gravel, 12.25% both shut
+    and 22.75% each way across floors. This assumes independent floors.
+    The actual spatial correlation of gravel is unknown.
+  check: >
+    With depths of 0.1 and 0.2 m over gravel and 0.8 and 0.9 m over a shut
+    floor (gleyed first), the old score is 1. The corrected score is 0.7725.
+    An explicit count of all pairs including ties agrees at all three shares
+    and both single-floor limits (tests/test_plain_sourced.py).
+  field score: >
+    The original arrays are absent here. The two ranks alone cannot recover
+    the cross comparisons. Rerun requested in FergusFettes/swarm#60.
+    The gate still fails by three points because it uses wet area alone.
+  cost: "Made-up pairs only, under a second of test execution. No model run."
