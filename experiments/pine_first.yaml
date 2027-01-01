@@ -16,3 +16,36 @@ forecast:
   pine, for ever: "Wales -55 %, Scotland -45, England -60. Misses: alike"
   pine, until bog: "Wales -45 %, Scotland -35"
   worth following: {own: 1 in 100, pine: 7 in 100}
+result:  # grown at dfd8c98's rule; `split` and `books` added after the first reading
+  rule: "missed by all six arms in all three draws. Woods take from every nation alike, so it stops here"
+  takes, % of deep peat, England, Wales, Scotland:  # d0083; d0031; c0003
+    own, for ever: "57, 58, 63; 45, 39, 57; 61, 48, 69"
+    own, until bog: "0, -1, 0; 0, 0, -2; -9, -3, -2"
+    pine, for ever: "100, 98, 99; 94, 96, 99; 100, 98, 100"
+    pine, until bog: "83, 79, 68; 79, 70, 61; 84, 78, 83"
+    top, for ever: "96, 95, 99; 94, 93, 96; 94, 96, 99"
+    top, until bog: "75, 55, 55; 70, 52, 51; 67, 64, 65"
+  on cold wet ground:  # 68, 102 and 390 fifths
+    own, for ever: "49, 36, 59; 41, 17, 54; 54, 20, 64"
+    own, until bog: "0, 0, 0; 0, 0, -2; -3, -1, -1"
+    pine, for ever: "100, 96, 99; 88, 92, 99; 100, 96, 100"
+    pine, until bog: "71, 58, 62; 63, 42, 56; 71, 61, 81"
+    top, for ever: "93, 90, 99; 88, 85, 96; 90, 91, 99"
+    top, until bog: "58, 21, 50; 55, 18, 45; 66, 39, 63"
+  own, for ever, is the moss and not the wood:  # two arms set after the reading
+    no wood, the moss's thirst off: "57, 56, 65; 42, 37, 56; 66, 53, 70"
+    own wood, the moss as on open ground: "7, 10, 18; 10, 10, 19; -5, 3, 12"
+  joint score, whole:  # open 21.3, 30.8, 29.5
+    own, for ever: "69.5, 36.0, 87.0"
+    own, until bog: "21.4, 30.7, 29.4"
+    own wood, the moss as on open ground: "20.4, 20.2, 23.8; lower as Scotland comes nearer 25 %, with Wales still at 12.1 to 13.2"
+    pine, until bog: "166.5, 107.2, 193.5"
+    top, until bog: "85.6, 83.6, 81.4"
+  proofs: "the open arm is round twelve's to the bit in all three draws; books out by 2.2e-9 mm at most, 60 fifths"
+forecast beside result: "right: no arm meets it, and the nations lose alike. Wrong: I put pine until bog at 45 and 35 % and it takes 70 to 79 and 61 to 83. I put wold's own wood under 5 %: the moss's switch took half, and the wood itself up to 19 % in Scotland"
+main by steps:  # origin/main 53f38f0, its own published rules and inputs; bogs alone, no map read. 1,000 squares by lot, and 2,490 parts of 500 squares by bog_set.py
+  published file: "200 squares regrown today: the same bogs, all 200"
+  squares, % bog today, and middle depth over that at 240 steps: {10 steps: "32.5, 0.975", 20 steps (release): "31.8, 0.995", 20 and spill_last: "31.9, 0.995", 240: "31.5", 240 and spill_last: "31.5, 1.000"}
+  parts, the same: {20 steps: "16.3, 0.991", 20 and spill_last: "17.2, 1.001", 80: "16.4, 1.000", 80 and spill_last: "16.6, 1.001", 240: "16.4", 240 and spill_last: "16.4, 1.000"}
+  so: "the two orders meet at 240. At 20, spill_last is no nearer for squares, and in parts has 24 bogs too many of 408 where the old order has 9 too many and 12 missing. The mend is for ground with a leaking floor, which main's history lacks"
+  not measured: "fens"
