@@ -106,7 +106,7 @@ def get(cache):
     where |= {middle(cache, p)[:2] for p in ASH} | {(52.4629, 13.444), (47.1659, 8.4163)}
     raw = Raw.default()
     with ThreadPoolExecutor(6) as ex:
-        list(ex.map(lambda p: air(raw, *p), sorted(where)))
+        list(ex.map(lambda p: air(raw, *p), {f"{a:.3f}_{b:.3f}": (a, b) for a, b in sorted(where)}.values()))  # one fetch a file name
     print(len(files), "fitting files; left out:", none, "; air at", len(where), "places")
 
 
