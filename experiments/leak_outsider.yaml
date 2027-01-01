@@ -284,3 +284,25 @@ sixth round:  # leak_cold.py, beside this file. Written before any run of it
   forecast: >
     Under 6 degC in Scotland: peat 30, wet with a thin peaty top 30, mountain soils 20, rock and thin soil 8, free-draining 8, other 4. Eroded units a fifth of the peat. A third of the ground over 15 degrees at 30 m.
     Carries: slope in all 30 points, f and g together 30, mountain soils 18, rock 8, free drainage 8 (and not cold alone), erosion under 5. wold's bog there is over 1.5 m, so the map's words do not excuse it. The gap is as wide at 7 to 8 degC, so it is no question of cold. Worth putting in: shedding by slope, and a height or wind limit
+
+sixth round, results:  # soils, account, slope and tops as forecast; `controls` was written after seeing them
+  what stands there: >
+    Scotland under 6 degC, 3,798 building squares, % of ground: deep peat 28 (24 to 31), wet with a thin peaty top 25, thin peat on rock 3, mountain soil 32 (29 to 36), rock and thin soil 7, free draining 4. At 6 to 7 degC: 27, 44, 3, 4, 2, 17. At 7 to 8: 25, 29, 2, 1, 1, 31
+  the gap by kind, points: "309 sampled squares under 6 degC, cores' law 91, mapped 30: thin peaty tops 26 (21 to 31), mountain soil 25 (21 to 28), rock and thin soil 7 (3 to 10), free draining 3 (1 to 4), thin on rock 2"
+  deep peat by slope: >
+    % of ground at 0 to 3, 3 to 7, 7 to 11, 11 to 15, 15 to 25, over 25 degrees, tenths of each square from 50 m heights. The forecast said 30 m heights; no such tiles of Scotland are on disk.
+    Scotland under 6 degC 90, 58, 44, 25, 7, 0; 6 to 7 degC 77, 33, 21, 17, 11, 9; 7 to 8 38, 24, 23, 15, 14, 11. England and Wales under 7.5 degC, never ploughed: 67, 62, 45, 47, 6, 13. The cores' law under 6 degC: 90, 98, 98, 86, 93, 76.
+    Under 6 degC 41 % of the ground is over 15 degrees; 22 at 6 to 7, 11 at 7 to 8. Of the 63 points between grown and mapped there, 6 lie under 7 degrees, 23 at 7 to 15, 34 over 15
+  cuts, under 6 degC: >
+    Likeness to the map across squares, 0.26 uncut. By slope, learnt in Scotland on other 100 km blocks, 30 grown, 0.56; by slope learnt in England and Wales, 46 grown, 0.55 (0.47 to 0.64); cut evenly to the map's own level, 30, 0.26. Mean miss 24 points by the English and Welsh cut, 23 by the even one: better placed, no smaller a miss. Over 15 degrees taken out whole: 57 grown, 0.52
+  what else tells, under 6 degC: "mean miss on blocks not fitted, points: level 28.9, slope 22.9; slope with warmth 23.1, with wind 23.0, with rain 22.9. At 6 to 7: 28.6, 25.5, 25.5, 23.8, 23.6. At 7 to 8: 30.8, 31.3, 30.9, 29.1, 26.2"
+  wold's depth: "on squares mostly of thin peaty tops, cores' law, under 6 degC: middle 1.97 m; under 1 % of its deep bog there is under 0.7 m. The survey's own profiles of such soils: 25 cm in the middle, 36 at the 95th of ground"
+  eroded peat: "6 (2 to 11) % of ground under 6 degC, a fifth of the peat; 4 % of the peat at 200 to 400 m, 29 at 600 to 700, 44 at 700 to 900. Still mapped as peat"
+  by the marks: >
+    Worth putting in: slope alone. Mountain soil carries 25 points and raises the likeness, but by the soil map alone: warmth and wind foretell the soil and add nothing on deep peat past slope.
+    Cold alone: no. The gap is 61 points under 6 degC, 60 at 6 to 7, 51 at 7 to 8. Free draining grows with warmth, 3, 11, 18 points: it cannot be the cold's answer. The map's words do not excuse wold
+  forecast against result: "right: peat, thin tops, rock, eroded fifth, no question of cold, depth over 1.5 m. Wrong: mountain soil 20 for 32; free draining 8 for 4; wind or height worth adding"
+  limits: "shares by slope are unmixed across squares, not read on the slope itself. In Scotland the soil map sets target and kind, and its makers drew with slope in view; England and Wales are other maps. A cut by slope names no cause"
+  sources and looks: >
+    Young et al. 2018, Dartmoor, in part (https://eprints.whiterose.ac.uk/136916/1/journal.pone.0202691.pdf): 425 probed points on mapped blanket peat, 0.9 to 22.6 degrees, middle 53 cm, the 28 bare points dropped; slope the strongest lead, 0.3 to 0.6 shallower a degree, printed as cm though the fit is of the square root. Its points are open at 10.5525/gla.researchdata.604, not opened.
+    Searches also named White Rose 137814, shut, and a slope model of an Irish range: neither opened. Looked at: the soil map of Scotland's other soils on building squares; the cores' law arm
