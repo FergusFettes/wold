@@ -538,7 +538,7 @@ def attempt():
         raise SystemExit("per cent not seen as per cent")
     rng = np.random.default_rng(3)
     p = {
-        "id": np.arange(90),
+        "now": np.r_[np.arange(88), -1, -1],
         "free": np.ones(90),
         "at": np.column_stack([rng.integers(0, 600, 90), rng.integers(0, 300, 90)]),
     }
