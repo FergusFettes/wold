@@ -2,7 +2,8 @@
 
 Paths as two_floors.py. NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1, WOLD_RAW_PATH set.
 uv run --with scikit-learn python experiments/reading.py grow PREPARED.npz FOLDER CORES [ARM ...]
-uv run --with scikit-learn python experiments/reading.py score PREPARED.npz RIVALS OUT STORE COUNTRIES FOLDER"""
+uv run --with scikit-learn python experiments/reading.py score PREPARED.npz RIVALS OUT STORE COUNTRIES FOLDER
+uv run --with scikit-learn python experiments/reading.py after PREPARED.npz RIVALS OUT STORE COUNTRIES FOLDER"""
 
 import os
 
@@ -146,5 +147,41 @@ def score(ground, rivals, out, store, countries, folder):
     print("  by mean slope, mapped, grown, R0: " + ", ".join(f"{lo} to {hi} ({q.sum()}) {100 * s.deep[q].mean():.0f}, {100 * b[q].mean():.0f}, {100 * grown['R0-0.7'][q].mean():.0f}" for lo, hi in ((0, 0.05), (0.05, 0.1), (0.1, 0.2), (0.2, 0.3), (0.3, 9)) for q in [s.scots & on & (slope >= lo) & (slope < hi)]))
 
 
+def after(ground, rivals, out, store, countries, folder):
+    """Looked at after the marks: what Scotland's wrong bog has that its right bog lacks, at like spare rain, and how much of the bog that the mend adds is right."""
+    _, s = two_floors.deep(rivals, out, store, countries)
+    g, n = two_floors.own(ground, s)
+    cut, spare = np.where(s.scots, 0.5, 0.4)[:, None], (g["pr"] - g["sun"])[n].sum(1)
+    room = np.repeat(s.free[:, None] / 5, 5, 1)
+    b, v = {}, {}
+    for name in ("R0-0.7", "R1-0.7", JUDGED):
+        v[name] = {k: x[n] for k, x in np.load(Path(folder) / f"reading-{name}.npz").items()}
+        b[name] = (v[name]["deep"] >= cut).mean(1) * s.free
+    v, new = v[JUDGED], b[JUDGED]
+    d = (v["deep"] >= cut) * room
+    bad = np.where(new > 0, np.maximum(new - s.deep, 0) / np.maximum(new, 1e-9), 0)
+    bins, q = np.searchsorted((400, 700, 900, 1100, 1400, 1700, 2200), spare), s.scots & s.known
+    things = {"slope": g["slope"][n], "yearly warmth": np.repeat(g["tas"][n].mean(1)[:, None], 5, 1), "water, growing season, cm": 100 * v["season_read"], "leaving by any way, mm": v["left"], "depth of peat, m": v["deep"], "way to a hollow, m": g["way"][n]}
+
+    def contrast(x, i):
+        i = i[q[i]]
+        w, r, k = (d[i] * bad[i][:, None]).sum(1), (d[i] * (1 - bad[i])[:, None]).sum(1), bins[i]
+        wx, rx = (d[i] * x[i]).sum(1) * bad[i], (d[i] * x[i]).sum(1) * (1 - bad[i])
+        W, R, WX, RX = (np.bincount(k, y, 8) for y in (w, r, wx, rx))
+        on = (W > 0) & (R > 0)
+        return np.average(WX[on] / W[on] - RX[on] / R[on], weights=W[on])
+
+    ends = lambda f, digits=3: "{:+.{d}g} ({:+.{d}g} to {:+.{d}g})".format(f(np.arange(len(s.m))), *np.nanquantile([f(i) for i in s.draws], (0.05, 0.95)), d=digits)  # noqa: E731
+    print("Scotland, wrong less right deep bog of the judged arm, at like spare rain: " + ", ".join(f"{k} {ends(lambda i, x=x: contrast(x, i))}" for k, x in things.items()))
+    for name, on in s.nations.items():
+        on = on & s.known
+        for a in ("R1-0.7", JUDGED):
+            def hit(i, a=a, on=on):
+                i = i[on[i]]
+                more = np.maximum(b[a] - b["R0-0.7"], 0)[i].sum()
+                return 100 * (np.minimum(b[a], s.deep) - np.minimum(b["R0-0.7"], s.deep))[i].sum() / more if more > 0 else np.nan
+            print(f"  {name}: of the deep bog {a} adds to R0, right % {ends(hit)}")
+
+
 if __name__ == "__main__":
-    {"grow": grow, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"grow": grow, "score": score, "after": after}[sys.argv[1]](*sys.argv[2:])

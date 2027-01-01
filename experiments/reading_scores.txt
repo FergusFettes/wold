@@ -1,0 +1,76 @@
+deep bog, % of ground (5 to 95 by blocks). mapped: all 10.2, England 3.4, Wales 4.5, Scotland 23.0, flat 5.6, 400-700 10.3, loose 3.1
+  R0-0.4            all 13.9 (10.8 to 17.5), England 2.2 (1.1 to 3.5), Wales 14.4 (7.5 to 19.5), Scotland 33.0 (26.0 to 38.9), flat 5.3 (2.6 to 9.1), 400-700 10.3 (5.4 to 15.5), loose 4.4 (2.8 to 6.5)
+  R0-0.7            all 11.5 (9.0 to 14.6), England 1.7 (0.8 to 2.8), Wales 11.2 (6.0 to 15.1), Scotland 27.9 (21.1 to 33.2), flat 4.4 (2.1 to 7.7), 400-700 6.9 (3.0 to 11.3), loose 3.5 (2.2 to 5.2)
+  R0-1.2            all 8.1 (6.1 to 10.4), England 1.0 (0.4 to 1.8), Wales 7.3 (4.7 to 9.3), Scotland 20.0 (14.7 to 24.2), flat 2.6 (1.3 to 4.4), 400-700 1.6 (0.3 to 3.2), loose 1.9 (1.1 to 3.1)
+  R1-0.4            all 28.5 (23.7 to 34.1), England 8.6 (5.3 to 12.4), Wales 30.6 (17.5 to 41.3), Scotland 60.8 (53.8 to 66.6), flat 14.3 (9.7 to 20.7), 400-700 35.5 (26.1 to 44.9), loose 11.3 (7.8 to 16.4)
+  R1-0.7            all 27.2 (22.5 to 32.7), England 7.9 (4.9 to 11.6), Wales 29.4 (16.7 to 39.5), Scotland 58.3 (51.1 to 64.3), flat 13.7 (9.2 to 19.8), 400-700 33.1 (24.2 to 42.0), loose 10.6 (7.3 to 15.5)
+  R1-1.2            all 24.6 (20.0 to 29.9), England 6.5 (3.9 to 9.7), Wales 27.2 (15.2 to 37.1), Scotland 53.8 (46.2 to 60.1), flat 12.2 (8.0 to 17.9), 400-700 28.9 (20.8 to 37.0), loose 9.6 (6.6 to 13.8)
+  R2-0.4            all 19.4 (15.5 to 23.9), England 4.2 (2.3 to 6.7), Wales 24.1 (12.9 to 32.9), Scotland 43.1 (35.5 to 49.5), flat 7.4 (4.1 to 11.7), 400-700 20.4 (13.2 to 27.2), loose 6.8 (4.5 to 9.7)
+  R2-0.7            all 16.5 (13.0 to 20.5), England 3.1 (1.6 to 5.0), Wales 20.1 (10.6 to 27.1), Scotland 37.6 (29.8 to 44.0), flat 6.1 (3.3 to 10.1), 400-700 13.4 (7.7 to 19.1), loose 5.2 (3.4 to 7.6)
+  R2-1.2            all 12.8 (9.9 to 16.1), England 1.9 (0.9 to 3.1), Wales 12.8 (7.1 to 17.2), Scotland 30.8 (23.5 to 36.7), flat 4.5 (2.1 to 7.7), 400-700 6.4 (2.7 to 10.6), loose 3.8 (2.3 to 5.8)
+  R2-0.7-seed-1     all 16.4 (12.9 to 20.3), England 3.0 (1.5 to 4.7), Wales 20.2 (10.6 to 27.2), Scotland 37.3 (29.4 to 43.6), flat 6.0 (3.1 to 10.0), 400-700 12.8 (7.1 to 18.2), loose 5.0 (3.3 to 7.3)
+  R2-0.7-seed-2     all 16.6 (13.2 to 20.6), England 3.1 (1.6 to 4.9), Wales 20.4 (11.0 to 27.3), Scotland 37.8 (30.0 to 44.2), flat 6.1 (3.1 to 10.1), 400-700 13.6 (7.8 to 19.3), loose 5.2 (3.4 to 7.6)
+  R2-0.7-cap-0.5    all 16.1 (12.7 to 20.0), England 3.0 (1.5 to 4.7), Wales 19.5 (10.0 to 26.1), Scotland 36.7 (28.8 to 43.0), flat 5.8 (3.0 to 9.7), 400-700 12.4 (6.8 to 17.9), loose 4.9 (3.2 to 7.2)
+  R2-0.7-by-day     all 18.5 (14.7 to 23.0), England 3.7 (1.9 to 5.9), Wales 23.6 (12.2 to 32.3), Scotland 41.4 (33.3 to 48.1), flat 6.7 (3.7 to 10.7), 400-700 17.1 (10.3 to 23.5), loose 5.8 (3.9 to 8.5)
+squares right in equal amount | right and found in one, by ground | dated peats in time, any fifth
+  R0-0.4            43.8 (35.5 to 50.5); England 37.5, Wales 37.0, Scotland 47.3 | 42.7 (36.7 to 47.7) | 67
+  R0-0.7            42.5 (33.7 to 49.8); England 37.5, Wales 33.3, Scotland 45.2 | 41.7 (35.6 to 46.8) | 56
+  R0-1.2            38.8 (30.3 to 45.8); England 30.8, Wales 25.9, Scotland 42.2 | 36.5 (30.7 to 40.8) | 39
+  R1-0.4            26.2 (19.4 to 31.9); England 30.0, Wales 11.1, Scotland 28.1 | 36.2 (30.6 to 41.3) | 87
+  R1-0.7            26.7 (20.5 to 32.6); England 30.8, Wales 14.8, Scotland 28.1 | 36.6 (31.0 to 41.9) | 86
+  R1-1.2            27.4 (22.1 to 36.0); England 37.5, Wales 14.8, Scotland 29.8 | 37.3 (31.7 to 42.5) | 83
+  R2-0.4            42.5 (34.7 to 49.7); England 45.0, Wales 14.8, Scotland 46.0 | 41.8 (36.3 to 46.7) | 82
+  R2-0.7            43.0 (35.0 to 49.7); England 44.2, Wales 14.8, Scotland 46.9 | 42.6 (36.7 to 47.5) | 72
+  R2-1.2            40.1 (32.0 to 47.5); England 36.7, Wales 29.6, Scotland 43.3 | 41.4 (35.5 to 46.0) | 55
+  R2-0.7-seed-1     42.8 (34.8 to 49.2); England 43.3, Wales 14.8, Scotland 46.7 | 42.4 (36.7 to 47.3) | 75
+  R2-0.7-seed-2     43.2 (34.9 to 49.9); England 42.5, Wales 14.8, Scotland 47.5 | 42.5 (36.8 to 47.5) | 73
+  R2-0.7-cap-0.5    43.5 (35.1 to 49.9); England 44.2, Wales 14.8, Scotland 47.3 | 42.7 (37.0 to 47.7) | 72
+  R2-0.7-by-day     40.4 (32.3 to 48.3); England 44.2, Wales 14.8, Scotland 44.3 | 42.3 (36.8 to 47.2) | 79
+place less R0's at like amounts
+  R1-0.4, squares right, no like amount (28.5 %), beside R0-0.4: -17.6 (-23.6 to -12.1)
+  R1-0.4, right and found, no like amount (28.5 %), beside R0-0.4: -6.5 (-9.3 to -3.5)
+  R1-0.7, squares right, no like amount (27.2 %), beside R0-0.4: -17.1 (-22.9 to -11.7)
+  R1-0.7, right and found, no like amount (27.2 %), beside R0-0.4: -6.1 (-8.8 to -3.2)
+  R1-1.2, squares right, no like amount (24.6 %), beside R0-0.4: -16.4 (-19.9 to -9.9)
+  R1-1.2, right and found, no like amount (24.6 %), beside R0-0.4: -5.4 (-8.0 to -2.7)
+  R2-0.4, squares right, R0 does not reach its 19.4 %, so both families at 13.9 %: -2.9 (-4.1 to -0.1)
+  R2-0.4, right and found, R0 does not reach its 19.4 %, so both families at 13.9 %: -1.0 (-1.4 to 1.0)
+  R2-0.7, squares right, R0 does not reach its 16.5 %, so both families at 13.9 %: -2.9 (-4.1 to -0.1)
+  R2-0.7, right and found, R0 does not reach its 16.5 %, so both families at 13.9 %: -1.0 (-1.4 to 1.0)
+  R2-1.2, squares right, at its own 12.8 %: -3.1 (-4.6 to -1.1)
+  R2-1.2, right and found, at its own 12.8 %: -0.9 (-1.5 to -0.1)
+  R2-0.7-seed-1, squares right, no like amount (16.4 %), beside R0-0.4: -1.0 (-3.3 to 1.1)
+  R2-0.7-seed-1, right and found, no like amount (16.4 %), beside R0-0.4: -0.3 (-1.2 to 0.9)
+  R2-0.7-seed-2, squares right, no like amount (16.6 %), beside R0-0.4: -0.7 (-2.9 to 1.6)
+  R2-0.7-seed-2, right and found, no like amount (16.6 %), beside R0-0.4: -0.2 (-1.0 to 1.0)
+  R2-0.7-cap-0.5, squares right, no like amount (16.1 %), beside R0-0.4: -0.3 (-2.6 to 1.6)
+  R2-0.7-cap-0.5, right and found, no like amount (16.1 %), beside R0-0.4: +0.0 (-0.8 to 1.1)
+  R2-0.7-by-day, squares right, no like amount (18.5 %), beside R0-0.4: -3.4 (-6.7 to 0.2)
+  R2-0.7-by-day, right and found, no like amount (18.5 %), beside R0-0.4: -0.4 (-1.8 to 1.3)
+MARKS
+  R2-0.7: England 3.1 passes, 400-700 13.4 passes, Scotland 37.6 FAILS, Wales 20.1 FAILS; the band overgrown: False
+  R2-0.7-seed-1: England 3.0 passes, 400-700 12.8 passes, Scotland 37.3 FAILS, Wales 20.2 FAILS; the band overgrown: False
+  R2-0.7-seed-2: England 3.1 passes, 400-700 13.6 passes, Scotland 37.8 FAILS, Wales 20.4 FAILS; the band overgrown: False
+  R2-0.7-cap-0.5: England 3.0 passes, 400-700 12.4 passes, Scotland 36.7 FAILS, Wales 19.5 FAILS; the band overgrown: False
+  R2-0.7-by-day: England 3.7 passes, 400-700 17.1 passes, Scotland 41.4 FAILS, Wales 23.6 FAILS; the band overgrown: True
+water under deep bogs, cm, last 1,000 years, middle of ground: year, growing season, June to August | bog of 0.1 m or more, growing season | empty, % of months
+  R0-0.4            all 15, 16 (15.7 to 16.3), 17 | 18 | 0.0; England 14, 16 (14.7 to 16.3), 16 | 18 | 0.0; Wales 15, 16 (15.0 to 16.1), 16 | 17 | 0.0; Scotland 15, 16 (15.7 to 16.5), 18 | 18 | 0.0
+  R0-0.7            all 16, 17 (16.5 to 17.2), 18 | 18 | 0.0; England 15, 16 (15.3 to 17.0), 17 | 18 | 0.0; Wales 15, 16 (15.7 to 16.8), 17 | 18 | 0.0; Scotland 16, 17 (16.6 to 17.4), 19 | 19 | 0.0
+  R0-1.2            all 17, 18 (18.0 to 18.6), 20 | 20 | 0.0; England 16, 18 (17.2 to 18.4), 20 | 19 | 0.0; Wales 16, 18 (17.1 to 18.1), 18 | 19 | 0.0; Scotland 17, 18 (18.0 to 18.7), 20 | 20 | 0.0
+  R1-0.4            all 16, 18 (17.6 to 18.4), 20 | 19 | 0.0; England 16, 18 (17.2 to 19.0), 20 | 19 | 0.0; Wales 16, 17 (15.9 to 17.3), 18 | 17 | 0.0; Scotland 16, 18 (17.6 to 18.6), 20 | 19 | 0.0
+  R1-0.7            all 17, 19 (18.9 to 20.0), 21 | 20 | 0.0; England 17, 19 (18.2 to 20.7), 21 | 21 | 0.0; Wales 17, 18 (17.0 to 18.0), 19 | 18 | 0.0; Scotland 18, 20 (19.0 to 20.4), 22 | 20 | 0.0
+  R1-1.2            all 19, 21 (20.9 to 22.2), 24 | 22 | 0.0; England 18, 21 (19.6 to 22.4), 23 | 23 | 0.0; Wales 18, 19 (18.9 to 19.6), 21 | 20 | 0.0; Scotland 20, 22 (21.3 to 22.8), 25 | 23 | 0.0
+  R2-0.4            all 15, 17 (16.3 to 16.8), 18 | 18 | 0.0; England 14, 16 (15.2 to 16.6), 17 | 17 | 0.0; Wales 15, 16 (15.2 to 16.6), 17 | 17 | 0.0; Scotland 15, 17 (16.4 to 17.0), 18 | 18 | 0.0
+  R2-0.7            all 16, 17 (17.2 to 17.8), 19 | 19 | 0.0; England 15, 16 (15.9 to 17.3), 18 | 18 | 0.0; Wales 16, 17 (16.0 to 17.1), 18 | 18 | 0.0; Scotland 16, 18 (17.3 to 18.0), 20 | 19 | 0.0
+  R2-1.2            all 18, 19 (18.9 to 19.9), 21 | 20 | 0.0; England 16, 18 (17.4 to 18.5), 19 | 19 | 0.0; Wales 17, 18 (17.6 to 18.4), 19 | 19 | 0.0; Scotland 18, 20 (19.2 to 20.1), 22 | 21 | 0.0
+  R2-0.7-seed-1     all 16, 18 (17.4 to 18.0), 20 | 19 | 0.0; England 15, 17 (16.1 to 17.6), 18 | 18 | 0.0; Wales 16, 17 (16.1 to 17.2), 18 | 18 | 0.0; Scotland 16, 18 (17.6 to 18.2), 20 | 19 | 0.0
+  R2-0.7-seed-2     all 16, 17 (17.1 to 17.7), 19 | 19 | 0.0; England 15, 16 (15.9 to 17.4), 18 | 18 | 0.0; Wales 16, 17 (16.1 to 17.1), 18 | 18 | 0.0; Scotland 16, 18 (17.3 to 18.0), 20 | 19 | 0.0
+  R2-0.7-cap-0.5    all 16, 17 (17.1 to 17.7), 19 | 19 | 0.0; England 15, 16 (15.8 to 17.3), 18 | 18 | 0.0; Wales 16, 17 (16.2 to 17.1), 18 | 18 | 0.0; Scotland 16, 18 (17.2 to 18.0), 20 | 19 | 0.0
+  R2-0.7-by-day     all 16, 18 (17.5 to 18.0), 20 | 19 | 0.0; England 15, 17 (16.1 to 17.7), 18 | 18 | 0.0; Wales 16, 17 (16.4 to 17.4), 18 | 18 | 0.0; Scotland 16, 18 (17.7 to 18.3), 20 | 19 | 0.0
+SCOTLAND, R2-0.7: deep bog where it is mapped and where it is not, by spare rain
+  100 to 700 mm, 887 squares: mapped 10 %, grown 15, R0 9; wrong and right ground: slope 0.0565 and 0.0446, yearly warmth 8.09 and 7.35, water, growing season, cm 19.6 and 18.6, leaving over and sideways and by the leak, mm 608 and 646, depth, m 0.946 and 0.883
+  700 to 1100 mm, 654 squares: mapped 31 %, grown 52, R0 33; wrong and right ground: slope 0.0882 and 0.0672, yearly warmth 8.27 and 8.05, water, growing season, cm 17.9 and 17.4, leaving over and sideways and by the leak, mm 923 and 893, depth, m 1.17 and 1.26
+  1100 to 1700 mm, 638 squares: mapped 31 %, grown 55, R0 46; wrong and right ground: slope 0.125 and 0.107, yearly warmth 8.07 and 7.87, water, growing season, cm 17.4 and 16.5, leaving over and sideways and by the leak, mm 1.33e+03 and 1.31e+03, depth, m 1.21 and 1.27
+  1700 to 9000 mm, 483 squares: mapped 28 %, grown 38, R0 33; wrong and right ground: slope 0.168 and 0.156, yearly warmth 7.8 and 7.47, water, growing season, cm 17.9 and 17.2, leaving over and sideways and by the leak, mm 1.91e+03 and 1.92e+03, depth, m 1.04 and 0.952
+  100 to 9000 mm, 2662 squares: mapped 23 %, grown 38, R0 28; wrong and right ground: slope 0.111 and 0.0947, yearly warmth 8.09 and 7.79, water, growing season, cm 17.9 and 17.2, leaving over and sideways and by the leak, mm 1.2e+03 and 1.2e+03, depth, m 1.13 and 1.15
+  by mean slope, mapped, grown, R0: 0 to 0.05 (464) 27, 36, 28, 0.05 to 0.1 (637) 22, 45, 31, 0.1 to 0.2 (857) 25, 45, 34, 0.2 to 0.3 (427) 21, 29, 22, 0.3 to 9 (304) 14, 15, 11

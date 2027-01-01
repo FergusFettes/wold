@@ -1,0 +1,7 @@
+Scotland, wrong less right deep bog of the judged arm, at like spare rain: slope +0.0178 (+0.0115 to +0.0219), yearly warmth +0.31 (+0.156 to +0.4), water, growing season, cm +0.717 (+0.39 to +0.943), leaving by any way, mm +18.2 (+7.97 to +25.5), depth of peat, m -0.02 (-0.0782 to +0.0323), way to a hollow, m -34 (-51.3 to -14.7)
+  England: of the deep bog R1-0.7 adds to R0, right % +23.2 (+16.4 to +30.3)
+  England: of the deep bog R2-0.7 adds to R0, right % +38.7 (+23.2 to +52.1)
+  Wales: of the deep bog R1-0.7 adds to R0, right % +3.61 (+1.34 to +5.51)
+  Wales: of the deep bog R2-0.7 adds to R0, right % +5.08 (+1.84 to +10.2)
+  Scotland: of the deep bog R1-0.7 adds to R0, right % +10.6 (+7.45 to +15.2)
+  Scotland: of the deep bog R2-0.7 adds to R0, right % +22.5 (+17.2 to +29)
