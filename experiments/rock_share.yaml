@@ -1,0 +1,78 @@
+issue: 18
+status: building
+decision: >
+  Keep the release rules. On hills without mapped drift, the borings give
+  no support for counting every tight patch in full. Fitting a partial
+  share brings Scottish hill cover near the mapped 44.50% but loses to
+  the wettest ground in all three seeds. Britain falls below 15.2%.
+run: >
+  uv run python experiments/rock_share.py IN STORE WAYS COUNTRIES LANDIS_FOLDER warm.npz seeds.npz
+inputs: >
+  Base 8800d10. Same files and hashes as blanket.yaml, including British
+  growth with FAO-56, the summer limit and the two side speeds. First
+  texture till and undug streams. Reuse the grown depths because only
+  the share assigned a floor changes after growth. The earlier replay
+  checked 250 fifths per seed. No new Norwegian observations.
+  Data originated from Cranfield University, Land Information System
+  LandIS Portal, Public Data 2026, Open Licence. NSIsite.build.jsonl and
+  AUGERsite.build.jsonl SHA256 prefixes cbd28462e184412 and 6470a27e03a8324.
+soil: >
+  As in hill_share, 326 pits and 5041 borings in England and Wales,
+  200 m and above without drift after removing recent deposits. Exclude
+  peat. Held means a pan, wet podzol or tight or wet subsoil by subgroup,
+  a sign of held water, not a measurement of leakage. Use survey slope.
+  Tight means rock cannot carry annual rain less sun evaporation at
+  that slope. Use 140 m to a stream as in peat_quarter because the
+  undug distances cover only the bog sample. Also try river lines.
+  In the overlap these disagree with undug on 1 and 3 of 15 pits,
+  14 and 129 of 254 borings respectively.
+bands: # degrees, other held fraction (n), tight held fraction (n), primary distance
+  3-5: "0.559 (837), 0.523 (417)"
+  6-10: "0.522 (1756), 0.591 (538)"
+  11-plus: "0.313 (1303), 0.337 (190)"
+  undug_overlap: >
+    Other and tight counts held in the same bands are 55/60 and 11/25,
+    42/73 and 9/23, 17/68 and 1/5. Clustered, with just four distinct
+    tight squares in the steepest band. No borings below three degrees.
+comparison: >
+  For each of 19 occupied 100 km blocks, fit logistic curves to pits
+  outside it and predict borings inside. Each boring counts once.
+  Brier is mean squared error, lower better. Override sets slope's
+  prediction to one on tight rock. Gain is slope error less joint error,
+  5th and 95th percentiles from 1000 paired draws of blocks.
+brier_columns: [constant, slope, slope_and_tight, override, gain_range, blocks_joint_wins]
+fixed_distance: [0.25425, 0.24412, 0.24608, 0.29595, [-0.00435, 0.00065], 10]
+river_lines: [0.25425, 0.24412, 0.24682, 0.35731, [-0.00488, -0.00105], 2]
+trial: >
+  Apply the joint curve fitted on all pits to each bare hill fifth.
+  Log odds are 0.28438 minus 3.83566 times tangent of slope plus
+  0.18929 if tight. With river lines the coefficients are 0.40313,
+  -4.12617, -0.02877. Both trials use actual undug distances for bogs.
+  Drift and low ground stay as in blanket. Neither fit uses peat labels.
+  Southern rows use deep peat and exclude the same 36 squares as blanket.
+  Lead is mapped share on predicted bog less mapped share on equal area
+  selected within the row by rain less Thornthwaite evaporation.
+columns: [mapped_percent, cover_percent, change_from_blanket_points, lead_points, change_in_lead_points]
+seeds: [0, 1, 2]
+fixed_distance_fit:
+  Britain: [17.22, [13.85, 14.06, 14.23], [-3.55, -3.52, -3.56], [6.50, 6.40, 6.12], [-1.57, -1.34, -1.39]]
+  Scotland: [38.27, [34.59, 35.11, 35.68], [-8.93, -8.84, -8.93], [4.29, 4.07, 4.01], [-1.11, -1.07, -0.88]]
+  Scottish hills: [44.50, [44.47, 45.15, 46.32], [-20.60, -20.39, -20.61], [-2.38, -2.77, -3.48], [-4.69, -4.81, -5.36]]
+  Scottish lowlands: [33.51, [27.03, 27.43, 27.55], [0, 0, 0], [11.36, 10.83, 10.95], [0, 0, 0]]
+  England: [2.70, [1.27, 1.27, 1.32], [-0.42, -0.43, -0.43], [14.49, 14.43, 14.19], [1.68, 1.59, 2.44]]
+  Wales: [3.51, [5.95, 5.88, 6.15], [-1.22, -1.20, -1.28], [-0.14, 0.60, -0.63], [-3.74, -3.46, -4.13]]
+  England and Wales: [2.82, [1.96, 1.95, 2.03], [-0.54, -0.54, -0.56], [7.68, 7.50, 7.91], [-3.47, -3.56, -2.15]]
+why: >
+  Scottish hill precision falls only from 54.97, 54.67, 54.21% to
+  54.81, 54.33, 53.77%. Reducing area lets the wettest rival concentrate
+  on better ground, from 52.66, 52.63, 52.33% to 57.19, 57.09, 57.26%.
+  Rain less sun evaporation and slope drainage already beat blanket by
+  2.12 to 2.38 points there and now win by 8.35, 8.76, 9.43. In Wales
+  they win by 9.44, 9.96, 9.69. The river-line fit also loses on Scottish
+  hills with 43.40, 44.10, 45.25% cover and leads -3.23, -3.01, -3.43.
+  No Scottish pits support transferring either fit.
+next: >
+  Test whether the slope rival picks out the missing Scottish hill bogs
+  at fixed area. Rank the existing grown fifths by spare rain after
+  slope drainage, keep the trial area in each nation and compare mapped
+  share with both rivals on the same building squares.
