@@ -1,0 +1,28 @@
+# The last whole search: does any set of wold's numbers meet all eight marks once old mudstone is loam and both nations are judged by one yardstick? Round 14
+read first: "both halves of the peat map have been looked at many times by now, in rounds 9 to 13 and by other sessions. The filter and the test half still catch a fit to the accidents of one half; they are no blind test. Label: building, not blind"
+run once: "pushed, then run. No mark, line or draw is changed after"
+draws: "the 810 of whole_last.yaml, and round 10's 30 sets at 60 single leaks and 2,048 leaks that vary by place. No new draw"
+loam: "old mudstone as loam, two_leaks.yaml's rule (kinds hard rock, and mudstone and coal rock). The sample's clay fifths are regrown in every draw, and in every set at its six leaks; all else is as saved. Soft clays keep clay"
+proof: "draws a0000, b0075, d0031 and set c0049 at 1.5 mm a day grown whole as loam: depth within 1 mm on every fifth, or nothing is judged"
+marks:
+  England: [1.4, 2.7, 6.0]  # adopted by the coordinator: hill_peat.yaml, exp/leak-rivals 950016e, soil map times what pits find, and a Britain never cut or drained
+  Wales: [0.9, 2.4, 4.7]
+  the rest: "Scotland, slope, thinning, place, water down and the derived dates mark as whole_dates.yaml"
+  halves: "each half of England and Wales by its own map's ratio to the whole, as before. That ratio and the mark for place still come from the England Peat Map, the one now held too high in the hills"
+judge: "joint score 14.2 or less on the filter half, then the test half, then whole and both halves of all the ground on seeds 0 to 2"
+all the ground: "the first three draws and the first three sets by the filter half, of those that pass both"
+if one passes: "nothing is frozen; told to the coordinator"
+beside it, never in it:  # deep peat by water to spare; no mark
+  curve: "deep peat by nation at under 400 mm to spare, 400 to 700, 1,000, 1,500, 2,000 and over, on building squares; printed for every draw with the sums"
+  tilt: "log of the share at 1,500 mm and up over that at 400 to 1,000, half a point added to each. The map's own range by drawing 50 km blocks again. England's map is too high in the hills, so its tilt is too steep if anything"
+  has the mapped shape: "told two ways. Tilt inside the map's 5 to 95 % in all three nations, with Scotland's sum in 20 to 35 %, for ground that is all bog is flat too; and every Scottish band over 400 mm within 1.5 times of the map, a GUESS"
+  what flattens it: "a plane through the first wave's inputs, with the sum of Scottish bog held; for a varying leak, its tilt less that of one leak in the same set with the same sum"
+  known before: "the coordinator's curves for d0031 and d0083, steeper than the map in all three nations"
+forecast:
+  proof: "holds: 97 %"
+  a draw of the 810 passes both halves: "5 %. Wales has 11 to 12 % with loam in the nearest, and the top is now 4.7"
+  a varying leak passes both halves: "12 %, where the mapped part drains rock and spares till"
+  any passes all the ground: "4 %"
+  nearest: "joint score 20 to 26 on the whole sample, nearly all of it Wales"
+  curve: "all three tilts and Scotland's sum: no draw, 85 %. Every Scottish band within 1.5 times: no draw, 75 %"
+  what flattens it: "most, the peat's own growth and rot (moss_level, old_rot) and how much warmth and thirst dry it; a varying leak flattens, by 0.1 to 0.4 at the same sum, as chance leaves tight spots on drier ground, yet not enough: 65 %"
