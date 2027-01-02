@@ -470,8 +470,8 @@ def normals(store, mode=None):
                 print(cover, label, seed, np.round(days, 2), np.round(cm, 2), flush=True)
 
 
-def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True, taper=False, retention=0.0, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False):
-    """Score Engine(snow='drifts' | 'drifts_wet') directly on the 195 build gauges."""
+def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True, taper=False, retention=0.0, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False, trial_rule="drifts_wet"):
+    """Score the snow engine directly on the 195 build gauges."""
 
     rows = {r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"}
     with np.load(path) as d:
@@ -530,7 +530,7 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True,
     def run_arm(snow, seed=0, relief=240.0, use_elev=True, use_lift=False, transfer=SNOW_TRANSFER):
         qs = {}
         for tbl in ("simple", "off"):
-            wet = snow == "drifts_wet"
+            wet = snow in ("drifts_wet", "drifts_spells")
             q, days_yr, bare_cm = snow_run(
                 clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev,
                 hill_lift=hl if use_lift else None, snow_transfer=transfer, taper=taper,
@@ -547,7 +547,7 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True,
     if trials is not None:
         for transfer, relief in trials:
             for seed in SEEDS:
-                r, dy, cm = run_arm("drifts_wet", seed, relief, transfer=transfer)
+                r, dy, cm = run_arm(trial_rule, seed, relief, transfer=transfer)
                 print(transfer, relief, seed, np.round(dy, 2), np.round(cm, 2), r, flush=True)
         return
     arms = [
