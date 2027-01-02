@@ -778,7 +778,7 @@ def _gone_on(make, at, end, block, path, cover):
 
 @pytest.mark.parametrize("peat", [False, True])
 @pytest.mark.parametrize("more", [{}, {"block": 5, "yearly_level": True}, {"worked": 7, "held": 2, "block": 2}, {"deep": "low"}])
-@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "retained"])
+@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined", "retained"])
 def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more, snow):
     from wold.sources.ground import ROCK_UNITS, SUPERFICIAL
 
@@ -926,6 +926,36 @@ def test_a_toy_model_lives_on_the_ground_by_the_contract_alone(ground):
     assert datasets.of_run(g, g.static()).elevation.dims == ("y", "x")
 
 
+def test_each_river_gives_its_own_flood_days(ground, monkeypatch, tmp_path):
+    from wold.rivernet import Net, lots
+
+    down = np.full(5, -1)
+    monkeypatch.setattr(exchange, "net", lambda *a: Net(down, *lots(down), np.zeros((5, 12)), np.zeros(5, bool)))
+    monkeypatch.setattr(exchange, "manifest_mark", lambda v: "x")
+    f = exchange.fetch().fields
+    names = ("water", "riverbank", "floodplain")
+    f |= {"bedrock_class": np.ones((2, 3)), "superficial_class": np.zeros((2, 3))}
+    monkeypatch.setattr(exchange, "fetch", lambda *a, **k: types.SimpleNamespace(fields=f))
+    kinds = [{"name": n, "wetness": 0.2, "treeless": n == "water", "flood_days": d, "scour": 0.0} for n, d in zip(names, (365.0, 2.0, 2.2), strict=True)]
+    monkeypatch.setattr(exchange, "load_manifest", lambda *a: {"bounds": [0, 0, 9000, 8000], "res": 1000, "classes": kinds})
+    monkeypatch.setattr(exchange, "square_floods", lambda lines, r, c, bare, plain: np.array([30.0, np.nan, 5.0, 1.0, np.nan]))
+    lines = tmp_path / "lines.npz"
+    np.savez(lines, cell=[0], down=[-1], area_km2=[0], flow=np.zeros((1, 12)))
+    off, on = (ground(1, rivers=lines, shore=False, **how) for how in ({}, {"river_floods": True}))
+    assert "river_floods" not in off._how and (off.slow["flood_days"] == np.float32([365, 2, 2.2])).all()
+    np.testing.assert_allclose(on.slow["flood_days"][on.at][:, 1:], [[30, 30], [2, 2.2], [5, 5], [1, 1], [2, 2.2]])
+    assert (on.slow["flood_days"][..., 0] == 365).all()
+    a, b = off.forcing(range(1)), on.forcing(range(1))
+    assert [k for k in a if not np.array_equal(a[k], b[k])] == ["flood_days"]
+    assert b.keys() - a.keys() == {"flood_days_apr_sep"}
+    summer = b["flood_days_apr_sep"]
+    assert (summer[..., 0] == 183).all()
+    np.testing.assert_allclose(summer[..., 1:], b["flood_days"][..., 1:] * 0.11)
+    np.testing.assert_array_equal(exchange.MapGround.again(on.settings(), weather=on.weather).slow["flood_days"], on.slow["flood_days"])
+    with pytest.raises(ValueError, match="give `rivers`"):
+        ground(1, river_floods=True)
+
+
 def test_missing_soil_maps_leave_weald_its_stand_ins(ground):
     fields = exchange.fetch().fields
     for share in (None, np.full((2, 3), np.nan)):
@@ -934,7 +964,7 @@ def test_missing_soil_maps_leave_weald_its_stand_ins(ground):
         assert {"gleyed", "creg_soil"}.isdisjoint(ground(1).slow)
 
 
-@pytest.mark.parametrize("snow", ["drifts", "drifts_wet", "drifts_bursts", "drifts_spells"])
+@pytest.mark.parametrize("snow", ["drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined"])
 def test_daily_snow_forcing_fields_and_omission_under_default(ground, snow):
     f = exchange.fetch().fields
     f["elevation"][:] = 400.0

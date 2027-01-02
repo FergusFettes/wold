@@ -44,7 +44,8 @@ from .history.grown import CENTURY, Grown, lasting, some
 from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .history.start import to_channel
-from .rivernet import net
+from .rivernet import net, square_floods
+from .rivers import P as RIVER_PARAMS
 from .settings import code, mark
 from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
@@ -56,6 +57,7 @@ from .sources.ground import (
     ROCK_UNITS,
     SUPERFICIAL,
     SUPERFICIAL_BASE,
+    bare_chalk,
 )
 from .sources.records import haduk_years
 from .store import fetch, is_remote, load_manifest
@@ -228,6 +230,9 @@ class MapGround:
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
     the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge. `gust_rise` and `gust_shelter` shape
     that 50-year gust as `rise` and `shelter` of storm.fifty_year_gust do (a frozen candidate stands in experiments/midas_gusts.yaml); without them the storm rule's own numbers.
+    `river_floods`, with `rivers`: bank and floodplain stand under water for the days a year that the largest river in their square is over its natural bank, by the bare chalk, runoff
+    and floodplain of its whole basin (rivers.flood_days, fitted on English gauges), in place of one number for every river. Squares whose river drains under 10 km2 keep that number.
+    Also gives April to September days separately as flood_days_apr_sep, using the same winter share for every river.
     `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century.
     `sweet`: a file with `sweet_share`, (ages, rows, columns) of the national map, at each `age`, years before 1950 (experiments/sweet_ground.py). Then `sweet_share`, by class: the
     share of its ground still at pH 5 or over, in that century, or today without `grown`; none of a bog, nor of water. It only tells the trees; `base_status` stays as it is.
@@ -250,7 +255,7 @@ class MapGround:
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, river_floods: bool = False, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
         bog_water = bog_water if bog_water is not None else rivers is not None
@@ -260,7 +265,9 @@ class MapGround:
             raise ValueError("`gust_rise` is a multiple of the wind map, above none")
         if not 0 <= gust_shelter <= 1:
             raise ValueError("`gust_shelter` is the shelter of hollows, a fraction between none and one")
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **engine}
+        if river_floods and rivers is None:
+            raise ValueError("`river_floods` are read off the river lines: give `rivers`")
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"river_floods": True} if river_floods else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -408,6 +415,8 @@ class MapGround:
         by_class = lambda k: np.broadcast_to([getattr(c, k) for c in self.classes], self.share.shape).astype("f4")  # noqa: E731
         self.slow = {"site_fraction": self.share, "soil_depth": np.nan_to_num(f["soil_depth[class]"]).astype("f4"), "base_status": np.nan_to_num(f["base_status[class]"], nan=0.5).astype("f4"),
                      "flood_days": by_class("flood_days"), "scour": by_class("scour"), "soil_maturity": np.full(land.shape, 1000, "f4"), "canopy_loss": np.zeros(land.shape, "f4")}
+        if river_floods:
+            self._flood(store, m, rivers)
         self.slow["soil_depth"][self.at] *= thinner
         self.rock_base = self.slow["base_status"][self.at]
         bog = np.broadcast_to(False, p.area.shape) if p.bog is None else p.bog
@@ -443,6 +452,25 @@ class MapGround:
         self.level_years = 1 if yearly_level else LEVEL_YEARS
         if self.parted:
             self._part_ground()
+        if river_floods:
+            summer = self.slow["flood_days"] * (1 - RIVER_PARAMS["flood_winter_share"])
+            for k, kind in enumerate(self.classes):
+                if kind.name == "water":
+                    summer[..., k] = MONTHS[3:9].sum()
+            self.slow["flood_days_apr_sep"] = summer
+
+    def _flood(self, store: str | Path, m: dict, rivers: Path) -> None:
+        """Give bank and floodplain the flood days of the largest river in their square, in place of the one number of their class. Its basin may reach past the window, so the whole map is read."""
+        whole = fetch(m["bounds"], "open", store, groups=("static", "habitat")).fields
+        ground = {k: whole[k] for k in ("bedrock_class", "superficial_class")}
+        chalk = np.where(np.isfinite(ground["bedrock_class"]), bare_chalk({k: np.nan_to_num(v).astype(int) for k, v in ground.items()}), np.nan)
+        with np.load(rivers) as z:
+            lines = {k: z[k] for k in ("cell", "down", "area_km2", "flow")}
+        plain = [c.name for c in self.classes].index("floodplain")
+        self.river_days = square_floods(lines, *self.squares, chalk, whole["site_fraction[class]"][..., plain])
+        told = np.isfinite(self.river_days)
+        for k in np.flatnonzero(np.isin([c.name for c in self.classes], FLOODED)):
+            self.slow["flood_days"][self.at[0][told], self.at[1][told], k] = self.river_days[told]
 
     def _mapped(self, p, on: np.ndarray, rivers: Path):
         """Today's mapped bog, `on` by square and class, as one flat piece of open bog a square, the ground that grown bog has."""

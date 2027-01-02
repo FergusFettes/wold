@@ -5,9 +5,9 @@
 | engine.water.SNOW_WET_CHANCE | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | measured | experiments/snow_days.yaml | own | in the code |
 | engine.water.SNOW_PERSIST | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | measured | experiments/snow_days.yaml | own | 0.77 |
 | engine.water.BURST_PERSIST | chance of repeating the wetness rank for drifts_bursts | prior | experiments/daily_weather.yaml | own | 0.25 |
-| engine.water.SPELL_SHAPE | gamma shape for drifts_spells selected on MIDAS build stations | fitted | experiments/rain_spells.yaml | own | 1.0 |
+| engine.water.SPELL_SHAPE | gamma shape for drifts_spells and drifts_joined selected on MIDAS build stations | fitted | experiments/rain_spells.yaml | own | 1.0 |
 | engine.water.BURST_SHAPE | gamma shape for drifts_bursts wet-day amounts before monthly normalisation | prior | experiments/daily_weather.yaml | own | 0.5 |
-| engine.water.SNOW_WET_PERSIST | chance of repeating yesterday wetness rank within a month for drifts_wet and drifts_spells | prior | experiments/snow_drifts.yaml | own | 0.5 |
+| engine.water.SNOW_WET_PERSIST | chance of repeating yesterday wetness rank within a month for drifts_wet and drifts_spells, also across months for drifts_joined | prior | experiments/snow_drifts.yaml | own | 0.5 |
 | engine.water.SNOW_LEAST_MM | minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3) | prior | experiments/snow_days.yaml | own | 1.0 |
 | engine.water.SNOW_SHELTER | fraction of ground in sheltered hollows collecting wind-blown snow | prior | experiments/snow_drifts.yaml | own | 0.25 |
 | engine.water.SNOW_TRANSFER | fraction of fresh snowfall moved from open exposed ground to hollows at full exposure | prior | experiments/snow_drifts.yaml | own | 0.6 |
@@ -78,6 +78,8 @@
 | engine.core.PIECES | pieces of work a thread; changes no result | prior | own | none | 8 |
 | engine.core.ALONE | places that one thread works by itself; changes no result | prior | own | none | 64 |
 | engine.core.EMPTY_MM | mm over a floor that count as none | prior | own | none | 1e-06 |
+| rivernet.FLOOD_KM2 | km2, the least basin whose flood days are told; the least gauge behind the rule drains 10.5 | prior | checks/data/flood_basins.csv | none | 10.0 |
+| rivernet.KNOWN | least share of a basin whose ground must be on the map | prior | own | none | 0.9 |
 | rivernet.PASSES | a square whose largest stream drains so many times the land the net gives it is one the net misses | prior | own | none | 2.0 |
 | exchange.ROOTED_M | m of soil that holds water for trees | prior | weald | none | 1.5 |
 | history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | data | in the code |

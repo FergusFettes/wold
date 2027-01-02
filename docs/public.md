@@ -96,6 +96,9 @@ Options after the box are given by name. By place they still work, with a warnin
 With `rivers`, today's mapped bog keeps the water of open bog whatever stands on it, and what any bog sheds, mapped or grown, goes to its stream (`bog_water`). `bog_water=False` is as before, and settings kept from an
 older run still give that run. Without `rivers` trees meet mapped bog as dry ground. What a tree does to a bog's water is not told.
 
+With `rivers`, `river_floods=True` gives bank and floodplain the flood days of the largest river in their square, from the bare chalk, runoff and floodplain of its whole basin, in place of one number for every river. Off by
+default. Squares whose river drains under 10 km² keep that number. The extra class field `flood_days_apr_sep` gives mean days per year in April to September. It takes 11% of annual days even on small rivers. Permanent water gets all 183 days. The fixed share badly understates some long floods (`experiments/summer_floods.yaml`).
+
 ### A model of your own
 
 Anything that grows can stand on this ground: ask for some years, live through them, hand back how much of each kind of ground is under leaves. The next years' water is worked under that.

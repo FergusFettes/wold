@@ -290,13 +290,13 @@ rules:
     read: source
     how: 'an option. The limits are ForClim''s, laid on days. The spread and the rain are measured at stations; nothing is fitted to snow (experiments/snow_days.yaml)'
   snow on exposed ground and in hollows:
-    code: [engine.water.snow_patches, engine.water.snow_step, engine.water.snow_days_weather, engine.water.snow_exposure]
+    code: [engine.water._rain_melt, engine.water.snow_patches, engine.water.snow_step, engine.water.drift_weather, engine.water._snow_draw, engine.water.snow_days_weather, engine.water.snow_exposure]
     equation: 'Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Scale wind exposure from (1 + gust_height z) max(1 + hill_shear hill_lift, 0) between flat-ground 200 and 400 m bounds (reducing to the elevation ramp when hill_lift is zero or absent). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover; snow_patches also supports an experimental exposed-ground extra-thaw multiplier. Count snow-lying days on the exposed patch (>= 1 mm water).'
     status: prior
     cite: experiments/snow_drifts.yaml
     read: own
-    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet", plus snow="drifts_bursts" and snow="drifts_spells" with independent gamma weights on wet days (off by default); release default remains snow="month_mean". Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); using negative lift for valley shelter is our extension. Multiplying the two factors may count height twice. Area split, default transfer, relief, wet-day persistence and flat-ground exposure bounds are priors. The snow_daylight prior multiplies both melt rates by mid-month daylight hours (sources.climate.day_length) divided by 12. The snow_drift_melt multiplier speeds thaw in hollows until both patches have equal snow water. The alternative snow_spare_thaw uses only the unused ordinary melt on exposed ground, scaled by the ratio of open to sheltered area and capped at one extra hollow melt rate. Both this cap and doubling the rate are sensitivity priors (experiments/snow_build.yaml). The optional snow_retention holds liquid melt separately on each patch up to a fraction of remaining solid snow water, without refreezing. The 5% trial is a prior. The optional snow_taper reduces transfer linearly from full at freezing to zero at the rain threshold, a prior for sticky wet snow. The snow_transfer setting scales the share moved at full exposure. The optional 0.7 transfer is fitted on build snow cover (experiments/snow_build.yaml).'
-    numbers: {31: longest month length in days, 29: leap-year February length, 12: months in a year, 4: leap-year cycle}
+    how: 'Opt-in engine rules snow="drifts" and snow="drifts_wet", plus snow="drifts_bursts" and snow="drifts_spells" with independent gamma weights on wet days (off by default); release default remains snow="month_mean". The drifts_joined option uses the same exponential weights as drifts_spells and extends the same wetness rank repeat probability across month ends (experiments/snow_build.yaml). Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); using negative lift for valley shelter is our extension. Multiplying the two factors may count height twice. Area split, default transfer, relief, wet-day persistence and flat-ground exposure bounds are priors. The snow_rain_heat prior lets liquid rain at air temperature cool to freezing on each patch. It may double count heat implicit in the degree-day rate. The snow_daylight prior multiplies both melt rates by mid-month daylight hours (sources.climate.day_length) divided by 12. The snow_drift_melt multiplier speeds thaw in hollows until both patches have equal snow water. The alternative snow_spare_thaw uses only the unused ordinary melt on exposed ground, scaled by the ratio of open to sheltered area and capped at one extra hollow melt rate. Both this cap and doubling the rate are sensitivity priors (experiments/snow_build.yaml). The optional snow_retention holds liquid melt separately on each patch up to a fraction of remaining solid snow water, without refreezing. The 5% trial is a prior. The optional snow_taper reduces transfer linearly from full at freezing to zero at the rain threshold, a prior for sticky wet snow. The snow_transfer setting scales the share moved at full exposure. The optional 0.7 transfer is fitted on build snow cover (experiments/snow_build.yaml).'
+    numbers: {4.18: approximate specific heat of water in kJ/kg/K, 334: approximate latent heat of fusion in kJ/kg, 31: longest month length in days, 29: leap-year February length, 12: months in a year, 4: leap-year cycle}
   worse years than recorded:
     code: [engine.weather.severity, engine.weather._curve, engine.weather.stretch]
     equation: 'a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record''s L-moments'
@@ -929,7 +929,7 @@ rules:
     status: adapted
     cite: "weald's ground contract"
     read: source
-    numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
+    numbers: {9: 'end of September for April to September flood days', 5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
     how: 'ground for a tree model over a window of the national map'
   water of mapped bog and its stream:
     code: [exchange.MapGround._mapped, exchange.MapGround._give_way, exchange.MapGround._land, exchange.MapGround._stream]
@@ -955,6 +955,14 @@ rules:
     read: none
     numbers: {2: 'half on each side', 11: 'seed', 0.05: 'degrees of margin when the maps are read', 4326: 'longitude and latitude', 0.5: 'half land, half water', 1.0: 'all land'}
     how: 'a guess by name, in a store of its own that is not passed on'
+  flood days of the river in a square:
+    code: [rivernet._down_all, rivernet.square_floods, exchange.MapGround._flood]
+    equation: 'flood_days of bank and floodplain = rivers.flood_days(bare chalk, runoff, floodplain share), each the mean over the whole basin of the largest river in the square'
+    status: measured
+    cite: experiments/river_floods_ground.yaml
+    read: own
+    numbers: {12: months, 1000: 'm across a square; mm in a m'}
+    how: 'off by default (river_floods). Squares whose river drains under FLOOD_KM2, or whose basin is not on the map, keep the one number of their class. April to September takes 1 minus flood_winter_share of annual days on land. The rule was fitted on English gauges and is lent to Scotland and Wales'
   water handed down the river:
     code: [engine.core.Engine._rounds, engine.core._pool, rivernet.lots, rivernet.feeders, rivernet.pieces, rivernet._beside, rivernet.net]
     equation: 'what a square may take in a month = what those above it had, less what they took, plus what they gave, over its own land'
@@ -1290,9 +1298,9 @@ tables:     # lookup tables and single constants in the modules
   engine.water.SNOW_WET_CHANCE: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations'}
   engine.water.SNOW_PERSIST: {status: measured, read: own, cite: experiments/snow_days.yaml, what: 'AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations'}
   engine.water.BURST_PERSIST: {status: prior, read: own, cite: experiments/daily_weather.yaml, what: 'chance of repeating the wetness rank for drifts_bursts'}
-  engine.water.SPELL_SHAPE: {status: fitted, read: own, cite: experiments/rain_spells.yaml, what: 'gamma shape for drifts_spells selected on MIDAS build stations'}
+  engine.water.SPELL_SHAPE: {status: fitted, read: own, cite: experiments/rain_spells.yaml, what: 'gamma shape for drifts_spells and drifts_joined selected on MIDAS build stations'}
   engine.water.BURST_SHAPE: {status: prior, read: own, cite: experiments/daily_weather.yaml, what: 'gamma shape for drifts_bursts wet-day amounts before monthly normalisation'}
-  engine.water.SNOW_WET_PERSIST: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'chance of repeating yesterday wetness rank within a month for drifts_wet and drifts_spells'}
+  engine.water.SNOW_WET_PERSIST: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'chance of repeating yesterday wetness rank within a month for drifts_wet and drifts_spells, also across months for drifts_joined'}
   engine.water.SNOW_LEAST_MM: {status: prior, read: own, cite: experiments/snow_days.yaml, what: 'minimum exposed snow water equivalent (mm) counted as a snow-lying day (~1 cm at 120 kg/m3)'}
   engine.water.SNOW_SHELTER: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'fraction of ground in sheltered hollows collecting wind-blown snow'}
   engine.water.SNOW_TRANSFER: {status: prior, read: own, cite: experiments/snow_drifts.yaml, what: 'fraction of fresh snowfall moved from open exposed ground to hollows at full exposure'}
@@ -1368,6 +1376,8 @@ tables:     # lookup tables and single constants in the modules
   engine.core.PIECES: {status: prior, cite: own, what: 'pieces of work a thread; changes no result'}
   engine.core.ALONE: {status: prior, cite: own, what: 'places that one thread works by itself; changes no result'}
   engine.core.EMPTY_MM: {status: prior, cite: own, what: 'mm over a floor that count as none'}
+  rivernet.FLOOD_KM2: {status: prior, cite: checks/data/flood_basins.csv, what: 'km2, the least basin whose flood days are told; the least gauge behind the rule drains 10.5'}
+  rivernet.KNOWN: {status: prior, cite: own, what: 'least share of a basin whose ground must be on the map'}
   rivernet.PASSES: {status: prior, cite: own, what: 'a square whose largest stream drains so many times the land the net gives it is one the net misses'}
   exchange.ROOTED_M: {status: prior, cite: weald, what: 'm of soil that holds water for trees'}
   history.sea.KYR: {status: published, read: data, cite: 'Scourse et al. 2024', what: 'thousands of years before 1950 of the sea levels'}

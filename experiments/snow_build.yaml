@@ -561,3 +561,321 @@ daylight_thaw:
     budget. This should release water earlier in wet mild spells without
     changing dry days. Check the same five gauges, medians and snow
     panels on all three draws.
+
+rain_heat:
+  status: building
+  code: 818e04f
+  run: |
+    Run rain_heat, heat_rivers and no_heat_rivers as above on one thread.
+    Same wet_70, seeds 0, 1, 2 and panels as above. Subtract the original
+    wet_70 grid and station scores and the rerun river control.
+    The earlier daylight trial used the build export with here, the flat
+    Britain 1 km cell indices matching the elevation and climate columns.
+    Both basin writers now retain those indices. For that trial the old
+    TWICE routing gave mixed cold changes against ordinary thaw.
+  change: |
+    On both patches add liquid precipitation in mm times positive air
+    temperature times 4.18 / 334 to the day's melt allowance. This assumes
+    rain reaches snow at air temperature and cools to freezing. The effect
+    may already be partly in the degree-day rate. Dry days are unchanged.
+  grid:
+    ratios: [[0.8460, 0.8671, 1.1922], [0.8501, 0.8567, 1.1834], [0.8837, 0.8641, 1.1243]]
+    high_minus_wet_70: [-0.0180, -0.0176, -0.0125]
+    omit_one_square_range: [[0.8218, 0.8952], [0.7924, 0.9301], [1.0397, 1.2111]]
+  stations:
+    uplands_days: [14.15, 15.26, 14.85]
+    uplands_cm: [4.51, 5.17, 4.94]
+    uplands_cm_minus_wet_70: [0, -0.02, -0.02]
+    glens_days: [16.49, 15.69, 18.06]
+    glens_cm: [8.90, 9.36, 10.83]
+    south_days: [4.72, 4.24, 4.95]
+    south_cm: [2.94, 3.50, 3.22]
+  rivers:
+    WAITS:
+      all: [1.26436, 1.26102, 1.26089]
+      all_minus_monthly: [0.00698, 0.00364, 0.00351]
+      all_minus_wet_70: [1.0e-05, -3.0e-05, -0.00065]
+      cold: [1.25946, 1.2554, 1.2539]
+      cold_minus_monthly: [0.01346, 0.00941, 0.0079]
+      cold_minus_wet_70: [0.0017, -0.00158, 0.00139]
+    TWICE:
+      all: [1.24215, 1.23713, 1.23661]
+      all_minus_monthly: [0.00229, -0.00273, -0.00325]
+      all_minus_wet_70: [-2.0e-05, -0.00076, -0.00185]
+      cold: [1.24387, 1.25725, 1.24882]
+      cold_minus_monthly: [-0.02803, -0.01465, -0.02309]
+      cold_minus_wet_70: [-0.00168, -0.00074, 0.00196]
+    WAITS_error_minus_wet_70:
+      "2002": [-0.00083, -0.00113, -0.001]
+      "3006": [-0.00351, -0.00429, -0.00377]
+      "7001": [-0.00488, -0.00581, -0.00556]
+      "7002": [0.00421, 0.00466, 0.00476]
+      "7005": [0.00023, 0.0005, 0.00031]
+      "7006": [0.00026, 0.00059, 0.0003]
+      "7008": [0.00116, 0.00147, 0.00142]
+      "11001": [0.00068, 0.00089, 0.00084]
+      "11002": [0.00102, 0.00131, 0.00126]
+      "11003": [0.00144, 0.00184, 0.00181]
+      "11006": [0.00307, 0.0036, 0.00372]
+      "13004": [0.0024, 0.00289, 0.00291]
+      "13009": [0.00159, 0.00189, 0.00182]
+      "13012": [-0.0052, -0.00605, -0.0057]
+      "16003": [-0.00289, -0.00349, -0.00331]
+      "18008": [-0.00428, -0.0051, -0.00484]
+      "27024": [0.00083, 0.00127, 0.00118]
+      "27047": [-0.0016, -0.00202, -0.00199]
+      "27096": [-0.00079, -0.0012, -0.0011]
+      "85003": [-0.00522, -0.00638, -0.00591]
+    WAITS_winter_change_as_percent_of_monthly_minus_wet_70:
+      "2002": [0.03426, 0.04816, 0.04494]
+      "7002": [0.1622, 0.18079, 0.18917]
+      "16003": [0.12559, 0.15125, 0.15008]
+      "27047": [0.07412, 0.09482, 0.09835]
+      "27096": [0.04377, 0.06763, 0.06409]
+  cost: One CPU thread per run, about 30 s for snow and 90 s each for the two river runs.
+  decision: |
+    Keep off. All grid bands pass even dropping any one square. Upland
+    station depth remains well below 7.28 cm. Against ordinary wet_70,
+    winter flow rose at all five flagged gauges. Four improved but 7002
+    worsened. Nine of the 20 cold gauges improved on all seeds and eleven
+    worsened on all seeds. The cold median changed direction between seeds.
+    Against monthly snow both current medians worsened every time. Under
+    older routing the cold median improved every time and all gauges were
+    mixed. Grid and engine water checks passed at 1e-7.
+  next: |
+    Cross the existing drifts_spells wet-day weights with 60% and 70%
+    transfer and ordinary melt. Compare both river medians, the five
+    gauges, grid and station depth against wet_70 and monthly snow.
+    A change in how much falls during each cold spell could change
+    storage where extra melt alone divided the gauges.
+
+joined_spells:
+  status: building
+  code: ed43d2a
+  question: |
+    Does putting more of a month's rain on a few wet days restore depth
+    without spoiling rivers? Does continuing wet spells across month ends
+    help? Use the original marks and no change to melt or routing.
+  change: |
+    Reset is drifts_spells (exponential weights on wet days, fitted on
+    build stations in rain_spells.yaml). Joined is drifts_joined. On day
+    one it gives yesterday's wetness rank the same 50% chance of carrying
+    over as on other days. The temperature still sets the wet threshold.
+    Amounts still sum to the prescribed monthly total. On restart replay
+    the preceding stream back to the last fresh rank. No new saved field.
+  run: |
+    Same inputs and panels as above. Run snow_build.py BUILD with weighted
+    and joined, then weighted_rivers and joined_rivers each with 0.6 and
+    0.7 as the last argument. Height only, relief 240 mm. Seeds 0, 1, 2
+    in order. Compare the wet controls printed above at their precision.
+    Run rain_spells.py BUILD/midas-build/midas joined for transitions.
+    The first two years of seed 0 changed nine months of rain fractions
+    without changing temperatures. Monthly fraction sums held to 3e-16.
+  transitions:
+    method: |
+      Same 19 stations and 4,284 adjacent complete month pairs as
+      rain_spells.yaml. Pool days across stations, counting at least
+      1 mm as wet. Divide wet pairs by pairs starting wet, separately
+      across month ends and inside complete months. Shared weather
+      draws and overlapping months preclude treating pairs as independent.
+    observed_join_inside: [0.67199, 0.68037]
+    reset_join: [0.48398, 0.40720, 0.49208]
+    joined_join: [0.62373, 0.57064, 0.63857]
+    change_join: [0.13975, 0.16344, 0.14649]
+    change_absolute_join_error_omit_each_200km_northing_band: [-0.16701, -0.13250]
+    reset_inside: [0.63488, 0.63623, 0.63150]
+    joined_inside: [0.63300, 0.63600, 0.63037]
+    longest_wet_run_error_change_days: [-0.03910, -0.01253, 0.02078]
+    peak_error_change_mm: [-0.08247, 0.07857, -0.17732]
+  grid:
+    reset_60: [[0.7965, 0.8423, 1.2073], [0.7632, 0.8233, 1.2100], [0.8348, 0.8431, 1.1496]]
+    reset_70: [[0.7965, 0.8141, 1.1272], [0.7632, 0.7884, 1.1332], [0.8348, 0.8112, 1.0741]]
+    joined_60: [[0.8022, 0.8379, 1.1976], [0.7488, 0.8320, 1.2238], [0.8264, 0.8367, 1.1331]]
+    joined_70: [[0.8022, 0.8077, 1.1162], [0.7488, 0.7954, 1.1449], [0.8264, 0.8080, 1.0565]]
+    high_reset_60_minus_wet_60: [-0.0666, -0.0608, -0.0588]
+    high_reset_70_minus_wet_70: [-0.0830, -0.0678, -0.0627]
+    high_joined_minus_reset_60: [-0.0097, 0.0138, -0.0165]
+    high_joined_minus_reset_70: [-0.0110, 0.0117, -0.0176]
+    omit_one_square_range_both_transfers:
+      reset: [[0.7444, 0.8541], [0.7462, 0.9093], [0.9901, 1.2305]]
+      joined: [[0.7282, 0.8489], [0.7496, 0.9041], [0.9710, 1.2469]]
+  stations:
+    columns: Each pair gives days then cm on covered days, same observed values as above.
+    uplands_reset_60: [[14.68, 15.87, 14.52], [6.57, 6.87, 7.29]]
+    uplands_reset_70: [[13.43, 14.17, 13.34], [5.96, 6.22, 6.75]]
+    uplands_joined_60: [[14.73, 16.43, 14.23], [6.47, 6.71, 7.53]]
+    uplands_joined_70: [[13.52, 14.96, 13.26], [5.95, 6.16, 6.86]]
+    uplands_reset_60_minus_wet_60: [[-1.28, -1.22, -1.42], [1.77, 0.96, 1.75]]
+    uplands_reset_70_minus_wet_70: [[-0.89, -1.09, -1.65], [1.45, 1.03, 1.79]]
+    glens_reset_both: [[17.02, 14.28, 16.33], [8.51, 11.48, 12.31]]
+    glens_joined_both: [[16.57, 14.40, 15.97], [8.76, 11.26, 13.60]]
+    south_reset_both: [[4.34, 4.10, 4.42], [3.36, 4.58, 4.75]]
+    south_joined_both: [[4.45, 3.96, 4.50], [3.35, 4.85, 4.88]]
+  rivers:
+    reset_60:
+      TWICE_all: [1.24487, 1.23965, 1.23986]
+      TWICE_all_minus_monthly: [0.005, -0.00022, -0.0]
+      TWICE_cold: [1.25024, 1.2602, 1.26214]
+      TWICE_cold_minus_monthly: [-0.02167, -0.0117, -0.00976]
+      WAITS_all: [1.26455, 1.26115, 1.26046]
+      WAITS_all_minus_monthly: [0.00717, 0.00377, 0.00308]
+      WAITS_cold: [1.26311, 1.24928, 1.24692]
+      WAITS_cold_minus_monthly: [0.01711, 0.00329, 0.00093]
+      WAITS_cold_minus_wet_60: [0.00248, -0.00198, -0.00721]
+      WAITS_cold_improved: [14, 14, 14]
+      WAITS_within_1_5: [148, 149, 149]
+      WAITS_minus_monthly_by_gauge:
+        "2002": [0.0263, 0.03158, 0.02814]
+        "3006": [-0.04228, -0.02357, -0.02457]
+        "7001": [-0.11911, -0.06182, -0.07095]
+        "7002": [0.08423, 0.03682, 0.0451]
+        "7005": [-0.02903, -0.02708, -0.02174]
+        "7006": [-0.03288, -0.0317, -0.02425]
+        "7008": [-0.04026, -0.05375, -0.05013]
+        "11001": [-0.03559, -0.04211, -0.03878]
+        "11002": [-0.04675, -0.0615, -0.05547]
+        "11003": [-0.06144, -0.08587, -0.07689]
+        "11006": [-0.10362, -0.16025, -0.14542]
+        "13004": [0.01177, -0.01893, -0.01355]
+        "13009": [-0.03206, -0.05051, -0.04659]
+        "13012": [-0.15334, -0.08846, -0.09879]
+        "16003": [0.0184, 0.03534, 0.0354]
+        "18008": [-0.01987, 0.00306, 0.00325]
+        "27024": [-0.03206, -0.03785, -0.03433]
+        "27047": [0.03945, 0.05014, 0.04886]
+        "27096": [0.02549, 0.03152, 0.02915]
+        "85003": [-0.04288, -0.01633, -0.01573]
+    joined_60:
+      TWICE_all: [1.24409, 1.23986, 1.23986]
+      TWICE_all_minus_monthly: [0.00422, 0.0, 0.0]
+      TWICE_all_minus_reset: [-0.00078, 0.00022, 0.0]
+      TWICE_cold: [1.25064, 1.25771, 1.25686]
+      TWICE_cold_minus_monthly: [-0.02126, -0.01419, -0.01504]
+      TWICE_cold_minus_reset: [0.0004, -0.00249, -0.00528]
+      WAITS_all: [1.2658, 1.26117, 1.26094]
+      WAITS_all_minus_monthly: [0.00842, 0.00379, 0.00356]
+      WAITS_all_minus_reset: [0.00125, 1.0e-05, 0.00049]
+      WAITS_cold: [1.26332, 1.24915, 1.24719]
+      WAITS_cold_minus_monthly: [0.01732, 0.00316, 0.0012]
+      WAITS_cold_minus_reset: [0.00021, -0.00013, 0.00027]
+      WAITS_cold_minus_wet_60: [0.00269, -0.00211, -0.00694]
+      WAITS_cold_improved: [14, 14, 14]
+      WAITS_within_1_5: [148, 149, 149]
+      WAITS_minus_monthly_by_gauge:
+        "2002": [0.02261, 0.03146, 0.02634]
+        "3006": [-0.04492, -0.02519, -0.02702]
+        "7001": [-0.12228, -0.06542, -0.0744]
+        "7002": [0.08833, 0.03964, 0.04845]
+        "7005": [-0.02291, -0.02722, -0.01926]
+        "7006": [-0.02581, -0.0319, -0.02148]
+        "7008": [-0.03667, -0.05326, -0.0478]
+        "11001": [-0.03172, -0.04175, -0.03645]
+        "11002": [-0.04207, -0.06087, -0.05298]
+        "11003": [-0.05589, -0.08489, -0.07418]
+        "11006": [-0.09737, -0.1579, -0.14188]
+        "13004": [0.01526, -0.01748, -0.0109]
+        "13009": [-0.0289, -0.04989, -0.0447]
+        "13012": [-0.15524, -0.09178, -0.1029]
+        "16003": [0.01507, 0.03431, 0.03333]
+        "18008": [-0.02275, 0.00132, 0.00043]
+        "27024": [-0.02831, -0.03766, -0.03232]
+        "27047": [0.03576, 0.05, 0.04715]
+        "27096": [0.02244, 0.03139, 0.02745]
+        "85003": [-0.04564, -0.01859, -0.01932]
+    reset_70:
+      TWICE_all: [1.24116, 1.23695, 1.23795]
+      TWICE_all_minus_monthly: [0.0013, -0.00292, -0.00191]
+      TWICE_cold: [1.24616, 1.25922, 1.26429]
+      TWICE_cold_minus_monthly: [-0.02574, -0.01268, -0.00762]
+      WAITS_all: [1.26446, 1.26131, 1.26038]
+      WAITS_all_minus_monthly: [0.00708, 0.00394, 0.003]
+      WAITS_all_minus_wet_70: [0.00011, 0.00027, -0.00116]
+      WAITS_cold: [1.26028, 1.25453, 1.25202]
+      WAITS_cold_minus_monthly: [0.01428, 0.00854, 0.00603]
+      WAITS_cold_minus_wet_70: [0.00252, -0.00245, -0.00049]
+      WAITS_cold_improved: [14, 14, 14]
+      WAITS_within_1_5: [148, 149, 149]
+      WAITS_minus_monthly_by_gauge:
+        "2002": [0.0295, 0.03535, 0.03186]
+        "3006": [-0.03991, -0.02122, -0.02208]
+        "7001": [-0.11002, -0.05174, -0.06069]
+        "7002": [0.07536, 0.02733, 0.03534]
+        "7005": [-0.03186, -0.03226, -0.02665]
+        "7006": [-0.03614, -0.03807, -0.02982]
+        "7008": [-0.04705, -0.06162, -0.0581]
+        "11001": [-0.04105, -0.0492, -0.0457]
+        "11002": [-0.05494, -0.07204, -0.06581]
+        "11003": [-0.07307, -0.10064, -0.09147]
+        "11006": [-0.12631, -0.1866, -0.17143]
+        "13004": [0.00405, -0.02741, -0.02234]
+        "13009": [-0.0394, -0.05808, -0.0537]
+        "13012": [-0.14577, -0.08054, -0.09038]
+        "16003": [0.02304, 0.04018, 0.04004]
+        "18008": [-0.01614, 0.00666, 0.00671]
+        "27024": [-0.03626, -0.04413, -0.04084]
+        "27047": [0.04441, 0.05686, 0.05534]
+        "27096": [0.02896, 0.03671, 0.03456]
+        "85003": [-0.03979, -0.0136, -0.01288]
+    joined_70:
+      TWICE_all: [1.24073, 1.23695, 1.23673]
+      TWICE_all_minus_monthly: [0.00087, -0.00291, -0.00314]
+      TWICE_all_minus_reset: [-0.00043, 0.0, -0.00123]
+      TWICE_cold: [1.24873, 1.25971, 1.26132]
+      TWICE_cold_minus_monthly: [-0.02317, -0.0122, -0.01059]
+      TWICE_cold_minus_reset: [0.00257, 0.00049, -0.00297]
+      WAITS_all: [1.26571, 1.26127, 1.26106]
+      WAITS_all_minus_monthly: [0.00833, 0.00389, 0.00368]
+      WAITS_all_minus_reset: [0.00126, -5.0e-05, 0.00068]
+      WAITS_all_minus_wet_70: [0.00136, 0.00023, -0.00048]
+      WAITS_cold: [1.26044, 1.25437, 1.25031]
+      WAITS_cold_minus_monthly: [0.01445, 0.00837, 0.00432]
+      WAITS_cold_minus_reset: [0.00016, -0.00016, -0.00171]
+      WAITS_cold_minus_wet_70: [0.00268, -0.00261, -0.0022]
+      WAITS_cold_improved: [14, 14, 14]
+      WAITS_within_1_5: [148, 149, 149]
+      WAITS_minus_monthly_by_gauge:
+        "2002": [0.02585, 0.0352, 0.03009]
+        "3006": [-0.04265, -0.02291, -0.02467]
+        "7001": [-0.11311, -0.05526, -0.06382]
+        "7002": [0.07934, 0.03004, 0.03843]
+        "7005": [-0.02556, -0.03228, -0.02403]
+        "7006": [-0.02881, -0.03809, -0.02665]
+        "7008": [-0.04345, -0.06109, -0.05584]
+        "11001": [-0.03723, -0.04881, -0.0433]
+        "11002": [-0.05033, -0.07138, -0.06322]
+        "11003": [-0.06763, -0.09964, -0.08861]
+        "11006": [-0.12032, -0.18425, -0.16753]
+        "13004": [0.00764, -0.02605, -0.0199]
+        "13009": [-0.0362, -0.05731, -0.05216]
+        "13012": [-0.14738, -0.08353, -0.0941]
+        "16003": [0.0197, 0.03905, 0.03809]
+        "18008": [-0.01892, 0.00488, 0.00397]
+        "27024": [-0.0325, -0.04396, -0.03875]
+        "27047": [0.0409, 0.05669, 0.05368]
+        "27096": [0.02595, 0.03659, 0.03277]
+        "85003": [-0.04256, -0.01583, -0.01649]
+  cost: |
+    One thread per run. Grid and stations took 20 to 23 seconds per rule.
+    River runs took 93 to 146 seconds per rule and transfer on this host.
+  decision: |
+    Keep off. At 60% transfer, exponential weights bring the whole
+    grid inside the marks and station depths closer to 7.28 cm, but
+    cost another 1.22 to 1.42 upland station days against wet_60.
+    Reset can still miss low down when omitting a square. Joining
+    improves wet transitions at month ends but misses the lowland
+    mark even on the full grid for seed 1. Neither variant consistently
+    improves longest wet spells or peaks over the other.
+    Under WAITS, 14 of the 20 cold gauges improve individually in every
+    run against monthly snow. All five previously flagged gauges worsen
+    each time. The median error factors for both the cold 20 and all
+    195 rise in all 12 comparisons. Under TWICE the cold median always
+    improves but the full panel does not consistently improve. Grid
+    and engine water checks passed at 1e-7. No claim on held-out snow,
+    deer or observed sequences of river flows.
+  next: |
+    Test the 60% reset rule with terrain shelter in the river engine.
+    The seasonal export lacks hill_lift. Use its here indices to add
+    area-weighted hill_lift from the 1 km store as in snow_drifts.py
+    build_basins. Keep the same cells, seasonal observations and seeds.
+    Compare both medians and the five flagged gauges against monthly
+    snow. Earlier shelter gains used a different panel and rain rule.
