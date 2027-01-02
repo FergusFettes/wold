@@ -173,8 +173,10 @@ decision: >
   pits lean deep (rock is rarely recorded), whereas the 49,952 build auger borings lean thin; the
   boring gain of 0.224 to 0.188 m (beating thin=True on chalk and limestone at 0.203 m and best
   single depth at 0.215 m) was already recorded in experiments/thin_soils.yaml. Mapped depth also
-  lowers NSI AP_WHEAT error (67.2 to 55.2 mm uniform; 97.2 to 77.3 mm moderate), but worsens bare
-  coal-bearing rock (0.137 to 0.302 m) and drops WoSIS build deep-class recall (0.951 to 0.732).
+  lowers NSI AP_WHEAT error (67.2 to 55.2 mm uniform; 97.2 to 77.3 mm moderate), though AP_WHEAT
+  at 55.2 mm stays above the constant-median baseline of 32.0 mm and AP_POTATOS worsens under
+  uniform storage (23.3 to 24.6 mm, better in 0.0% of 20 km draws), while bare coal-bearing rock
+  worsens (0.137 to 0.302 m) and WoSIS build deep-class recall drops (0.951 to 0.732).
   In water runs (local warmth PET), mapped depth lowers dry-year forest demand met by 1.46 to 1.94
   percentage points (1.32 to 1.53 points when bare chalk keeps its deep rock store). Without
   chalk's rock store, mapped + moderate sits 1.07 to 1.51 percentage points below slope + uniform

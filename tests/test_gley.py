@@ -56,3 +56,25 @@ def test_wrong_files_and_shapes_are_refused(country, tmp_path):
         gley.likely_gleyed(ranks, drift, rock, pr, pet, slope[:5])
     with pytest.raises(ValueError, match="no mineral"):
         gley.GleyRanks.of(drift, rock, pr, pet, slope, np.zeros(drift.shape))
+
+
+def test_store_slopes_and_store_gleyed_fall_back_to_cell_slope(country):
+    drift, rock, pr, pet, slope = country
+    part_slope = np.tan(np.radians(slope[..., :5])).copy()
+    cell_slope = np.full(drift.shape, 0.2)
+    part_slope[0, 0, :] = np.nan
+    fields = {"drift_unit": drift, "rock_unit": rock, "pr": pr, "pet": pet, "part_slope": part_slope, "slope": cell_slope, "land_fraction": np.ones(drift.shape)}
+    deg = gley.store_slopes(fields)
+    assert deg.shape == part_slope.shape
+    np.testing.assert_allclose(deg[0, 0], 0.2)
+    np.testing.assert_allclose(deg[1, 1], slope[1, 1, :5])
+    ranks = gley.GleyRanks.from_fields(fields)
+    share = gley.store_gleyed(ranks, fields)
+    peat = drift == DRIFT_UNITS.index("peat")
+    assert np.isnan(share[peat]).all()
+    assert np.isfinite(share[~peat]).all()
+    assert np.isfinite(share[0, 0]) or peat[0, 0]
+    with pytest.raises(ValueError, match="part_slope"):
+        gley.store_slopes({"slope": cell_slope})
+    with pytest.raises(ValueError, match="land_fraction"):
+        gley.GleyRanks.from_fields({k: v for k, v in fields.items() if k != "land_fraction"})
