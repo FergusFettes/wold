@@ -1,7 +1,7 @@
 """Do days drawn inside each recorded month look like a gauge's? See drawn_days.yaml.
 
 uv run python experiments/drawn_days.py build MIDAS        the open hill stations the rule was fitted on
-uv run python experiments/drawn_days.py cosmos             open COSMOS-UK stations, mostly low ground, fitted to nothing
+uv run python experiments/drawn_days.py cosmos MIDAS       open COSMOS-UK stations, mostly low ground, fitted to nothing
 uv run python experiments/drawn_days.py test MIDAS         the stations held back: once, and only on Fergus's word
 uv run python experiments/drawn_days.py snow BUILD         snow lying at the open stations, as in snow_build.py
 uv run python experiments/drawn_days.py fit MIDAS          how the numbers were found"""
@@ -129,7 +129,7 @@ def score(stations: dict, donors: dict) -> None:
     rules = ("drifts_wet", "drifts_joined", "drifts_drawn")
     arms = [("even", 0, even)] + [(r, s, by_rule(r, s)) for r in rules for s in SEEDS]
     lent = [borrowed(donors, s) for s in SEEDS]
-    names = [a[:2] for a in arms] + [("borrowed", s) for s in SEEDS] + [("floor", s) for s in SEEDS]
+    names = [a[:2] for a in arms] + [("borrowed", s) for s in SEEDS] + [("between seeds", s) for s in SEEDS]
     first = [i for i, n in enumerate(names) if n[0] == "drifts_drawn"]
     errors, leans, regions, cold, pairs = [], [], [], [], 0
     warmths = [hidden_days(MONTHS, s, START)[0].noise for s in SEEDS]
@@ -144,9 +144,9 @@ def score(stations: dict, donors: dict) -> None:
         got = np.array([[measures(np.r_[a, b]) for a, b in zip(laid[k - 1], laid[k], strict=True)] for k in both], float)
         ranked = np.sort(got, 0)
         gap = abs(ranked[:, 1:] - ranked[:, :1]).mean(0)
-        # The least a rule could miss by: one seed of the rule scored on the next.
-        floor = [abs(ranked[:, 1 + i] - ranked[:, 1 + j]).mean(0) for i, j in zip(first, first[1:] + first[:1], strict=True)]
-        errors.append(np.concatenate([gap, floor]))
+        # One seed of the rule scored on the next: how far two draws differ. It says nothing of the miss against a gauge.
+        between = [abs(ranked[:, 1 + i] - ranked[:, 1 + j]).mean(0) for i, j in zip(first, first[1:] + first[:1], strict=True)]
+        errors.append(np.concatenate([gap, between]))
         leans.append((got[:, 1:] - got[:, :1]).mean(0))
         regions.append(region)
         frost = [k for k in both if k % 12 in (0, 1, 2, 11) and np.isfinite(months[k][1]).all() and np.isfinite(months[k - 1][1]).all()]
@@ -159,7 +159,7 @@ def score(stations: dict, donors: dict) -> None:
     errors, leans, regions = np.array(errors), np.array(leans), np.array(regions)
     print(f"{len(errors)} stations, {pairs} pairs of months. {', '.join(NAMES)}")
     for i, (name, seed) in enumerate(names):
-        print(f"  {name:14s} {seed}  miss {errors[:, i].mean(0).round(2)}" + (f"  leans {leans[:, i].mean(0).round(2)}" if name != "floor" else ""))
+        print(f"  {name:14s} {seed}  miss {errors[:, i].mean(0).round(2)}" + (f"  leans {leans[:, i].mean(0).round(2)}" if name != "between seeds" else ""))
     mean = {n: errors[:, [i for i, v in enumerate(names) if v[0] == n]].mean(1) for n in dict.fromkeys(v[0] for v in names)}
     for rival in ("drifts_joined", "borrowed"):
         less = mean["drifts_drawn"] - mean[rival]
@@ -303,40 +303,62 @@ def snow_arms(folder: Path) -> dict:
     }
 
 
-def snow(folder: Path) -> None:
-    """Days with snow lying at the open stations, as snow_build.py scores them, in every arm of `snow_arms`, then again at the stations with daily rain."""
+def lying(folder: Path, arms: dict, only=None) -> tuple[list, dict]:
+    """The stations in their order, and by arm what snow_build.py scores at them."""
     import snow_build
 
     keys, got = [], {}
-    for name, weather in snow_arms(folder).items():
-        keys.clear()
-
+    for name, weather in arms.items():
         def told(key, s, weather=weather):
             keys.append(key)
             return weather(key, s)
 
         with redirect_stdout(StringIO()):
-            got[name] = snow_build.stations(folder, draws=told)
-    at = list(dict.fromkeys(keys))
+            got[name] = snow_build.stations(folder, draws=told, only=only)
+    return list(dict.fromkeys(keys)), got
+
+
+def since_october(whole):
+    """Of months from January 1971, those from October to April where every month from that October on is whole, so that the snow carried in fell on whole months too."""
+    out = np.zeros(len(whole), bool)
+    for k in range(9, len(whole)):
+        m = k % 12
+        out[k] = whole[k] and (m == 9 or ((m > 9 or m < 4) and out[k - 1]))
+    return out
+
+
+def snow(folder: Path) -> None:
+    """Days with snow lying at the open stations, as snow_build.py scores them, in every arm of `snow_arms`. Then four arms on matched months alone:
+    every day read for warmth, rain and snow, and every day of warmth and rain since October."""
+    from snow_build import group
+
     with open(ROOT / "checks/data/midas_split.csv") as stream:
-        where = {r["src_id"].zfill(5): snow_build.group(r) for r in csv.DictReader(stream)}
-    # The share of October to April that a station has whole, warmth and rain both.
-    winter = [k for k in range(MONTHS) if k % 12 + 1 in snow_build.WINTER]
-    whole = {}
-    for key in at:
-        warm, wet = own_days(folder / "midas-build/midas", key)
-        whole[key] = np.mean([k in warm for k in winter]), np.mean([k in warm and k in wet for k in winter])
+        where = {r["src_id"].zfill(5): group(r) for r in csv.DictReader(stream)}
+    arms = snow_arms(folder)
+    at, got = lying(folder, arms)
     for place in dict.fromkeys(where[k] for k in at):
-        here = [k for k in at if where[k] == place]
-        some = np.array([whole[k][1] >= 0.5 for k in here])
-        print(f"{place}: winter months with whole days of warmth {np.median([whole[k][0] for k in here]):.2f}; {some.sum()} of {len(here)} stations have both in half of them or more, at {np.round(sorted(whole[k][1] for k, q in zip(here, some, strict=True) if q), 2)}")
+        print(f"{place}, {sum(where[k] == place for k in at)} stations, every month with snow read")
         for name, results in got.items():
             days_lying = np.array([[r[:2] for r in results[place, s, water.SNOW_TRANSFER, False]] for s in SEEDS])
-            line = f"  {name:42s} median {np.median(days_lying[..., 1], 1).round(2)}, seen {np.median(days_lying[..., 0], 1)[0]:.2f}"
-            if some.any():
-                few = days_lying[:, some]
-                line += f"; with both, mean {few[..., 1].mean(1).round(2)}, seen {few[..., 0].mean(1)[0]:.2f}"
-            print(line)
+            print(f"  {name:42s} median {np.median(days_lying[..., 1], 1).round(2)}, seen {np.median(days_lying[..., 0], 1)[0]:.2f}")
+
+    length = np.array([calendar.monthrange(YEARS.start + k // 12, k % 12 + 1)[1] for k in range(MONTHS)])
+    months = {}
+
+    def matched(key, read):
+        warm, wet = own_days(folder / "midas-build/midas", key)
+        months[key] = since_october(np.array([k in warm and k in wet for k in range(MONTHS)])) & (read >= length)
+        return months[key]
+
+    at, got = lying(folder, {k: arms[k] for k in ("older rule", "new rule", "seen warmth, drawn rain", "seen warmth, seen rain")}, matched)
+    for place in dict.fromkeys(where[k] for k in at):
+        here = [k for k in at if where[k] == place]
+        print(f"{place}, matched months: {len(here)} stations with {[int(months[k].sum()) for k in here]} months, {here}")
+        for name, results in got.items():
+            days_lying = np.array([[r[:2] for r in results[place, s, water.SNOW_TRANSFER, False]] for s in SEEDS])
+            seen, made = days_lying[0, :, 0], days_lying[..., 1]
+            less = made.mean(0) - seen
+            print(f"  {name:26s} mean {made.mean(1).round(2)}, seen {seen.mean():.2f}; less seen {less.mean():.2f}, standard error over stations {less.std(ddof=1) / len(less) ** 0.5:.2f}, station by station {less.round(1)}")
 
 
 if __name__ == "__main__":

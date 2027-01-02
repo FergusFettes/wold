@@ -98,3 +98,13 @@ def test_a_month_without_rain_is_scored_and_lends_nothing(monkeypatch):
     assert script.longest(np.r_[months[0][0], months[1][0]] < 1) == 28
     lend = script.borrowed({"a": (0, months), "b": (0, {k + 12: v for k, v in months.items()})}, 0)
     np.testing.assert_allclose(lend("a", 0, months[0][0]).sum(), 62)
+
+
+def test_snow_is_scored_only_where_the_days_are_whole_since_october(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "experiments"))
+    import drawn_days as script
+
+    whole = np.ones(36, bool)
+    whole[[7, 23]] = False  # August 1971 does not count, December 1972 does
+    kept = script.since_october(whole)
+    assert np.flatnonzero(kept).tolist() == [9, 10, 11, 12, 13, 14, 15, 21, 22, 33, 34, 35]

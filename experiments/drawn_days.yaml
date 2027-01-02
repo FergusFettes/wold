@@ -17,7 +17,7 @@ run: |
   uv run python experiments/drawn_days.py cosmos MIDAS
   uv run python experiments/drawn_days.py snow BUILD
   uv run python experiments/drawn_days.py fit MIDAS
-cost: here, 1 core, 24 s, 50 s, 80 s, 2 min; 3 seeds
+cost: here, 1 core, 24 s, 50 s, 2.3 min, 2 min; 3 seeds
 data: >
   MIDAS Open v202607, build stations only (swarm 45), 44 with 60 whole months of daily rain, 15,324 pairs of months, 1971 to 2025, all over 300 m. COSMOS-UK, 42 stations,
   3,777 pairs, 2013 to 2025, from its open interface on 2 January 2027, supplied by UK Centre for Ecology & Hydrology. Left unread there, as shut for something else or in Ireland: Plynlimon,
@@ -37,14 +37,14 @@ numbers:
 errors:
   measure: "two months that follow each other, runs counted across the join. Each station's values are sorted, gaps between ranks averaged, then stations. Seeds 0, 1, 2"
   columns: [longest wet run in days, longest dry run in days, wettest day in mm, days with 1 mm, wettest 5 days in mm]
-  floor: "one seed of the new rule scored on the next: the least that could be hoped for"
+  between seeds: "one seed of the new rule scored on the next: how far two draws differ. Not a bound on the miss against gauges"
   borrowed: "the plain rival. Real days of another open hill station's month of the same name, one of the ten nearest in rain, scaled"
   hills, fitted on:
     even: [48.91, 9.41, 26.96, 28.19, 41.95]
     drifts_joined: [[1.44, 1.49, 6.03, 2.70, 8.18], [1.53, 1.63, 5.30, 2.56, 6.44], [1.56, 1.58, 5.34, 2.43, 6.33]]
     drifts_drawn: [[0.66, 1.39, 3.13, 2.00, 5.06], [0.69, 1.44, 3.25, 2.05, 5.20], [0.71, 1.37, 3.38, 1.95, 4.83]]
     borrowed: [[0.71, 1.23, 2.96, 1.89, 5.02], [0.70, 1.25, 2.99, 1.67, 4.29], [0.74, 1.25, 3.05, 1.80, 4.92]]
-    floor: [[0.48, 0.56, 1.82, 0.79, 3.22], [0.66, 0.52, 2.10, 0.82, 3.39], [0.52, 0.60, 1.68, 0.76, 2.71]]
+    between seeds: [[0.48, 0.56, 1.82, 0.79, 3.22], [0.66, 0.52, 2.10, 0.82, 3.39], [0.52, 0.60, 1.68, 0.76, 2.71]]
     drawn less joined: [-0.82, -0.16, -2.30, -0.56, -1.95]
     leaving out each 200 km of northing: [[-0.88, -0.28, -2.79, -0.78, -2.43], [-0.76, -0.09, -1.58, -0.44, -1.49]]
     nearer at, share of stations: [0.89, 0.66, 0.84, 0.66, 0.75]
@@ -54,7 +54,7 @@ errors:
     drifts_joined: [[1.10, 2.62, 4.99, 3.22, 5.77], [1.07, 2.54, 4.12, 3.23, 5.85], [1.06, 2.36, 5.12, 3.24, 5.76]]
     drifts_drawn: [[0.92, 1.55, 3.56, 1.83, 3.87], [0.84, 1.26, 3.00, 1.66, 4.41], [1.21, 1.55, 3.23, 1.60, 4.51]]
     borrowed: [[0.83, 1.31, 2.80, 1.61, 4.43], [0.85, 1.38, 3.04, 1.50, 4.17], [0.83, 1.33, 2.81, 1.44, 4.53]]
-    floor: [[0.53, 1.19, 2.08, 1.43, 3.46], [0.70, 1.00, 1.97, 1.06, 3.23], [0.61, 1.08, 1.79, 0.96, 3.49]]
+    between seeds: [[0.53, 1.19, 2.08, 1.43, 3.46], [0.70, 1.00, 1.97, 1.06, 3.23], [0.61, 1.08, 1.79, 0.96, 3.49]]
     drawn less joined: [-0.09, -1.05, -1.48, -1.53, -1.53]
     leaving out each 2 degrees of latitude: [[-0.13, -1.22, -1.78, -1.88, -1.81], [-0.02, -0.88, -1.20, -1.17, -1.10]]
     nearer at, share of stations: [0.67, 0.90, 0.83, 0.83, 0.81]
@@ -81,14 +81,32 @@ snow:  # the open stations of snow_build.yaml, days lying a year, seeds 0, 1, 2,
     found: >
       On uplands the tie to warmth does it: it takes 1.3 to 3.1 days in every seed, with the older amounts or the new. The new amounts take or give under a day. In the south the tie takes 0.6 to 1.1
       and the amounts 0.3 to 1.1, in every seed. The first account here, that the older rule's days came from rain on too many days, was wrong for the uplands and half the story in the south
-  with the stations' own days:  # mean of stations whose record has half or more of the winter months whole, in warmth and rain. Other months stay drawn
-    uplands, 5: {seen: 22.99, new rule: [18.03, 20.15, 19.04], own warmth and drawn rain: [17.03, 18.84, 17.73], own warmth and own rain: [15.48, 15.60, 15.57]}
-    highland glens, 2: {seen: 41.67, new rule: [29.74, 32.17, 28.29], own warmth and drawn rain: [24.00, 25.38, 24.04], own warmth and own rain: [26.04, 26.12, 26.18]}
+  with the stations' own days, on matched months:
+    scored: >
+      only months from October to April with every day read for warmth, rain and snow, and with every day of warmth and rain since that October, so that the snow carried in fell on measured days too.
+      All arms on the same months, 30 or more at a station. No southern station has them. Means of stations, days a year. The month's rain is the grid's in every arm; the gauge gives each day's share
+    uplands, 10 stations, 37 to 320 months:
+      seen: 15.55
+      older rule: [13.55, 15.06, 14.16]
+      new rule: [12.12, 13.97, 13.30]
+      own warmth and drawn rain: [11.73, 13.51, 12.77]
+      own warmth and own rain: 10.64  # no seed in it
+      less seen, and its standard error over stations: {new rule: [-2.42, 1.41], own warmth and drawn rain: [-2.88, 1.68], own warmth and own rain: [-4.91, 1.75]}
+      own warmth and own rain less seen, by station: [-5.1, -10.5, -4.5, -3.8, -17.4, -4.0, 0.8, -3.6, 2.0, -3.1]
+    highland glens, 2 stations, 155 and 132 months:
+      seen: 44.78
+      older rule: [33.69, 32.43, 29.60]
+      new rule: [31.40, 33.93, 29.73]
+      own warmth and drawn rain: [24.10, 26.02, 23.97]
+      own warmth and own rain: 26.60
+      own warmth and own rain less seen, by station: [-11.4, -24.9]
     found: >
-      Real days do not bring the missing snow back. So at these seven stations the shortfall is not made by how days are drawn, neither the rain nor the cold spells
+      On the same months, measured days do not bring the missing snow back. They leave less than drawn days do, and fall short at 8 of 10 upland stations and at both in the Highlands
     not told: >
-      What does make it. The melt, the least snow that counts as lying, the month's rain and the share moved are all still in play. Gauges also catch too little of falling snow, which would take from the
-      rain of cold days in the last arm. None of the southern stations has enough daily rain
+      What makes the shortfall. The melt, the least snow that counts as lying, the month's rain and the share moved are all in play. So is the catch: gauges miss falling snow, which takes rain from
+      cold days in the last arm and makes it lean low. The arm with drawn rain is free of that, and on uplands its shortfall is under twice its standard error. Nothing is told of the south
+    first tried: >
+      Stations with half of their winter months whole, drawn days in the other months, and every month with snow scored. That mixed the two, and could not carry the conclusion drawn from it
 held back, frozen on 2 January 2027 before any is read:
   amended, before any is read: >
     After review, on the same day: cold spells are scored on all three seeds, as the marks always said, and months without rain are kept. No open number that the forecast rests on moved, so marks and forecast stand
