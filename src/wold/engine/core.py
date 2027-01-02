@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "39eb2281edde"  # scripts/compiled_with.py
+_COMPILED_WITH = "8d9bcb5b874b"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -766,8 +766,8 @@ class Engine:
     held_floodplain: bool = True  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
-    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells"
-    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells")
+    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined"
+    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined")
     snow_relief: float = eq.SNOW_RELIEF_MM  # maximum drift depth excess over exposed ground, mm water
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
@@ -1235,11 +1235,8 @@ class Engine:
         pr_m = monthly(pr)
         if self.snow in eq.DAILY_SNOW_RULES:
             M = tas.shape[-1]
-            pers = eq.SNOW_WET_PERSIST if self.snow in ("drifts_wet", "drifts_spells") else None
-            weather, self._snow_ar = eq.snow_days_weather(
-                M, self.snow_seed, self._snow_month, self._snow_ar, pers,
-                bursts=self.snow in ("drifts_bursts", "drifts_spells"),
-                shape=eq.SPELL_SHAPE if self.snow == "drifts_spells" else eq.BURST_SHAPE,
+            weather, self._snow_ar = eq.drift_weather(
+                self.snow, M, self.snow_seed, self._snow_month, self._snow_ar
             )
             scale = self._thaw_scale
             if scale is not None and self._snow_month % 12:

@@ -75,7 +75,7 @@ def thaw(t, canopy, rule: str = "degree_days"):
 
 
 SNOW_RULES = ("drawn_days", "month_mean")
-DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells")
+DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined")
 
 # Measured winter daily rain/warmth and persistence at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py).
 SNOW_OFF = np.array([-5.5, -3.75, -2.25, -0.75, 0.75, 2.25, 3.75, 5.5])
@@ -345,7 +345,9 @@ def snow_patches(t, p, transfer, exposure, weather: SnowDays, rule: PatchRule, t
     """Time by cell. Only the larger patch can give more than half cover.
 
     Depths on each patch are local mm of water. Only spare_thaw lets bare ground
-    supply unused melt to a drift. Return covered days, liquid input and area mean store.
+    supply unused melt to a drift. Open melt uses ordinary thaw first.
+    Rain heat is local and any unused rain heat stays on its own patch.
+    Return covered days, liquid input and area mean store.
     Inputs are monthly degrees C and mm, daily standardised temperature
     deviations and rain fractions shared by cells. Exposure and the fraction
     of fresh snow moved are cell vectors. Relief limits deposition in mm
@@ -401,18 +403,57 @@ def _ar_within_sd(n: int, r: float) -> float:
     return math.sqrt(max(1.0 - var_mean, 1e-12))
 
 
-def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_prev: float = 0.0, persistence: float | None = None, *, bursts: bool = False, shape: float = BURST_SHAPE) -> tuple[SnowDays, float]:
+def drift_weather(rule, months, seed, start_month=0, ar_prev=0.0):
+    """Use the same daily draws in the engine and build comparisons."""
+    if rule not in DAILY_SNOW_RULES:
+        raise ValueError(f"expected daily snow rule, got {rule!r}")
+    spells = rule in ("drifts_spells", "drifts_joined")
+    return snow_days_weather(
+        months, seed, start_month, ar_prev,
+        persistence=SNOW_WET_PERSIST if spells or rule == "drifts_wet" else None,
+        bursts=spells or rule == "drifts_bursts",
+        shape=SPELL_SHAPE if spells else BURST_SHAPE,
+        joined=rule == "drifts_joined",
+    )
+
+
+def _snow_draw(seed, idx):
+    """Replayable monthly stream. Temperature innovations come before wetness."""
+    m = idx % 12
+    n = 29 if m == 1 and (idx // 12) % 4 == 0 else _MONTH_DAYS[m]
+    rng = np.random.default_rng([seed, idx])
+    return rng, rng.normal(size=n)
+
+
+def _last_rank(seed, idx, persistence):
+    """Recover the most recent fresh rank on restart without changing saved state."""
+    while True:
+        rng, innovations = _snow_draw(seed, idx)
+        ranks = rng.random(len(innovations))
+        fresh = np.flatnonzero(rng.random(len(innovations)) >= persistence)
+        if fresh.size:
+            return ranks[fresh[-1]]
+        if idx == 0:
+            return ranks[0]
+        idx -= 1
+
+
+def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_prev: float = 0.0, persistence: float | None = None, *, bursts: bool = False, shape: float = BURST_SHAPE, joined: bool = False) -> tuple[SnowDays, float]:
     """Deterministic daily temperature anomalies and precipitation fractions for `n_months` starting at `start_month`.
 
     Each month draws from its own stream `[seed, month]` while carrying `ar_prev` from the last day of the prior month,
     so stepping one month at a time matches a multi-month call bit-for-bit. When `persistence` is given, wet days are drawn
     in spells from the measured MIDAS wet-day frequency range while preserving every month's rain total.
+    With joined, the first day can repeat the preceding month’s last wetness rank.
     With bursts, multiply wet-day amounts by independent gamma weights of the given shape before normalising.
     Use BURST_PERSIST unless given a repeat probability. Multiply rain by monthly mm
     and add noise times VALUE["day_spread"] to monthly degC, taking only days[k] entries.
     """
+    if joined and persistence is None and not bursts:
+        raise ValueError("joined wet spells need persistence")
     if bursts and persistence is None:
         persistence = BURST_PERSIST
+    previous = None
     days = np.empty(n_months, np.int64)
     noise = np.zeros((n_months, 31), float)
     rain = np.zeros((n_months, 31), float)
@@ -421,11 +462,9 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
     ar = float(ar_prev)
     for k in range(n_months):
         idx = start_month + k
-        m = idx % 12
-        n = 29 if m == 1 and (idx // 12) % 4 == 0 else _MONTH_DAYS[m]
+        rng, e = _snow_draw(seed, idx)
+        n = len(e)
         days[k] = n
-        rng = np.random.default_rng([seed, idx])
-        e = rng.normal(size=n)
         x = np.empty(n, float)
         for d in range(n):
             ar = SNOW_PERSIST * ar + scale_e * e[d]
@@ -436,9 +475,12 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
         if persistence is not None:
             rank = rng.random(n)
             repeat = rng.random(n) < persistence
+            if joined and idx > 0 and repeat[0]:
+                rank[0] = previous if previous is not None else _last_rank(seed, idx - 1, persistence)
             for d in range(1, n):
                 if repeat[d]:
                     rank[d] = rank[d - 1]
+            previous = rank[-1]
             chance = np.interp(s * z, SNOW_OFF[[0, -1]], SNOW_WET_CHANCE)
             amt = np.where(rank < chance, w / chance, 0.0)
             if bursts:
@@ -463,6 +505,8 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
     snow-covered days, liquid input (mm), and mean exposed snow water equivalent on covered days (mm).
     With retention, held stores local liquid mm on open ground and in
     hollows separately. Only melt can fill it. Rain passes straight through.
+    Spare thaw counts all open melt against ordinary thaw first and
+    never transfers unused rain heat.
     """
     if retention and held is None:
         raise ValueError("snow retention requires liquid stores")

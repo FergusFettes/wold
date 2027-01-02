@@ -29,8 +29,8 @@ def daylight_scale(x, y):
     return day_length(np.atleast_1d(lat)) / 12
 
 
-def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, daylight=False, rain_heat=False, weighted=False):
-    if sum((tapered_transfer is not None, drift_melt is not None, spare_thaw, daylight, rain_heat, weighted)) > 1:
+def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, daylight=False, rain_heat=False, weighted=None):
+    if sum((tapered_transfer is not None, drift_melt is not None, spare_thaw, daylight, rain_heat, weighted is not None)) > 1:
         raise ValueError("choose one grid trial at a time")
     with np.load(folder / "haduk_5km_build.npz") as f:
         allowed = {
@@ -67,7 +67,7 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, da
         ]
     )
     if weighted:
-        arms = [("drifts_spells", x) for x in TRANSFERS]
+        arms = [(weighted, x) for x in TRANSFERS]
     elif daylight:
         arms = [("drifts_wet", w.SNOW_TRANSFER)]
     elif spare_thaw:
@@ -76,13 +76,7 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, da
         arms = [("drifts_wet", INTEGRATION_SNOW["snow_transfer"])]
     for seed in range(3):
         for name, transfer in arms:
-            weather, _ = w.snow_days_weather(
-                len(t),
-                seed,
-                persistence=w.SNOW_WET_PERSIST if name in ("drifts_wet", "drifts_spells") else None,
-                bursts=name in ("drifts_bursts", "drifts_spells"),
-                shape=w.SPELL_SHAPE if name == "drifts_spells" else w.BURST_SHAPE,
-            )
+            weather, _ = w.drift_weather(name, len(t), seed)
             cover, liquid, store = w.snow_patches(
                 t, p, transfer * exposure, exposure, weather, rule, taper, 1.0 if drift_melt is None else drift_melt, spare_thaw, scale, rain_heat
             )
@@ -272,20 +266,15 @@ if __name__ == "__main__":
     basins = folder / "BASINS.build.npz"
     flows = folder / "river_flows.csv"
     transfer = float(sys.argv[3]) if len(sys.argv) > 3 else 0.7
-    if mode == "weighted":
-        grid(folder, weighted=True)
-        draws = [
-            w.snow_days_weather(
-                12 * len(YEARS), seed, persistence=w.SNOW_WET_PERSIST,
-                bursts=True, shape=w.SPELL_SHAPE,
-            )[0]
-            for seed in range(3)
-        ]
+    if mode in ("weighted", "joined"):
+        rule = "drifts_joined" if mode == "joined" else "drifts_spells"
+        grid(folder, weighted=rule)
+        draws = [w.drift_weather(rule, 12 * len(YEARS), seed)[0] for seed in range(3)]
         stations(folder, draws=draws)
-    elif mode == "weighted_rivers":
+    elif mode in ("weighted_rivers", "joined_rivers"):
         engine_basins(
             basins, seasonal=flows, trials=[(transfer, w.SNOW_RELIEF_MM)],
-            trial_rule="drifts_spells",
+            trial_rule="drifts_joined" if mode == "joined_rivers" else "drifts_spells",
         )
     elif mode == "rain_heat":
         grid(folder, rain_heat=True)

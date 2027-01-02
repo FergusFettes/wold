@@ -530,7 +530,7 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True,
     def run_arm(snow, seed=0, relief=240.0, use_elev=True, use_lift=False, transfer=SNOW_TRANSFER):
         qs = {}
         for tbl in ("simple", "off"):
-            wet = snow in ("drifts_wet", "drifts_spells")
+            wet = snow in ("drifts_wet", "drifts_spells", "drifts_joined")
             q, days_yr, bare_cm = snow_run(
                 clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev,
                 hill_lift=hl if use_lift else None, snow_transfer=transfer, taper=taper,
