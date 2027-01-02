@@ -192,3 +192,29 @@ def test_a_run_kept_from_before_goes_on_by_warmth(lit):
     assert again.evaporation == "warmth" and np.array_equal(again.fields["pet"], was.fields["pet"])
     now = exchange.MapGround(lit[2], BOX.bounds, shore=False)
     assert exchange.MapGround.again(now.settings()).evaporation == now.evaporation == "sun"
+
+
+@pytest.mark.parametrize("degrees", [0, 1, 2, 4])
+def test_warmed_weather_reaches_water_and_trees(lit, degrees):
+    def drivers(year, rows, columns):
+        month = np.ones((len(rows), 12))
+        return dict(tas=10 * month, pr=50 * month, sun=5 * month, wind=3 * month,
+                    damp=month, dtr=8 * month, lat=rows * 0 + 52, elevation=columns * 0 + 100)
+
+    weather = exchange.Warmed(drivers, degrees)
+    ground = exchange.MapGround(lit[2], BOX.bounds, weather=weather, shore=False)
+    assert ground.pet_form == "sun"
+    v = drivers(0, *ground.squares)
+    tas = v["tas"] + degrees
+    pet = air.penman_monteith(tas, 8, 5, air.steam(tas) / air.steam(v["tas"]), 3, v["lat"], v["elevation"])
+    out = ground.forcing(range(1))
+    for field, want in (("pet", pet), ("tas", tas), ("pr", v["pr"])):
+        np.testing.assert_allclose(out[field][0][ground.at], want, rtol=1e-6)
+    fixed = exchange.Warmed(drivers, degrees, "vapour_pressure")
+    other = fixed(0, *ground.squares)["pet"]
+    if degrees:
+        assert other.sum() > pet.sum()
+    else:
+        np.testing.assert_array_equal(other, pet)
+    with pytest.raises(ValueError, match="humidity"):
+        exchange.Warmed(drivers, degrees, "unknown")

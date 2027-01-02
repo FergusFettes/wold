@@ -58,3 +58,8 @@ def both(a: wold.MapGround, b: wold.FineGround) -> list[dict[str, np.ndarray]]:
 
 def far(cost: np.ndarray, z: np.ndarray) -> np.ndarray:
     return wold.gates.spread(cost, 50.0, 0, z, wold.gates.gait(climb=2.0), np.zeros(0, int))[0]
+
+
+def warmer(store: Path, weather: wold.Warmed) -> dict[str, np.ndarray]:
+    scenario = wold.Warmed(weather.drivers, degrees=2.0, humidity="relative")
+    return wold.MapGround(store, (0, 0, 20_000, 20_000), weather=scenario).forcing(range(1))

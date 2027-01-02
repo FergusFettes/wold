@@ -158,3 +158,23 @@ ground = wold.MapGround.again(wold.settings.read("run.json"), weather=weather, g
 | was | is |
 |---|---|
 | `wold.sources.ground._tile20` | `wold.os_tile`. The old name works, with a warning |
+
+### Warmer weather for mapped ground with `Warmed`
+
+Pass `weather=wold.Warmed(drivers, degrees)` to `MapGround` for a building
+run on today's ground. Use zero degrees for its control. Both use FAO-56
+and give weald `pet_form="sun"`. Use the matching `sun` drought slopes.
+The driver function takes the year and national row and column arrays.
+Return these fields for the requested cells, before warming.
+
+| Shape | Fields and units |
+|---|---|
+| (cells, 12) | `tas` mean °C, `pr` mm/month, `dtr` daily temperature range K, `sun` bright hours/day, `damp` vapour pressure kPa, `wind` m/s at 10 m |
+| (cells,) | `lat` degrees north, `elevation` metres |
+
+The usual store alone lacks these drivers. Use the same years for each
+temperature. Rain, sunshine, wind and daily range stay fixed. Relative
+humidity at mean temperature stays fixed unless you pass
+`humidity="vapour_pressure"` to hold vapour pressure fixed instead.
+This is a sensitivity experiment. It supplies no separate weather for
+peat grown on Thornthwaite.
