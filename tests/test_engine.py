@@ -1630,3 +1630,27 @@ def test_texture_capacity_respects_the_layer_and_peat():
     assert np.abs(e.residual()).max() < 1e-7
     with pytest.raises(ValueError, match="awc_structure"):
         Engine(p, ["simple"], ["simple"], ["off"], awc_structure="typo")
+
+
+def test_clay_first_keeps_names_and_the_river_lookup():
+    from wold.engine.site import _places, clay_first
+
+    assert clay_first("sand", "clay", 1) == "clay"
+    assert clay_first("sand", "sand", 1) == "clay_loam"
+    assert clay_first("sand", "sand", np.nan) == "sand"
+    assert clay_first("sand", "clay", 0) == "sand"
+    assert clay_first(None, "unknown", 1) is None
+    names = ["hill", "riverbank", "floodplain"]
+    textures = {"enum": ["sandy_loam", "clay_loam"]}
+    m = {"classes": [{"name": k, "treeless": False, "wetness": 0} for k in names],
+         "fields": dict.fromkeys(["texture_first", "texture_coarsest"], textures)}
+    f = {"pr": np.full(12, 100.), "texture_first": 1, "texture_coarsest": 0,
+         "site_fraction[class]": np.ones(3), "soil_depth[class]": np.ones(3),
+         "height_over_stream[class]": np.ones(3)}
+    rows = [("store", "cell", m, f)]
+    with pytest.raises(ValueError, match="clay_named"):
+        _places(rows, "clay_first", "mapped")
+    f["clay_named"] = 1
+    for rule, hill in (("named", "sandy_loam"), ("clay_first", "clay_loam")):
+        p, _ = _places(rows, rule, "mapped")
+        assert p.texture.tolist() == [[hill, "silt_loam", "silt_loam"]]
