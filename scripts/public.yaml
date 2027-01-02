@@ -96,6 +96,8 @@ in:
   - experiments/daily_weather.yaml
   - experiments/rain_spells.py
   - experiments/rain_spells.yaml
+  - experiments/drawn_days.py
+  - experiments/drawn_days.yaml
   - experiments/dammed_lakes.py
   - experiments/dammed_lakes.yaml
   - experiments/day_rain.py

@@ -162,7 +162,7 @@ def persistence(folder):
     print("wet after wet", len(stations), np.mean(stations, axis=0))
 
 
-def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False, terrain=None, excess_wind=False):
+def stations(folder, tapered_transfer=None, *, draws=None, hidden=False, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False, terrain=None, excess_wind=False):
     arms = (
         [(tapered_transfer, False), (tapered_transfer, True)]
         if tapered_transfer is not None
@@ -258,6 +258,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare
                         taper,
                         drift_melt=drift_melt, spare_thaw=spare_thaw,
                         thaw_scale=scale, rain_heat=rain_heat,
+                        level=w.wet_level(np.nan_to_num(p), weather.days)[None, None] if hidden else None,
                     )
                     counts = cover.ravel()[ok]
                     cm = np.average(depth.ravel()[ok], weights=counts) * 100 / DENSITY

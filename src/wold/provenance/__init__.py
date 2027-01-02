@@ -7,7 +7,7 @@ from .walk import STATUSES as BASE_STATUSES
 
 STATUSES = (*BASE_STATUSES, "fitted")
 
-MODULES = ("physics.hillslope", "habitat", "engine.core", "engine.water", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.gley", "engine.squares", "engine.storm", "engine.flood", "engine.params",
+MODULES = ("physics.hillslope", "habitat", "engine.core", "engine.water", "engine.days", "engine.weather", "engine.storage", "engine.chemistry", "engine.site", "engine.held", "engine.gley", "engine.squares", "engine.storm", "engine.flood", "engine.params",
            "sources.ground", "sources.climate", "sources.records", "rivers", "gates", "rooting", "history.guard", "history.climate", "history.start", "history.peat", "history.sea", "history.grown", "history.coast", "history.drowned", "history.nation", "exchange", "finer", "rivernet", "settings",
            "engine.stream", "cut", "split", "grid", "card", "sources.terrain")
 NO_RULES = {  # modules not walked, and why

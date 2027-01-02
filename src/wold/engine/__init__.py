@@ -2,6 +2,7 @@
 
 from .core import DRY_GROUND, Engine, Places
 from .flood import flood_years
+from .water import drawn_days
 from .weather import Record, Weather, draw, spells, swing
 
-__all__ = ["DRY_GROUND", "Engine", "Places", "Record", "Weather", "draw", "flood_years", "spells", "swing"]
+__all__ = ["DRY_GROUND", "Engine", "Places", "Record", "Weather", "draw", "drawn_days", "flood_years", "spells", "swing"]

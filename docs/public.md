@@ -70,6 +70,7 @@ wold.datasets.to_geotiff(water.water_depth, "depth.tif", water.crs)
 | `held_up` | the share of a place's ground whose winter rain is held up by its subsoil, off bogs and floodplains; tells what holds rain up, not wet winters; low on average in England and Wales |
 | `squares`, `Squares` | cells under 1 km worked as the square kilometres they lie in, and the water laid back on them. Run them no other way: ground water does not pass between cells |
 | `runoff` | what a year's rain leaves over, mm |
+| `drawn_days` | days drawn within known months: temperature and rain of each day, from a month's mean and sum, which both stay. Wetter months have more wet days, wet days come together, and the heaviest rain falls within spells. All places given in one call share one run of weather |
 | `Record`, `Weather`, `draw` | recorded weather; years dealt from it; which years are dealt |
 | `DRY_GROUND` | options of `Engine` that let all low ground drain, as before 23 December 2026 |
 | `VALUE` | each number of the engine, by name. `wold provenance` lists them with their sources |
@@ -125,9 +126,9 @@ def live(ground: wold.LivingGround, years: int):
 | `site_fraction`, `soil_depth`, `base_status`, `flood_days`, `scour` | classes | the ground, which changes by the century if at all. `slow=False` leaves these out |
 | `soil_maturity`, `canopy_loss` | | |
 | `gust`, `gust_50`, `rsds`, `rsds_month`, `n_avail`, `sweet_share` | | only where asked for: `storms`, `sunshine`, `grown`, `sweet` |
-| `snow_days`, `snow_bare` | classes, months | only under daily snow rules (`snow="drifts"`, `"drifts_wet"`, `"drifts_bursts"`, `"drifts_spells"`, `"drifts_joined"`): exposed snow-covered days and mean exposed snow water equivalent on covered days, mm |
+| `snow_days`, `snow_bare` | classes, months | only under daily snow rules (`snow="drifts"`, `"drifts_wet"`, `"drifts_bursts"`, `"drifts_spells"`, `"drifts_joined"`, `"drifts_drawn"`): exposed snow-covered days and mean exposed snow water equivalent on covered days, mm |
 
-For daily rain in the snow calculation, `snow="drifts_spells"` gives wet days exponential weights and repeats yesterday’s wetness rank half the time within a month. This option was fitted on MIDAS build stations. With `"drifts_joined"` the same chance of repeating applies across month ends too. The earlier `"drifts_bursts"` uses more variable gamma weights and repeats the rank a quarter of the time. All three preserve monthly rain and mean temperature. Snow cover and melt can change.
+For daily rain in the snow calculation, `snow="drifts_spells"` gives wet days exponential weights and repeats yesterday’s wetness rank half the time within a month. This option was fitted on MIDAS build stations. With `"drifts_joined"` the same chance of repeating applies across month ends too. The earlier `"drifts_bursts"` uses more variable gamma weights and repeats the rank a quarter of the time. With `"drifts_drawn"` each place has wet days by its own month's rain, as `drawn_days` gives them. All four preserve monthly rain and mean temperature. Snow cover and melt can change.
 
 With daily snow and `hill_lift`, `Engine(snow_excess_wind=True)` lets terrain change only the wind above the threshold for drifting. Under this option no snow moves into hollows at or below 200 m. The usual rule lets a ridge start drifting lower down.
 

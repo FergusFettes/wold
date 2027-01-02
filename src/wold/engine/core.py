@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "ba04b47cb52b"  # scripts/compiled_with.py
+_COMPILED_WITH = "9263d945eff7"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -766,8 +766,8 @@ class Engine:
     held_floodplain: bool = True  # true: floodplain soil keeps its water, which leaves only sideways to the river; false: it drains to the table
     sea_floor: bool = True  # true: where the tide reaches, the table falls no lower than the sea, for levels with a stream
     melt: str = "degree_days"  # or "forclim", the rule before 2026-12-23
-    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined"
-    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined")
+    snow: str = "month_mean"  # or "drawn_days", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined", "drifts_drawn"
+    snow_seed: int = 0  # random stream for daily snow rules ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined", "drifts_drawn")
     snow_relief: float = eq.SNOW_RELIEF_MM  # maximum drift depth excess over exposed ground, mm water
     level: str = "mean"  # the water level over a floor that a month's roots meet: the month's mean, or "start", as the month begins
     free_steps: int | None = None  # steps a month where no floor holds water up; None for the same as elsewhere
@@ -1239,9 +1239,12 @@ class Engine:
         pr_m = monthly(pr)
         if self.snow in eq.DAILY_SNOW_RULES:
             M = tas.shape[-1]
-            weather, self._snow_ar = eq.drift_weather(
-                self.snow, M, self.snow_seed, self._snow_month, self._snow_ar
-            )
+            stream, level = (M, self.snow_seed, self._snow_month, self._snow_ar), None
+            if self.snow == "drifts_drawn":
+                weather, self._snow_ar = eq.hidden_days(*stream)
+                level = np.ascontiguousarray(eq.wet_level(pr_m, weather.days))
+            else:
+                weather, self._snow_ar = eq.drift_weather(self.snow, *stream)
             scale = self._thaw_scale
             if scale is not None and self._snow_month % 12:
                 scale = np.roll(scale, -self._snow_month % 12, axis=1)
@@ -1260,7 +1263,7 @@ class Engine:
             excess = np.minimum(self._snow_excess, np.maximum(solid, 0.0) / eq.SNOW_SHELTER)
             bare = np.ascontiguousarray(solid - eq.SNOW_SHELTER * excess, float)
             drift = np.ascontiguousarray(solid + (1.0 - eq.SNOW_SHELTER) * excess, float)
-            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt, self.snow_spare_thaw, scale, self.snow_rain_heat)
+            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt, self.snow_spare_thaw, scale, self.snow_rain_heat, level)
             self._snow_excess = np.where((self._soil > 0)[:, None, None], np.maximum(drift - bare, 0.0), 0.0)
             self.snow_days, self.snow_bare = cover, bare_depth
             delta = p_net - liquid

@@ -3,6 +3,12 @@ engine.water.SNOW_OFF,daily temperature deviation bins (degC) around monthly mea
 engine.water.SNOW_SHARE,ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations,measured,experiments/snow_days.yaml,own,in the code
 engine.water.SNOW_WET_CHANCE,"wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations",measured,experiments/snow_days.yaml,own,in the code
 engine.water.SNOW_PERSIST,AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations,measured,experiments/snow_days.yaml,own,0.77
+engine.days.WET_MEMORY,"likeness of the next day's wetness, in passing weather and in settled spells",fitted,experiments/drawn_days.yaml,own,in the code
+engine.days.WET_SETTLED,share of the hidden wetness's variance that is settled spells,fitted,experiments/drawn_days.yaml,own,0.19
+engine.days.WET_DAYS,"a and b of the share of days with rain, by the month's mm a day",fitted,experiments/drawn_days.yaml,own,in the code
+engine.days.WET_POWER,power by which rain grows with wetness over the level,fitted,experiments/drawn_days.yaml,own,1.9
+engine.days.WET_WARM,"likeness of wetness and warmth within a month: mean, swing, and months before mid January of its peak",fitted,experiments/drawn_days.yaml,own,in the code
+engine.days.BACK_DAYS,days of the past that count in the hidden wetness; older days weigh under 1e-5,prior,experiments/drawn_days.yaml,own,88
 engine.water.BURST_PERSIST,chance of repeating the wetness rank for drifts_bursts,prior,experiments/daily_weather.yaml,own,0.25
 engine.water.SPELL_SHAPE,gamma shape for drifts_spells and drifts_joined selected on MIDAS build stations,fitted,experiments/rain_spells.yaml,own,1.0
 engine.water.BURST_SHAPE,gamma shape for drifts_bursts wet-day amounts before monthly normalisation,prior,experiments/daily_weather.yaml,own,0.5
