@@ -222,6 +222,16 @@ def test_a_shaped_50_year_gust_on_cells(made):
         FineGround(squares(False), "cells", BOX, gust_rise=1.10)
 
 
+def test_even_shake_reaches_the_gusts_of_cells(made):
+    _, squares = made
+    p, even = FineGround(squares(False), "cells", BOX, storms=1), FineGround(squares(False), "cells", BOX, storms=1, gust_shake_wind=24.0)
+    a, b = (g.forcing(range(1))["gust_50"] for g in (p, even))
+    assert np.abs(b - a)[a > 0].min() > 0
+    assert even.settings()["gust_shake_wind"] == 24.0 and "gust_shake_wind" not in p.settings()
+    with pytest.raises(ValueError, match="give `storms`"):
+        FineGround(squares(False), "cells", BOX, gust_shake_wind=24.0)
+
+
 def test_what_does_not_fit_is_refused(made):
     f, squares = made
     with pytest.raises(ValueError, match="whole square"):

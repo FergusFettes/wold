@@ -134,3 +134,22 @@ def test_station_weights_match_repeating_a_reference(fit_tail):
 def test_rise_refuses_bad_station_weights(weights):
     with pytest.raises(ValueError, match="weight"):
         storm.rise_from_peaks([[10, 20]], [15, 25], weights=weights)
+
+
+def test_even_shake_adds_the_same_turbulence_in_every_region():
+    x, y, shake = np.array([450_000, 290_000, 445_000]), np.array([200_000, 805_000, 1_140_000]), storm.VALUE["gust_shake"]
+    wind = storm.region(x, y)
+    lift = np.array([0.1, -0.2, 0.0])
+    gust = storm.fifty_year_gust(x, y, lift, rise=1.0, shelter=0.15, shake_wind=24.0)
+    mean = wind * (1 + np.array([0.2, -0.15, 0.0]))
+    assert gust == pytest.approx(1.52 / (1 + shake) * (mean + shake * 24.0))
+    near = storm.fifty_year_gust(x, y, lift, rise=1.0, shelter=0.15, coast_km=1.0, shake_wind=24.0)
+    assert near == pytest.approx(gust * 1.78 / 1.62)
+    # Where the map has that very wind the two rules are one.
+    assert storm.fifty_year_gust(x[0], y[0], 0.1, shake_wind=wind[0]) == pytest.approx(storm.fifty_year_gust(x[0], y[0], 0.1))
+
+
+@pytest.mark.parametrize("bad", [0.0, -1.0, np.nan, np.inf])
+def test_invalid_shake_wind(bad):
+    with pytest.raises(ValueError, match="shake_wind"):
+        storm.fifty_year_gust(400000, 300000, 0, shake_wind=bad)

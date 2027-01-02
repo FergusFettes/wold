@@ -228,8 +228,8 @@ class MapGround:
     With peat grown in parts of a square, bog is a class of its own, the last: it takes the share of its parts from the ground that is neither bank, floodplain nor water, each class
     in proportion, and has the peat and the open bog's water of the middle one of its wet parts, the drier of two; roots reach the slopes' own soil under thin peat. `site_fraction` then changes with the century.
     `storms`: a seed; each year then has its strongest gust (engine.storm), `gust`, by the storm climate of today, and the place's 50-year gust, `gust_50`. One storm covers
-    the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge. `gust_rise` and `gust_shelter` shape
-    that 50-year gust as `rise` and `shelter` of storm.fifty_year_gust do (a frozen candidate stands in experiments/midas_gusts.yaml); without them the storm rule's own numbers.
+    the whole window. Kent and East Anglia past the wind map's east edge, and Shetland past its north, take the wind at the edge. `gust_rise`, `gust_shelter` and
+    `gust_shake_wind` shape that 50-year gust as `rise`, `shelter` and `shake_wind` of storm.fifty_year_gust do (a frozen candidate stands in experiments/midas_gusts.yaml); without them the storm rule's own numbers.
     `river_floods`, with `rivers`: bank and floodplain stand under water for the days a year that the largest river in their square is over its natural bank, by the bare chalk, runoff
     and floodplain of its whole basin (rivers.flood_days, fitted on English gauges), in place of one number for every river. Squares whose river drains under 10 km2 keep that number.
     Also gives April to September days separately as flood_days_apr_sep, using the same winter share for every river.
@@ -255,21 +255,21 @@ class MapGround:
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool | str = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, river_floods: bool = False, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool | str = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, gust_shake_wind: float | None = None, river_floods: bool = False, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
         bog_water = bog_water if bog_water is not None else rivers is not None
         if not (isinstance(thin, bool) or thin == "mapped"):
             raise ValueError(f"thin is False, True or 'mapped', not {thin!r}")
-        if (gust_rise is not None or gust_shelter) and storms is None:
-            raise ValueError("`gust_rise` and `gust_shelter` shape the gusts: give `storms`")
+        if (gust_rise is not None or gust_shelter or gust_shake_wind is not None) and storms is None:
+            raise ValueError("`gust_rise`, `gust_shelter` and `gust_shake_wind` shape the gusts: give `storms`")
         if gust_rise is not None and not gust_rise > 0:
             raise ValueError("`gust_rise` is a multiple of the wind map, above none")
         if not 0 <= gust_shelter <= 1:
             raise ValueError("`gust_shelter` is the shelter of hollows, a fraction between none and one")
         if river_floods and rivers is None:
             raise ValueError("`river_floods` are read off the river lines: give `rivers`")
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": thin} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"river_floods": True} if river_floods else {}), **engine}
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": thin} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"gust_shake_wind": float(gust_shake_wind)} if gust_shake_wind is not None else {}), **({"river_floods": True} if river_floods else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -452,7 +452,7 @@ class MapGround:
                 raise ValueError("the store has no hill lift: cut it again")
             top, right = (storm.GRID_M * (n - 1) for n in storm.WIND_MAP.shape)
             x, y = west + (self.squares[1] + 0.5) * CELL_M, north - (self.squares[0] + 0.5) * CELL_M
-            self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]), rise=gust_rise, shelter=gust_shelter)
+            self.fifty = storm.fifty_year_gust(np.minimum(x, right)[:, None], np.minimum(y, top)[:, None], np.nan_to_num(f["hill_lift[class]"][self.at]), rise=gust_rise, shelter=gust_shelter, shake_wind=gust_shake_wind)
             self.slow["gust_50"] = self._lay(self.fifty)
         self.done, self.last, self.crowns, self.levels, self.level_sum = {}, None, {}, deque(), None
         self.level_years = 1 if yearly_level else LEVEL_YEARS
