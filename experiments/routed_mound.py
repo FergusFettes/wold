@@ -324,6 +324,7 @@ def pits(path, store, found, folder, old_field=None):
         # Also test using DEM slope on drain pixels vs field slope `tan`
         fp_dem = np.where(ex, st_pt / half, mound_fall(h_pt, xp, half, slope=st_pt, on_drain=sd))
         flow = flows(np.nan_to_num(f["rock_unit"][r, c]).astype(int), np.zeros(len(r), int))[1]
+        fp_1m = np.where(ex, fb, mound_fall(np.maximum(h_pt, 1.0), np.where(sd, 25.0, xp), half))
         feats = {
             "one share": np.c_[one],
             "slope": np.c_[one, tan],
@@ -331,9 +332,10 @@ def pits(path, store, found, folder, old_field=None):
             "slope, tight by routed path": np.c_[one, tan, 1000 * flow * fp < rain],
             "slope, tight by routed chord": np.c_[one, tan, 1000 * flow * fc < rain],
             "slope, tight by routed path (DEM on drain)": np.c_[one, tan, 1000 * flow * fp_dem < rain],
+            "slope, on_drain (upland burn pixel)": np.c_[one, tan, sd.astype(float)],
             "slope, log(rain / routed path)": np.c_[one, tan, np.log(rain / np.maximum(fp, 1e-7))],
             "slope, log(rain / routed chord)": np.c_[one, tan, np.log(rain / np.maximum(fc, 1e-7))],
-            "slope, log(rain / routed path >=1m)": np.c_[one, tan, np.log(rain / np.maximum(mound_fall(np.maximum(h_pt, 1.0), np.where(sd | ex, 25.0, xp), half), 1e-7))],
+            "slope, log(rain / routed path >=1m)": np.c_[one, tan, np.log(rain / np.maximum(fp_1m, 1e-7))],
         }
         if old_idx is not None:
             oi = old_idx[r, c]
@@ -359,7 +361,7 @@ def pits(path, store, found, folder, old_field=None):
 
     bands = [(deg >= lo) & (deg < hi) for lo, hi in sm.CODES]
     assert np.sum(bands, 0).all()
-    for name in [k for k in zs if "tight by" in k]:
+    for name in [k for k in zs if "tight by" in k or "on_drain" in k]:
         t = zs[name][:, 2] > 0
         more = [np.sum([b[d].mean() * (held[d][b[d] & t[d]].mean() - held[d][b[d] & ~t[d]].mean()) for b in bands]) for d in draws]
         vs_slope = np.percentile([(miss["slope, tight by slope"][d] - miss[name][d]).mean() for d in draws], [5, 95]).round(4).tolist()
