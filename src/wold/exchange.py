@@ -239,9 +239,9 @@ class MapGround:
     `deep`: on slopes whose rock lies bare of drift roots draw on the rock's water too, as measured (engine.params.DEEP), however thin the soil: chalk so far, the north's lent Hampshire's numbers. With other rocks
     not yet counted a map of many rocks shows an edge at the chalk that the rule partly made: for windows on chalk only.
     "low" or "high": clay and sand too, at either end of what was measured, with one store under crowns and a lesser under grass (engine.params.DEEP_ENDS).
-    `thin`: on slopes of bare chalk and bare limestone the soil is as deep as the soil parent material map's class says (engine.params.THIN), less with slope as ever; other ground stays. Judged on borings
-    that lean shallow, in England and Wales (experiments/thin_soils.yaml). Only with `deep`, for thin soil on chalk without the rock's water is drier than chalk is. Limestone's own water is not
-    counted, so its trees go drier by it. The store must have been cut with `depth_class`.
+    `thin`: True scales bare chalk and bare limestone slopes by the soil parent material map's class (engine.params.THIN), less with slope as ever; requires `deep`, for thin soil on chalk without the rock's water is drier than chalk is.
+    "mapped" applies the same class scaling to all non-peat mineral slopes (keeping riverbanks, floodplains, water and peat as stored) and does not require `deep`, though bare chalk without `deep` goes drier than measured (experiments/thin_soils.yaml, experiments/soil_depth_panel.yaml).
+    Limestone's own water is not counted, so its trees go drier by it. The store must have been cut with `depth_class`.
     `yearly_level`: `water_depth` is each year's own level by month, not the mean of its last LEVEL_YEARS; `water_depth_years` is then handed over too, by square: the years in that mean, 1.
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
@@ -255,10 +255,12 @@ class MapGround:
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, river_floods: bool = False, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool | str = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, river_floods: bool = False, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
         bog_water = bog_water if bog_water is not None else rivers is not None
+        if not (isinstance(thin, bool) or thin == "mapped"):
+            raise ValueError(f"thin is False, True or 'mapped', not {thin!r}")
         if (gust_rise is not None or gust_shelter) and storms is None:
             raise ValueError("`gust_rise` and `gust_shelter` shape the gusts: give `storms`")
         if gust_rise is not None and not gust_rise > 0:
@@ -267,7 +269,7 @@ class MapGround:
             raise ValueError("`gust_shelter` is the shelter of hollows, a fraction between none and one")
         if river_floods and rivers is None:
             raise ValueError("`river_floods` are read off the river lines: give `rivers`")
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": True} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"river_floods": True} if river_floods else {}), **engine}
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": thin} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"river_floods": True} if river_floods else {}), **engine}
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
@@ -315,13 +317,17 @@ class MapGround:
         p, self.fields = read_cells(store, bounds, *near, **({} if told == USUAL else {"evaporation": told}))
         thinner = np.ones(p.area.shape)
         if thin:
-            if not deep:
+            if thin != "mapped" and not deep:
                 raise ValueError("thin soil on chalk needs the rock's water too: give `deep`")
             if "depth_class" not in f:
                 raise ValueError("the store has no depth_class: cut it again with it")
             most = HABITAT["soil_max_m"]
             level = np.array([THIN.get(k, most) for k in DEPTH_CLASS])[np.nan_to_num(f["depth_class"][self.at]).astype(int)] / most
-            on = (np.nan_to_num(f["superficial_class"][self.at], nan=-1) == SUPERFICIAL.index("none_mapped")) & np.isin(np.nan_to_num(f["bedrock_class"][self.at], nan=-1), [BEDROCK.index(k) for k in THIN_ROCKS])
+            cover_idx = np.nan_to_num(f["superficial_class"][self.at], nan=-1)
+            if thin == "mapped":
+                on = cover_idx != SUPERFICIAL.index("peat")
+            else:
+                on = (cover_idx == SUPERFICIAL.index("none_mapped")) & np.isin(np.nan_to_num(f["bedrock_class"][self.at], nan=-1), [BEDROCK.index(k) for k in THIN_ROCKS])
             thinner = np.where(on[:, None] & ~np.isin(p.habitats, ("water", *FLOODED)), level[:, None], 1.0)
             p = replace(p, soil_depth=p.soil_depth * thinner)
         if deep:
