@@ -48,6 +48,7 @@ def _burn_points(shape: tuple[int, int], points: np.ndarray, top_y: float) -> np
 
 
 def _square(args):
+    import pyflwdir
     from peat_streams import gathered
     from scipy.ndimage import distance_transform_edt
 
@@ -65,13 +66,14 @@ def _square(args):
     drain = (np.array(drain_bits[box]) & bit) > 0
     z = np.nan_to_num(raw)
     none = np.zeros(z.shape, bool)
-    flw = directions(z, none)
-    on = hollows(raw, none, lines, gathered(flw, z) * 0.0025, RES)
+    d8 = directions(z, none)
+    on = hollows(raw, none, lines, gathered(d8, z) * 0.0025, RES)
     far = RES * np.maximum(distance_transform_edt(~on), 0.5) if on.any() else np.full(z.shape, PAD * RES)
     steep = np.nan_to_num(np.hypot(*np.gradient(z, RES)))[mine].ravel()
     far_m = far[mine].ravel()
     land = (np.isfinite(raw) & ~lines)[mine].ravel()
 
+    flw = pyflwdir.from_array(d8, ftype="d8", check_ftype=False)
     hand_b, path_b, chord_b = routed_mound(raw, drain, RES, flw=flw)
     hand = hand_b[mine].ravel()
     d_path = path_b[mine].ravel()
