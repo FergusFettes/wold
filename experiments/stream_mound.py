@@ -2,6 +2,8 @@
 
 uv run python experiments/stream_mound.py ground STORE LINES PIECES.npz OUT.npz PROCESSES [squares=N]     PIECES of burns_old.py `pieces`; WOLD_RAW_PATH set; no peat map read
 uv run python experiments/stream_mound.py check IN STORE WAYS COUNTRIES GROUND.npz                        is it the same ground? No peat map read
+uv run python experiments/stream_mound.py field STORE LINES PIECES.npz GROUND.npz OUT.npz                 after `ground`, beside its file: way and height on every 50 m of hill in England and Wales
+uv run python experiments/stream_mound.py pits IN STORE OUT.npz LANDIS_FOLDER                             do soils held wet lie where the mound is high? No peat map read
 uv run python experiments/stream_mound.py score IN STORE WAYS COUNTRIES GROUND.npz TILL HD WARM SEEDS     as for rock_capacity.py; nothing is grown
 
 The old test lets each fifth shed the year's spare rain R if T x slope / L is over it, with L twice the square's mean way to a stream.
@@ -178,6 +180,89 @@ def check(path, store, ways, countries, found):
         print(f"{k}: % tight", {n: round(100 * float(v[on & there].mean()), 1) for n, on in ((n, h[:, None]) for n, h in g.regions.items())})
 
 
+def field(store, lines, pieces, beside, out):
+    from burns_old import course
+    from scipy.spatial import cKDTree
+
+    from wold.history.guard import BRITAIN
+    from wold.store import fetch
+
+    high = np.nan_to_num(fetch(BRITAIN, "open", store).fields["elevation"])
+    at = np.argwhere(high >= peat_sample.HILL_M)
+    at = at[1230 - at[:, 0] < 660]  # the border lies south of this
+    with np.load(pieces) as z:
+        points = np.concatenate([course(lines), z["shore"], z["at"][~(z["in_peat"] & ~z["on_lines"])[z["which"]]]])
+    dem, tree = np.load(beside + "-dem.npy", mmap_mode="r"), cKDTree(points, balanced_tree=False, compact_nodes=False)
+    k = np.arange(RES / 2, 1000, RES)
+    dy, dx = (v.ravel() for v in np.meshgrid(k, k, indexing="ij"))
+    x, near = tree.query(np.stack([(at[:, 1, None] * 1000 + dx).ravel(), (BRITAIN[3] - at[:, 0, None] * 1000 - dy).ravel()], 1), workers=-1)
+    px, py = points[near].T
+    own = dem[(at[:, 0, None] * 20 + (dy // RES).astype(int)).ravel(), (at[:, 1, None] * 20 + (dx // RES).astype(int)).ravel()]
+    lift = own - np.nan_to_num(dem[((BRITAIN[3] - py) // RES).astype(int), (px // RES).astype(int)])
+    np.savez_compressed(out, at=at, x=np.clip(x, RES / 2, 5000).reshape(len(at), -1).astype("f4"), high=np.nan_to_num(lift).reshape(len(at), -1).astype("f4"))
+    print(f"{len(at):,} squares")
+
+
+def pits(path, store, found, folder):
+    """Each boring is foretold by curves set on pits outside its 100 km square, as in hill_share.py."""
+    from pathlib import Path
+
+    from hill_held import kind, steep
+    from hill_share import fit
+    from pits_gley import table
+
+    from wold.history.guard import BRITAIN, before
+    from wold.store import fetch
+
+    f, drift = fetch(BRITAIN, "open", store).fields, before(store)["superficial_class"]
+    index, spare = np.full(drift.shape, -1), np.full(drift.shape, np.nan)
+    with np.load(found) as z:
+        index[tuple(z["at"].T)], x, high = np.arange(len(z["at"])), z["x"].astype(float), z["high"].astype(float)
+    with np.load(path) as z:
+        spare[tuple(z["at"].T)] = (z["k_pr"] - z["k_sun"]).sum(1) / 365.25
+    sets = []
+    for name in ("NSIsite", "AUGERsite"):
+        rows = []
+        for q in table(Path(folder) / f"{name}.build.jsonl"):
+            what, deg = kind(str(q["SUBGROUP"])), steep(q)
+            if not q["EASTING"] or deg is None or what in ("", "peat"):
+                continue
+            e, n = float(q["EASTING"]), float(q["NORTHING"])
+            r, c = 1229 - int(n // 1000), int(e // 1000)
+            if 0 <= r < drift.shape[0] and 0 <= c < drift.shape[1] and index[r, c] >= 0 and not np.nan_to_num(drift[r, c]) and spare[r, c] > 0:
+                rows.append((what != "free", deg, r, c, (19 - int(n % 1000 // RES)) * 20 + int(e % 1000 // RES)))
+        held, deg, r, c, k = (np.array(v) for v in zip(*rows, strict=True))
+        i, rain = index[r, c], spare[r, c]
+        half = 2 * x[i].mean(1)
+        shape = np.maximum(fall(high[i, k], x[i, k], half), 1e-7)
+        flow = flows(np.nan_to_num(f["rock_unit"][r, c]).astype(int), np.zeros(len(r), int))[1]
+        tan, one = np.tan(np.radians(deg)), np.ones(len(r))
+        sets.append((held, deg, r // 100 * 100 + c // 100, {
+            "one share": np.c_[one],
+            "slope": np.c_[one, tan],
+            "slope, and tight by slope": np.c_[one, tan, 1000 * flow * tan / half < rain],
+            "slope, and tight by mound": np.c_[one, tan, 1000 * flow * shape < rain],
+            "slope, and rain over the mound's shape": np.c_[one, tan, np.log(rain / shape)],
+            "rain over the mound's shape": np.c_[one, np.log(rain / shape)],
+        }))
+    (yes, _, block, xs), (held, deg, region, zs) = sets
+    print(f"{len(yes)} pits, {len(held)} borings in {len(np.unique(region))} squares of 100 km")
+    for name in ("slope, and tight by slope", "slope, and tight by mound"):
+        t = zs[name][:, 2] > 0
+        u = xs[name][:, 2] > 0
+        print(f"{name[7:]}: pits held {yes[u].mean():.3f} of {u.sum()} tight, {yes[~u].mean():.3f} of {(~u).sum()} not; borings by slope, tight then not:",
+              [(lo, *(f"{held[q].mean():.2f} of {q.sum()}" for q in (b & t, b & ~t) if q.any())) for lo, hi in ((3, 6), (6, 11), (11, 90)) for b in [(deg >= lo) & (deg < hi)]])
+    of, rng = [np.flatnonzero(region == b) for b in np.unique(region)], np.random.default_rng(18)
+    draws, miss = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(1000)], {}
+    for name, z in zs.items():
+        told = np.empty(len(held))
+        for b in np.unique(region):
+            told[region == b] = 1 / (1 + np.exp(-z[region == b] @ fit(xs[name][block != b], yes[block != b])))
+        miss[name] = (told - held) ** 2
+        gain = miss.get("slope", miss[name]) - miss[name]
+        print(f"{name}: Brier {miss[name].mean():.4f}; better than slope in {100 * np.mean([gain[d].mean() > 0 for d in draws]):.0f} of 100 draws, gain {np.percentile([gain[d].mean() for d in draws], [5, 95]).round(4).tolist()}; curve on all pits {fit(xs[name], yes).round(3).tolist()}")
+
+
 def score(path, store, ways, countries, found, *archives):
     g = pit_layer.Ground(path, store, ways, countries, till="first")
     r, c = g.at.T
@@ -216,4 +301,4 @@ def score(path, store, ways, countries, found, *archives):
 
 
 if __name__ == "__main__":
-    {"ground": ground, "check": check, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"ground": ground, "check": check, "field": field, "pits": pits, "score": score}[sys.argv[1]](*sys.argv[2:])

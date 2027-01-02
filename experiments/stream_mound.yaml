@@ -16,3 +16,10 @@ expected_before_scoring: >
   ground now tight falls from 3.8% to 2 to 3%. British cover at 10 cm falls
   by 1 to 3 points, and rock over 3 gives back about 2.
   Place in Wales improves by 2 points or more over the wettest ground.
+pits_expected_before_run: >
+  The peat map cannot say whether the mound is the better physics. Soils can.
+  On bare hills in England and Wales, held soils (hill_share.yaml) should lie
+  where the mound is high. Kept if adding it to slope beats slope alone in 95
+  of 100 draws of 100 km squares, curves set on pits and judged on borings
+  elsewhere, as hill_share.yaml asked of water. Expected to pass narrowly as
+  the rain over the mound's shape, and to fail as a yes or no by rock.
