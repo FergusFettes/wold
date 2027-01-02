@@ -45,6 +45,7 @@ from .history.peat import BOG_M, SOIL_M
 from .history.peat import ground as peaty
 from .history.start import to_channel
 from .rivernet import net, square_floods
+from .rivers import P as RIVER_PARAMS
 from .settings import code, mark
 from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
@@ -231,6 +232,7 @@ class MapGround:
     that 50-year gust as `rise` and `shelter` of storm.fifty_year_gust do (a frozen candidate stands in experiments/midas_gusts.yaml); without them the storm rule's own numbers.
     `river_floods`, with `rivers`: bank and floodplain stand under water for the days a year that the largest river in their square is over its natural bank, by the bare chalk, runoff
     and floodplain of its whole basin (rivers.flood_days, fitted on English gauges), in place of one number for every river. Squares whose river drains under 10 km2 keep that number.
+    Also gives April to September days separately as flood_days_apr_sep, using the same winter share for every river.
     `sunshine`: also the sun on a level surface, MJ/m2/day: `rsds`, the mean of the year, and `rsds_month`, by month. Today's, the same in every year and century.
     `sweet`: a file with `sweet_share`, (ages, rows, columns) of the national map, at each `age`, years before 1950 (experiments/sweet_ground.py). Then `sweet_share`, by class: the
     share of its ground still at pH 5 or over, in that century, or today without `grown`; none of a bog, nor of water. It only tells the trees; `base_status` stays as it is.
@@ -450,6 +452,12 @@ class MapGround:
         self.level_years = 1 if yearly_level else LEVEL_YEARS
         if self.parted:
             self._part_ground()
+        if river_floods:
+            summer = self.slow["flood_days"] * (1 - RIVER_PARAMS["flood_winter_share"])
+            for k, kind in enumerate(self.classes):
+                if kind.name == "water":
+                    summer[..., k] = MONTHS[3:9].sum()
+            self.slow["flood_days_apr_sep"] = summer
 
     def _flood(self, store: str | Path, m: dict, rivers: Path) -> None:
         """Give bank and floodplain the flood days of the largest river in their square, in place of the one number of their class. Its basin may reach past the window, so the whole map is read."""

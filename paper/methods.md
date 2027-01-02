@@ -1946,7 +1946,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **land the sea has taken** (prior; read: none). `own height and drift; slopes, soil and rock of one of the 30 squares of the lowland nearest in slope on the same drift` *Source:* own. a guess by name, in a store of its own that is not passed on.
 
-**flood days of the river in a square** (measured; read: own). `flood_days of bank and floodplain = rivers.flood_days(bare chalk, runoff, floodplain share), each the mean over the whole basin of the largest river in the square` *Source:* experiments/river_floods_ground.yaml. off by default (river_floods). Squares whose river drains under FLOOD_KM2, or whose basin is not on the map, keep the one number of their class. The rule was fitted on English gauges and is lent to Scotland and Wales.
+**flood days of the river in a square** (measured; read: own). `flood_days of bank and floodplain = rivers.flood_days(bare chalk, runoff, floodplain share), each the mean over the whole basin of the largest river in the square` *Source:* experiments/river_floods_ground.yaml. off by default (river_floods). Squares whose river drains under FLOOD_KM2, or whose basin is not on the map, keep the one number of their class. April to September takes 1 minus flood_winter_share of annual days on land. The rule was fitted on English gauges and is lent to Scotland and Wales.
 
 **water handed down the river** (prior; read: none). `what a square may take in a month = what those above it had, less what they took, plus what they gave, over its own land` *Source:* own. a month of water balance along the net of squares, with no days on the way.
 

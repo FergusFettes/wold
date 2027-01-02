@@ -922,7 +922,7 @@ rules:
     status: adapted
     cite: "weald's ground contract"
     read: source
-    numbers: {5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
+    numbers: {9: 'end of September for April to September flood days', 5: 'degC, base of degree days', 5.5: "degC, base of ForClim's degree days", 0.5: 'base status where none is mapped', 1000: 'years, a ripe soil', 1.0e-9: 'keeps a division from nought', 1230: 'rows of the national map', 1.0e-3: 'mm, keeps a division from nought'}
     how: 'ground for a tree model over a window of the national map'
   water of mapped bog and its stream:
     code: [exchange.MapGround._mapped, exchange.MapGround._give_way, exchange.MapGround._land, exchange.MapGround._stream]
@@ -955,7 +955,7 @@ rules:
     cite: experiments/river_floods_ground.yaml
     read: own
     numbers: {12: months, 1000: 'm across a square; mm in a m'}
-    how: 'off by default (river_floods). Squares whose river drains under FLOOD_KM2, or whose basin is not on the map, keep the one number of their class. The rule was fitted on English gauges and is lent to Scotland and Wales'
+    how: 'off by default (river_floods). Squares whose river drains under FLOOD_KM2, or whose basin is not on the map, keep the one number of their class. April to September takes 1 minus flood_winter_share of annual days on land. The rule was fitted on English gauges and is lent to Scotland and Wales'
   water handed down the river:
     code: [engine.core.Engine._rounds, engine.core._pool, rivernet.lots, rivernet.feeders, rivernet.pieces, rivernet._beside, rivernet.net]
     equation: 'what a square may take in a month = what those above it had, less what they took, plus what they gave, over its own land'
