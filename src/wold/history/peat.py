@@ -175,16 +175,20 @@ def creep_rate(slope_deg, fines, lat):
     return np.exp(a + b_s * np.asarray(slope_deg, float) + b_f * np.asarray(fines, float) + b_l * np.asarray(lat, float)) / 100.0
 
 
-def _hill_k(p: Places, side_k, clogs: float, clayey, age: int, clog_ratio: float = 0.0) -> np.ndarray:
+def _hill_k(p: Places, side_k, clogs: float | np.ndarray, clayey, age: int, clog_ratio: float = 0.0) -> np.ndarray:
     """Sideways conductivity (m a day) of mineral soil over a floor at `age` years before 1950."""
     k = np.broadcast_to(np.asarray(side_k, float), p.area.shape)
-    if clogs:
+    clog = np.asarray(clogs, float)
+    if clog.ndim == 1:
+        clog = clog[:, None]
+    if np.any(clog > 0):
+        safe = np.where(clog > 0, clog, np.inf)
         if clog_ratio:
             elapsed = max(START - max(age, 0), 0.0)
-            mult = (1.0 + (clog_ratio - 1.0) * np.exp(-elapsed / clogs)) / (1.0 + (clog_ratio - 1.0) * np.exp(-START / clogs))
+            mult = (1.0 + (clog_ratio - 1.0) * np.exp(-elapsed / safe)) / (1.0 + (clog_ratio - 1.0) * np.exp(-START / safe))
         else:
-            mult = np.exp(max(age, 0) / clogs)
-        k = k * mult
+            mult = np.exp(max(age, 0) / safe)
+        k = np.where(clog > 0, k * mult, k)
     if clayey is not None:
         clay = np.asarray(clayey, bool)
         clay = clay[:, None] if clay.ndim == 1 else clay
@@ -201,7 +205,7 @@ def _wet_progress(depths, eligible, factor):
     return np.where(count, factor ** (2 * share - 1), 1.0)
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, spread_wet: float = 1.0, spread_retreat: float = 0.0, start_band: float = 0.0, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float | np.ndarray = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, spread_wet: float = 1.0, spread_retreat: float = 0.0, start_band: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -210,7 +214,7 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     `closes`: m of peat over which what a tight layer in hill soil lets down (`perch_leak`) falls evenly to nothing, and rises again if the peat goes; 0 leaves it as it is up to BOG_M, where a bog's own floor takes over.
     `warmest`: degC; while the mean of the warmest month is over it no peat is added, and what is there rots on (BLANKET_WARMEST for blanket bog).
     `side_k`: m a day, today's sideways conductivity of mineral soil over a tight or perched floor (HILL_K for old hillside soil); None uses the texture's own.
-    `clogs`: years in which young mineral soil's sideways conductivity falls toward `side_k` (CLOG_YR for pure exponential, or CLOG_ASYMP_YR with `clog_ratio=CLOG_RATIO` for asymptotic relaxation), except where `clayey` is true, which keeps CORE_SCALE times its texture conductivity.
+    `clogs`: years in which young mineral soil's sideways conductivity falls toward `side_k` (CLOG_YR for pure exponential, or CLOG_ASYMP_YR with `clog_ratio=CLOG_RATIO` for asymptotic relaxation); scalar or per-place array where 0 keeps `side_k` fixed through time without falling back to `CORE_SCALE` times texture conductivity, while `clayey` keeps `CORE_SCALE` times texture conductivity.
     `clog_ratio`: ratio of fresh to mature conductivity for asymptotic clogging (`1 + (clog_ratio - 1) * exp(-t / clogs)`, scaled to 1 at today); 0 uses pure exponential `exp(age / clogs)`.
     `raw_k`: initial litter rot a year while `peat < BOG_M` (raw mineral soil before bog moss establishes); 0 uses LITTER_K throughout.
     `start_band`: below warmest, ramp fresh input on ground below BOG_M and front speed
@@ -232,9 +236,13 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     As before, a local source must still have bog at the end of the interval."""
     if closes and (p.perch is None or p.perch_leak is None):
         raise ValueError("`closes` needs a tight layer: `perch` and `perch_leak`")
-    if clogs < 0 or (clogs and side_k is None):
+    clog_arr = np.asarray(clogs, float)
+    if clog_arr.shape not in ((), (len(p.names),), p.area.shape):
+        raise ValueError("`clogs` must be a scalar or match places")
+    has_clogs = bool(np.any(clog_arr > 0))
+    if not np.all(np.isfinite(clog_arr)) or np.any(clog_arr < 0) or (has_clogs and side_k is None):
         raise ValueError("`clogs` must be 0 or more, and needs `side_k`")
-    if not np.isfinite(clog_ratio) or (clog_ratio and (clog_ratio <= 1 or not clogs)):
+    if not np.isfinite(clog_ratio) or (clog_ratio and (clog_ratio <= 1 or not has_clogs)):
         raise ValueError("`clog_ratio` must be 0 or over 1, and needs `clogs`")
     if not np.isfinite(raw_k) or raw_k < 0:
         raise ValueError("`raw_k` must be 0 or more")
@@ -340,7 +348,7 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         updates = {}
         if closes:
             updates["perch_leak"] = np.maximum(p.perch_leak * (1 - peat[..., None] / closes), SHUT)
-        if side_k is not None and clogs:
+        if side_k is not None and has_clogs:
             updates["slab_k"] = _hill_k(p, side_k, clogs, clayey, age - every, clog_ratio)
         if updates:
             e.places = replace(e.places, **updates)
