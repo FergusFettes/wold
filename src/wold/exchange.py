@@ -50,7 +50,7 @@ from .rivers import P as RIVER_PARAMS
 from .settings import code, mark
 from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
-from .sources.climate import EVAPORATION, USUAL, asked_by
+from .sources.climate import EVAPORATION, USUAL, asked_by, penman_monteith, steam
 from .sources.ground import (
     BEDROCK,
     DEPTH_CLASS,
@@ -908,6 +908,40 @@ def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.nd
 
     base.evaporation, base.peat_evaporation = evaporation, peat_evaporation
     return base
+
+
+@dataclass(frozen=True)
+class Warmed:
+    """Weather for MapGround. Read monthly drivers at (year, rows, columns) and
+    raise mean, minimum and maximum temperatures together by degrees Celsius.
+    Keep relative humidity at the monthly mean temperature fixed by default.
+    With humidity="vapour_pressure" keep the amount of vapour fixed instead.
+    See docs/public.md for the fields and units.
+    """
+
+    drivers: Callable
+    degrees: float
+    humidity: str = "relative"
+    evaporation = "sun"
+
+    def __post_init__(self):
+        if self.humidity not in ("relative", "vapour_pressure") or not np.isfinite(self.degrees):
+            raise ValueError("give finite degrees and humidity 'relative' or 'vapour_pressure'")
+
+    def settings(self) -> dict:
+        source = self.drivers
+        return {"degrees": self.degrees, "humidity": self.humidity, "evaporation": self.evaporation,
+                "drivers": source.settings() if hasattr(source, "settings") else {"mark": "not known: a function of the caller's"}}
+
+    def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
+        v = self.drivers(year, rows, columns)
+        before = np.asarray(v["tas"], float)
+        after = before + self.degrees
+        damp = v["damp"]
+        if self.humidity == "relative":
+            damp = damp * (steam(after) / steam(before))
+        pet = penman_monteith(after, v["dtr"], v["sun"], damp, v["wind"], v["lat"], v["elevation"])
+        return {"tas": after, "pr": v["pr"], "pet": pet}
 
 
 class Dealt:

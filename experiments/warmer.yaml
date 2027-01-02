@@ -1,0 +1,97 @@
+status: building
+code: wold 52a23cb with the accompanying Warmed change, weald a926eb3
+run: uv run --with-editable WEALD python experiments/warmer.py
+decision: >
+  Use FAO-56 (sun) at every temperature including the control. Raise minimum and
+  maximum together. Keep relative humidity at mean temperature fixed unless
+  the scenario supplies a different moisture assumption. Keep the alternative
+  of unchanged vapour pressure visible. No release change.
+why: >
+  In sun_wind_evaporation.yaml the two highest bands had 1.04 and 0.99 of
+  station demand with FAO-56 and 1.17 and 1.18 with Thornthwaite. Those stations
+  use similar physics. They support the choice of inputs today and cannot
+  judge a future response. FAO-56 makes the humidity assumption explicit.
+  The assumption matters more here than the choice between the two formulas.
+trees: >
+  The redraw already exists (drought_line_sun.yaml). Both ends for all three
+  kinds match weald exactly against drought_line_ends_sun.yaml. Oak, beech
+  and pine lose 0.33, 1.04 and 0.79 per unit of shortage at the kind end
+  and 1.23, 2.68 and 1.48 at the hard end. Use drought_slopes="sun" with
+  Warmed at every temperature. No new ring evidence.
+weather: >
+  HadCET and HadEWP monthly series, Met Office Hadley Centre, Open Government
+  Licence v3, check 5.2 build span 1961 to 2025. For each seed 0, 1, 2
+  draw four five-year blocks with replacement starting in 1962 to 2021.
+  Pair every year with its real predecessor for spin-up. Reuse the draws
+  for every row. The three places are scenarios, not observed stations.
+  The regional series supply the same yearly variation throughout. All
+  local offsets and multipliers below are assumptions for contrast.
+places:
+  # degrees north, metres, temperature offset C, rain factor, daylight fraction sunny,
+  # daily temperature range K, relative humidity, wind at ten metres in m/s
+  dry: [52, 50, 1, 0.65, 0.40, 9, 0.75, 3]
+  middle: [53, 100, 0, 1, 0.34, 8, 0.80, 4]
+  hill: [56, 550, -4, 1.8, 0.25, 6, 0.85, 6]
+water: >
+  Wold river map soil, one metre of silt loam under grass without a water
+  table. Actual evaporation includes interception. Summer water is mean
+  end-of-month soil plus subsoil water for June to August. Separately feed
+  the same weather to weald's ForClim bucket at the ring fit's 170 mm.
+  Shortage is one minus supply over demand in months at least 5.5 C.
+  Pine loss is the hard slope times shortage capped at one. Thornthwaite
+  is calculated afresh each year so uses its own slopes, not the runs set.
+reading: >
+  Each zero row gives levels. Other rows give paired changes from that
+  formula's own zero, mean [minimum,maximum] across three seed means.
+  Columns after rule, degrees and place are potential and actual evaporation
+  (mm/year), summer water (mm), shortage and pine growth lost to drought
+  (percent at zero, percentage points for changes).
+result: >
+  At +4 C in the middle climate FAO-56 at fixed relative humidity adds 96 mm
+  of annual demand against 111 for Thornthwaite. Yet it removes more summer
+  water (6.83 against 3.94 mm) and increases shortage less (6.23 against
+  9.97 points). The buckets and seasons differ. Keeping vapour pressure
+  fixed instead adds 361 mm of demand and 22.24 points of shortage.
+limits: >
+  No stand growth, peat development, stream routing or claim about a real
+  site. The present map alone lacks the monthly drivers. Before lifting
+  the palimpsest refusal, replay its weather through Warmed and check the
+  zero-degree control against its own forcing. Peat grown on Thornthwaite
+  still requires its own weather (one_evaporation.yaml).
+rows: |
+  thornthwaite 0 dry 659.27 [649.37,667.00] 492.92 [490.93,493.93] 68.06 [66.37,71.05] 27.63 [25.87,28.60] 41.45 [38.81,42.90]
+  thornthwaite 0 middle 636.00 [626.04,643.84] 562.69 [562.16,563.47] 98.55 [96.22,102.04] 9.50 [7.77,11.24] 14.26 [11.65,16.86]
+  thornthwaite 0 hill 541.18 [530.40,550.29] 532.09 [523.47,539.04] 138.06 [137.27,138.88] 0.67 [0.22,0.98] 1.00 [0.33,1.47]
+  thornthwaite 1 dry 26.58 [26.34,26.73] 8.08 [7.21,8.95] -0.86 [-0.87,-0.84] 2.35 [2.31,2.41] 3.53 [3.47,3.62]
+  thornthwaite 1 middle 25.62 [25.55,25.67] 13.13 [12.61,14.00] -1.23 [-1.44,-1.10] 2.04 [1.79,2.21] 3.05 [2.68,3.32]
+  thornthwaite 1 hill 26.47 [26.09,26.74] 24.69 [24.12,25.05] -0.75 [-1.01,-0.37] 0.07 [0.03,0.11] 0.11 [0.04,0.17]
+  thornthwaite 2 dry 54.72 [53.99,55.23] 15.35 [13.67,17.05] -1.70 [-1.72,-1.64] 4.79 [4.70,4.94] 7.18 [7.05,7.40]
+  thornthwaite 2 middle 52.23 [52.00,52.37] 25.39 [24.37,26.86] -2.29 [-2.69,-2.07] 4.47 [4.08,4.84] 6.71 [6.12,7.26]
+  thornthwaite 2 hill 52.52 [51.74,52.94] 48.36 [47.22,48.93] -1.53 [-2.04,-0.79] 0.21 [0.11,0.26] 0.31 [0.17,0.39]
+  thornthwaite 4 dry 118.67 [116.11,120.56] 28.62 [25.92,31.41] -3.32 [-3.52,-3.06] 10.15 [10.04,10.33] 15.22 [15.06,15.50]
+  thornthwaite 4 middle 110.93 [109.43,111.96] 48.43 [46.66,50.63] -3.94 [-4.59,-3.57] 9.97 [9.40,10.71] 14.95 [14.10,16.06]
+  thornthwaite 4 hill 102.77 [101.62,103.42] 91.07 [89.53,91.93] -2.97 [-3.72,-1.69] 0.84 [0.64,1.11] 1.26 [0.96,1.66]
+  relative 0 dry 686.30 [677.79,692.91] 523.53 [518.17,530.97] 63.76 [62.08,66.71] 26.74 [24.13,28.58] 39.58 [35.71,42.30]
+  relative 0 middle 615.06 [606.90,621.38] 580.59 [577.33,582.26] 101.52 [98.47,105.39] 3.35 [1.52,5.43] 4.95 [2.24,8.04]
+  relative 0 hill 449.27 [442.42,454.56] 449.14 [442.42,454.37] 147.04 [145.90,148.62] 0.00 [0.00,0.00] 0.00 [0.00,0.00]
+  relative 1 dry 24.32 [24.21,24.41] 6.22 [5.79,6.50] -0.66 [-0.83,-0.56] 2.21 [2.14,2.34] 3.28 [3.16,3.46]
+  relative 1 middle 23.47 [23.34,23.57] 14.29 [13.50,15.22] -2.28 [-2.48,-2.04] 1.23 [0.86,1.58] 1.82 [1.28,2.34]
+  relative 1 hill 19.89 [19.73,20.01] 19.77 [19.73,19.83] -0.56 [-0.70,-0.42] 0.00 [0.00,0.00] 0.00 [0.00,0.00]
+  relative 2 dry 48.97 [48.75,49.14] 12.30 [11.45,12.78] -1.24 [-1.53,-1.07] 4.19 [3.99,4.36] 6.20 [5.91,6.45]
+  relative 2 middle 47.32 [47.06,47.52] 27.67 [26.22,29.50] -4.13 [-4.33,-4.00] 2.64 [2.00,3.18] 3.91 [2.96,4.71]
+  relative 2 hill 40.22 [39.91,40.47] 39.95 [39.87,40.05] -1.19 [-1.57,-0.84] 0.00 [0.00,0.00] 0.00 [0.00,0.00]
+  relative 4 dry 99.24 [98.81,99.58] 23.70 [22.26,24.73] -2.31 [-2.72,-1.98] 8.25 [7.94,8.42] 12.21 [11.75,12.47]
+  relative 4 middle 96.12 [95.62,96.52] 52.51 [49.81,55.84] -6.83 [-7.12,-6.51] 6.23 [5.64,6.62] 9.22 [8.34,9.80]
+  relative 4 hill 82.19 [81.58,82.67] 81.47 [81.25,81.58] -2.88 [-3.46,-2.48] 0.00 [0.00,0.00] 0.00 [0.00,0.00]
+  vapour_pressure 0 dry 686.30 [677.79,692.91] 523.53 [518.17,530.97] 63.76 [62.08,66.71] 26.74 [24.13,28.58] 39.58 [35.71,42.30]
+  vapour_pressure 0 middle 615.06 [606.90,621.38] 580.59 [577.33,582.26] 101.52 [98.47,105.39] 3.35 [1.52,5.43] 4.95 [2.24,8.04]
+  vapour_pressure 0 hill 449.27 [442.42,454.56] 449.14 [442.42,454.37] 147.04 [145.90,148.62] 0.00 [0.00,0.00] 0.00 [0.00,0.00]
+  vapour_pressure 1 dry 74.80 [74.27,75.23] 24.14 [23.02,24.91] -1.75 [-2.01,-1.57] 5.95 [5.68,6.14] 8.80 [8.40,9.09]
+  vapour_pressure 1 middle 90.06 [89.29,90.68] 56.35 [54.22,58.60] -5.76 [-5.90,-5.60] 4.62 [4.09,4.91] 6.84 [6.05,7.27]
+  vapour_pressure 1 hill 100.66 [99.52,101.55] 99.87 [99.52,100.32] -2.87 [-3.47,-2.46] 0.00 [0.00,0.00] 0.00 [0.00,0.00]
+  vapour_pressure 2 dry 149.37 [148.34,150.18] 44.92 [42.95,46.28] -3.09 [-3.58,-2.71] 10.70 [10.19,11.18] 15.83 [15.08,16.54]
+  vapour_pressure 2 middle 180.39 [178.88,181.58] 103.76 [100.27,108.46] -9.24 [-9.79,-8.58] 11.00 [10.56,11.74] 16.29 [15.64,17.37]
+  vapour_pressure 2 hill 202.83 [200.58,204.59] 199.91 [199.37,200.22] -6.47 [-6.90,-6.19] 0.23 [0.00,0.35] 0.34 [0.00,0.51]
+  vapour_pressure 4 dry 297.35 [295.46,298.85] 76.75 [69.69,82.24] -5.04 [-5.66,-4.61] 19.56 [19.05,20.32] 28.94 [28.20,30.07]
+  vapour_pressure 4 middle 361.32 [358.47,363.56] 181.87 [177.47,189.03] -12.07 [-12.85,-11.38] 22.24 [21.60,23.31] 32.91 [31.97,34.50]
+  vapour_pressure 4 hill 411.16 [406.82,414.56] 383.56 [380.47,385.67] -13.90 [-14.59,-13.01] 1.61 [0.81,2.66] 2.38 [1.19,3.93]

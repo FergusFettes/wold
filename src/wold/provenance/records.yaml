@@ -243,6 +243,13 @@ rules:
     read: source
     how: 'an option; eq. 52 is read in FAO-56. Hargreaves and Samani eq. 4 prints 0.00023, ten times less than FAO-56 gives'
     numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
+  warming at fixed relative humidity:
+    cite: ""
+    code: [exchange.Warmed.__call__, exchange.Warmed.__post_init__, exchange.Warmed.settings]
+    equation: 'ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed'
+    status: prior
+    read: none
+    how: 'Scenario assumption at monthly mean temperature. Keep daily range, wind, sunshine and rain fixed. Use FAO-56 for both scenarios.'
   potential evaporation from sun, damp and wind:
     code: [sources.climate.penman_monteith, sources.climate.steam, sources.climate.sunny, sources.climate.sunny_land]
     equation: 'PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month'
