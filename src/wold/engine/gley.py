@@ -9,13 +9,33 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import ArrayLike
 
+from ..sources.climate import USUAL, asked_by
 from ..sources.ground import DRIFT_UNITS
+from ..store import fetch, load_manifest
 from .held import WINTER, held_up
 
 CUT = 1.162
 GENTLEST = 0.1
 KNOTS = 2000
 FORMAT = "wold-gley-ranks/1"
+_STORE_FIELDS = ("drift_unit", "rock_unit", "pr", "pet", "part_slope")
+
+
+def store_slopes(fields: dict) -> np.ndarray:
+    """Slopes in degrees from a store's `part_slope` (rise over run), falling back to cell mean `slope` (degrees) where all parts are NaN."""
+    if "part_slope" not in fields:
+        raise ValueError("likely gleyed ground needs `part_slope`; cut the store with `parts`")
+    degrees = np.degrees(np.arctan(np.asarray(fields["part_slope"], float)))
+    if "slope" not in fields:
+        return degrees
+    slope = np.asarray(fields["slope"], float)
+    all_nan = ~np.isfinite(degrees).any(-1)
+    return np.where(all_nan[..., None], slope[..., None], degrees)
+
+
+def _require_store_fields(fields: dict, extra: tuple[str, ...] = ()) -> None:
+    if missing := [k for k in (*_STORE_FIELDS, *extra) if k not in fields]:
+        raise ValueError(f"likely gleyed ground needs {', '.join(missing)}")
 
 
 def sheds(pr: ArrayLike, pet: ArrayLike, degrees: ArrayLike) -> np.ndarray:
@@ -54,6 +74,21 @@ class GleyRanks:
             raise ValueError("no mineral ground with a known slope")
         return cls(_among(held[ok]), _among(sheds(np.asarray(pr)[ok], np.asarray(pet)[ok], degrees[ok]).ravel()), cut)
 
+    @classmethod
+    def from_fields(cls, fields: dict, cut: float = CUT) -> GleyRanks:
+        """Build national ranks from a store's `fields` dict using `part_slope` (with `slope` fallback where all parts are NaN)."""
+        _require_store_fields(fields, ("land_fraction",))
+        return cls.of(fields["drift_unit"], fields["rock_unit"], fields["pr"], fields["pet"], store_slopes(fields), fields["land_fraction"], cut=cut)
+
+    @classmethod
+    def from_store(cls, store: str | Path, profile: str = "open", evaporation: str = USUAL, cut: float = CUT) -> GleyRanks:
+        """Build national ranks over a whole store from its `part_slope` (falling back to `slope` where all parts are NaN)."""
+        m = load_manifest(store, profile)
+        want = ("static", "climate", "parts")
+        groups = want if "groups" in m and all(g in m["groups"] for g in want) else None
+        fields = asked_by(fetch(m["bounds"], profile, store, groups=groups).fields, evaporation)
+        return cls.from_fields(fields, cut=cut)
+
     def score(self, held: ArrayLike, shed: ArrayLike) -> np.ndarray:
         """The two ranks added, 0 to 2, from what `held_up` and `sheds` give."""
         return np.interp(np.asarray(held, float), *self.tight) + np.interp(np.asarray(shed, float), *self.sheds)
@@ -75,8 +110,8 @@ def _mineral(drift: ArrayLike, held: np.ndarray) -> np.ndarray:
 
 
 def likely_gleyed(ranks: GleyRanks, drift: ArrayLike, rock: ArrayLike, pr: ArrayLike, pet: ArrayLike, degrees: ArrayLike) -> np.ndarray:
-    """The share, 0 to 1, of each place's ground that is likely gleyed. An experiment: it fell short of its own mark, misses many wet soils, and changes no water in wold.
-    `drift`, `rock`, `pr`, `pet` as a store has them; `degrees`: slopes of the place's ground, (...) or (..., steps), each over some 200 m. The mean slope of a 1 km cell hides its flats and does worse.
+    """The share, 0 to 1, of each place's ground that is likely gleyed. An opt-in rule, off by default: it fell short of its own mark on how much is wet, misses many wet soils, and changes no water in wold.
+    `drift`, `rock`, `pr`, `pet` as a store has them; `degrees`: slopes of the place's ground, (...) or (..., steps), each over some 200 m (or `part_slope` fifths). The mean slope of a 1 km cell hides its flats and does worse.
     nan on peat, on unknown ground and where no slope is known."""
     held, degrees = held_up(drift, rock, pr, pet), np.asarray(degrees, float)
     if degrees.ndim == held.ndim:
@@ -86,3 +121,9 @@ def likely_gleyed(ranks: GleyRanks, drift: ArrayLike, rock: ArrayLike, pr: Array
     known = np.isfinite(degrees)
     wet = (ranks.score(np.nan_to_num(held)[..., None], sheds(pr, pet, np.nan_to_num(degrees))) >= ranks.cut) & known
     return np.where(_mineral(drift, held) & known.any(-1), wet.sum(-1) / np.maximum(known.sum(-1), 1), np.nan)
+
+
+def store_gleyed(ranks: GleyRanks, fields: dict) -> np.ndarray:
+    """Likely gleyed share from a store's `fields` dict using `part_slope` (with `slope` fallback where all parts are NaN)."""
+    _require_store_fields(fields)
+    return likely_gleyed(ranks, fields["drift_unit"], fields["rock_unit"], fields["pr"], fields["pet"], store_slopes(fields))

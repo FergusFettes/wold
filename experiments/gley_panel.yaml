@@ -1,0 +1,137 @@
+status: building
+base: e979282
+question: >
+  Does wiring engine.gley.likely_gleyed from the store's part_slope behind an opt-in setting
+  (gley_rule="likely") supply a calibrated gleyed share for MapGround anchorage and lift gleyed
+  recall on build soil pits, build auger borings (major groups 7-8), and public CC-BY WoSIS
+  build 4.1?
+run: OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 uv run python experiments/gley_panel.py STORE LANDIS_FOLDER
+input: >
+  Local natural/open store (manifest SHA256 5ad4ea01b5fa1a30455ee8df8e2fd2714f6d3b8e76035d8d8b4c2c96dd96af3c,
+  local warmth evaporation; gleyed_share status is missing).
+  Data originated from the Cranfield University, Land Information System LandIS® Portal,
+  AUGERsite, NSIsite and NSIfeatures, as Public Data 2026, subject to the Open Licence
+  (https://tinyurl.com/2r7tcrnm). Build files only; no points exported.
+  Public CC-BY build rows of WoSIS 2023-12 (checks/data/wosis_gb_profiles.csv, wosis_gb_split.csv).
+rule: >
+  Pass gley_rule="likely" to engine.site.read or read_cells (populates Places.gleyed, default
+  "none") or to MapGround (populates slow["gleyed"] for weald storm anchorage and FineGround
+  fallback, default "mapped"). Uses engine.gley.GleyRanks.from_store over the whole store's
+  part_slope (rise over run converted to degrees, falling back to cell mean slope where all five
+  parts are NaN, keeping CUT = 1.162 from Gregory et al. 2011). Changes no water in wold; release
+  defaults stay pinned.
+cheaper_check: >
+  Full-store GleyRanks.from_fields + store_gleyed across 230,292 British land cells ran in 0.76 s
+  and matched Gregory et al. 2011 south of 580 km (0.3841 vs 0.383) and gley_place.yaml north of
+  580 km (0.3036 vs 0.31) without changing CUT = 1.162.
+cost: 31.4 s wall, 24.7 CPU s, 1,648 MiB peak, 1,000 block bootstrap draws.
+footprint:
+  land_cells: 230292
+  mineral_cells: 216010
+  part_slope_fallback_cells: 3179
+  part_slope_fallback_share: 0.0138
+  open_store_gleyed_share_status: missing
+  part_slope_mineral_mean: {britain: 0.3584, south_lt_580km: 0.3841, north_ge_580km: 0.3036}
+  part_slope_mineral_thresholds: {gt_0: 0.5677, ge_0_5: 0.3440, eq_1: 0.1827}
+  cell_slope_mineral_mean: {britain: 0.3623, south_lt_580km: 0.3877, north_ge_580km: 0.3081}
+shared_10km_boxes_mapground:
+  note: >
+    With default gley_rule="mapped", none of the four boxes emits slow["gleyed"] on the open
+    store. With gley_rule="likely", all four emit slow["gleyed"] (land-weighted mean across land
+    cells, plus share of land cells with gley >= 0.5).
+  lakes: {land_cells: 100, mean_gleyed: 0.014, share_ge_0_5: 0.000}
+  humber: {land_cells: 100, mean_gleyed: 0.826, share_ge_0_5: 0.850}
+  breckland: {land_cells: 100, mean_gleyed: 0.172, share_ge_0_5: 0.170}
+  rannoch: {land_cells: 100, mean_gleyed: 0.466, share_ge_0_5: 0.470}
+build_soil_pits:
+  n: 2496
+  excluded_peat_or_unknown: 35
+  blocks_20km: 215
+  gleyed_rate: 0.419
+  constant_accuracy: 0.581
+  constant_brier: 0.2434
+  note: >
+    Gleyed within 40 cm (DGLEY <= 40), excluding peat and made/disturbed pits (2,531 kept) plus
+    35 pits falling on store cells whose drift_unit is peat (34) or rock_unit is unknown (1).
+    90% intervals and win rates from 1,000 redraws of 20 km squares.
+  # auc, [lo, hi], recall, specificity, balanced_acc, accuracy, called_share, brier
+  heavy_not_lime: {auc: 0.598, auc_90: [0.577, 0.619], recall: 0.469, spec: 0.726, bal: 0.598, acc: 0.619, called: 0.355, brier: 0.3814}
+  held_up_ge_0_5: {auc: 0.648, auc_90: [0.626, 0.671], recall: 0.290, spec: 0.860, bal: 0.575, acc: 0.621, called: 0.203, brier: 0.2909}
+  cell_slope_ge_0_5: {auc: 0.639, auc_90: [0.620, 0.660], recall: 0.544, spec: 0.733, bal: 0.639, acc: 0.654, called: 0.383, brier: 0.3458}
+  part_slope_ge_0_5: {auc: 0.675, auc_90: [0.654, 0.698], recall: 0.527, spec: 0.736, bal: 0.632, acc: 0.649, called: 0.374, brier: 0.2820}
+  part_slope_ge_0_4: {auc: 0.675, auc_90: [0.654, 0.698], recall: 0.626, spec: 0.656, bal: 0.641, acc: 0.643, called: 0.462, brier: 0.2820}
+  part_slope_auc_win_rate: {vs_heavy_not_lime: 1.000, vs_held_up: 0.999, vs_cell_slope: 1.000}
+  calibration_part_slope:
+    "0.0": {n: 1010, obs_gleyed: 0.260}
+    "0.2": {n: 333, obs_gleyed: 0.384}
+    "0.4": {n: 219, obs_gleyed: 0.470}
+    "0.6": {n: 204, obs_gleyed: 0.490}
+    "0.8": {n: 246, obs_gleyed: 0.520}
+    "1.0": {n: 484, obs_gleyed: 0.667}
+build_auger_borings:
+  n: 54547
+  blocks_20km: 279
+  blocks_100km: 29
+  group7_surface_water_gley: 14706
+  group8_ground_water_gley: 4841
+  weighted_gley_rate: 0.395
+  constant_accuracy: 0.605
+  constant_brier: 0.2390
+  note: >
+    Mineral auger borings in Avery major groups 1-8 (excluding man-made group 9, peat group 10,
+    and store peat cover), weighted by 20 km square, with 1,000 redraws of 100 km blocks.
+  heavy_not_lime: {wt_auc: 0.615, wt_auc_90: [0.578, 0.652], raw_auc: 0.594, recall: 0.482, rec_g7: 0.449, rec_g8: 0.551, spec: 0.752, bal: 0.617, acc: 0.646, brier: 0.3544}
+  held_up_ge_0_5: {wt_auc: 0.624, wt_auc_90: [0.590, 0.657], raw_auc: 0.636, recall: 0.245, rec_g7: 0.281, rec_g8: 0.170, spec: 0.847, bal: 0.546, acc: 0.609, brier: 0.2998}
+  cell_slope_ge_0_5: {wt_auc: 0.640, wt_auc_90: [0.605, 0.672], raw_auc: 0.631, recall: 0.565, rec_g7: 0.516, rec_g8: 0.666, spec: 0.720, bal: 0.642, acc: 0.658, brier: 0.3416}
+  part_slope_ge_0_5: {wt_auc: 0.664, wt_auc_90: [0.630, 0.698], raw_auc: 0.662, recall: 0.539, rec_g7: 0.525, rec_g8: 0.570, spec: 0.723, bal: 0.631, acc: 0.650, brier: 0.2825}
+  part_slope_ge_0_4: {wt_auc: 0.664, wt_auc_90: [0.630, 0.700], raw_auc: 0.662, recall: 0.636, rec_g7: 0.627, rec_g8: 0.654, spec: 0.639, bal: 0.637, acc: 0.637, brier: 0.2825}
+  part_slope_win_rate_100km:
+    vs_heavy_not_lime: {bal: 0.770, brier: 1.000}
+    vs_held_up: {bal: 1.000, brier: 0.861}
+    vs_cell_slope: {bal: 0.009, brier: 1.000}
+  calibration_part_slope:
+    "0.0": {n: 20613, wt_gley: 0.244, wt_g7: 0.176, wt_g8: 0.068}
+    "0.2": {n: 8169, wt_gley: 0.349, wt_g7: 0.220, wt_g8: 0.129}
+    "0.4": {n: 5478, wt_gley: 0.428, wt_g7: 0.306, wt_g8: 0.122}
+    "0.6": {n: 4760, wt_gley: 0.499, wt_g7: 0.376, wt_g8: 0.123}
+    "0.8": {n: 5619, wt_gley: 0.501, wt_g7: 0.336, wt_g8: 0.166}
+    "1.0": {n: 9908, wt_gley: 0.616, wt_g7: 0.379, wt_g8: 0.237}
+  by_floodplain_bank_share:
+    "0.00_0.05": {n: 37544, g7: 0.296, g8: 0.039, sum_gley: 0.335, part_slope_mean: 0.371, cell_slope_mean: 0.351}
+    "0.05_0.25": {n: 8345, g7: 0.248, g8: 0.079, sum_gley: 0.326, part_slope_mean: 0.323, cell_slope_mean: 0.292}
+    "0.25_0.50": {n: 3824, g7: 0.200, g8: 0.185, sum_gley: 0.385, part_slope_mean: 0.417, cell_slope_mean: 0.446}
+    "0.50_1.00": {n: 4834, g7: 0.157, g8: 0.415, sum_gley: 0.572, part_slope_mean: 0.589, cell_slope_mean: 0.735}
+wosis_public_build_41:
+  n: 68
+  counts: {shallow: 7, gleyed: 16, peat: 4, deep: 41}
+  constant_deep_accuracy: 0.603
+  note: >
+    Public CC-BY build rows only (EU-SPADE not on disk). Worst class with n >= 10 is min(gleyed, deep).
+  slope_none: {right: 0.618, worst_n10: 0.000, shallow: 0.000, gleyed: 0.000, peat: 0.750, deep: 0.951}
+  slope_likely_ge_0_5: {right: 0.544, worst_n10: 0.500, shallow: 0.000, gleyed: 0.500, peat: 0.750, deep: 0.634}
+  slope_likely_ge_0_4: {right: 0.456, worst_n10: 0.488, shallow: 0.000, gleyed: 0.500, peat: 0.750, deep: 0.488}
+  slope_heavy_not_lime: {right: 0.574, worst_n10: 0.500, shallow: 0.000, gleyed: 0.500, peat: 0.750, deep: 0.683}
+  mapped_none: {right: 0.529, worst_n10: 0.000, shallow: 0.429, gleyed: 0.000, peat: 0.750, deep: 0.732}
+  mapped_likely_ge_0_5: {right: 0.456, worst_n10: 0.438, shallow: 0.429, gleyed: 0.438, peat: 0.750, deep: 0.439}
+  mapped_likely_ge_0_4: {right: 0.397, worst_n10: 0.341, shallow: 0.429, gleyed: 0.438, peat: 0.750, deep: 0.341}
+  mapped_heavy_not_lime: {right: 0.471, worst_n10: 0.375, shallow: 0.429, gleyed: 0.375, peat: 0.750, deep: 0.488}
+decision: >
+  Keep off by default (gley_rule="none" in engine.site, gley_rule="mapped" in MapGround).
+  Wiring likely_gleyed from the store's part_slope (with slope fallback on the 1.38% of land cells
+  where all parts are NaN) fills the missing gleyed_share gap on Britain's open store in under a
+  second (mineral mean 0.358; 0.384 south of 580 km, 0.304 north; 0.014 Lakes, 0.172 Breckland,
+  0.466 Rannoch, 0.826 Humber) and hands weald a continuous anchorage share without altering water.
+  On 2,496 build soil pits it reaches AUC 0.675 (90% 0.654-0.698), beating heavy-off-lime (0.598,
+  100% of draws), held_up (0.648, 99.9%), and binary cell slope (0.639, 100%); at share >= 0.5 it
+  reaches 0.527 recall and 0.736 specificity (0.649 accuracy vs 0.581 constant). On 54,547 build
+  auger borings across 279 20 km squares it reaches weighted AUC 0.664 (0.630-0.698), lifting
+  weighted recall to 0.539 (group 7 surface-water gley 0.525, group 8 ground-water gley 0.570)
+  with 0.723 specificity and 0.650 accuracy (vs 0.605 constant), while tracking floodplain-heavy
+  squares (0.589 predicted vs 0.572 observed where floodplain+bank >= 0.50, against 0.735 for cell
+  slope). On 68 public CC-BY WoSIS build profiles it lifts Check 4.1 gleyed recall from 0.000 to
+  0.500 (worst class with n >= 10 from 0.000 to 0.500), still short of 4.1's 0.667 mark while
+  lowering deep recall (0.951 to 0.634) and overall accuracy (0.618 to 0.544, below 0.603 always
+  deep). Because deterministic thresholding per fifth is overconfident at 0 and 1 (observed gleyed
+  rates run strictly monotonically from 0.260 to 0.667 on pits and 0.244 to 0.616 on borings), raw
+  Brier scores (0.2820 pits, 0.2825 borings) stay worse than the constant base rate (0.2434,
+  0.2390), and water in wold is unchanged.

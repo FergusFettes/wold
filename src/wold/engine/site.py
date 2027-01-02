@@ -14,6 +14,7 @@ from ..habitat import P as HABITAT
 from ..sources.climate import USUAL, asked_by
 from ..store import fetch, load_manifest
 from .core import BANK, FLOODED, Places
+from .gley import GleyRanks, store_gleyed
 from .held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, lets_through, perch_shares
 from .params import (
     COARSE_RAIN_MM,
@@ -52,6 +53,7 @@ def nitrogen(p: Places, covers, rocks) -> np.ndarray:
 TEXTURE_RULES = ("lookup", "named", "clay_first")
 PEAT_RULES = ("mapped", "hill")
 DEPTH_RULES = ("slope", "mapped")
+GLEY_RULES = ("none", "likely")
 
 
 def hill_peat(spare, slope) -> np.ndarray:
@@ -102,16 +104,37 @@ def mapped_depth(depth: np.ndarray, depth_class: str, cover: str, habitats: Sequ
     return np.where(np.isin(habitats, ("water", *FLOODED)), out, out * scale)
 
 
-def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL, depth_rule: str = "slope") -> tuple[Places, dict]:
+def _resolve_gley_ranks(stores, profile: str, evaporation: str, gley_rule: str, gley_ranks: GleyRanks | Path | str | None) -> GleyRanks | dict | None:
+    if gley_rule not in GLEY_RULES:
+        raise ValueError(f"unknown gley rule {gley_rule!r}; choose from {GLEY_RULES}")
+    if gley_rule == "none":
+        if gley_ranks is not None:
+            raise ValueError("`gley_ranks` is only used with gley_rule='likely'")
+        return None
+    if isinstance(gley_ranks, GleyRanks):
+        return gley_ranks
+    if gley_ranks is not None:
+        return GleyRanks.read(gley_ranks)
+    seen = {}
+    for root in stores:
+        if root not in seen:
+            seen[root] = GleyRanks.from_store(root, profile=profile, evaporation=evaporation)
+    return seen
+
+
+def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL, depth_rule: str = "slope", gley_rule: str = "none", gley_ranks: GleyRanks | Path | str | None = None) -> tuple[Places, dict]:
     """`texture_rule` says where topsoil texture comes from: "named", by the soil parent material map with the lookup for what it
     leaves out, or "lookup", by cover and rock alone. "clay_first" favours clay where the map also names lighter soil.
     Riverbanks and floodplains are always river-laid.
     `peat_rule` "hill" adds the peat that `hill_peat` expects to what the geology maps.
     `depth_rule` "mapped" scales mineral slope soil depths by the store's `depth_class`, leaving peat, riverbanks and floodplains unchanged; "slope" keeps the stored slope-only depth.
+    `gley_rule` "likely" computes each cell's likely gleyed mineral share via `engine.gley.likely_gleyed` from the store's `part_slope` (with `slope` fallback where all parts are NaN) and attaches it to `Places.gleyed`; "none" leaves `Places.gleyed` unset.
     `evaporation`: which of the store's the fields have as `pet`, and tells bog from fen (sources.climate.EVAPORATION).
 
     The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
     has no soil and is left out of the areas."""
+    ranks = _resolve_gley_ranks(stores, profile, evaporation, gley_rule, gley_ranks)
+
     def cells():
         for root, (name, x, y) in zip(stores, points, strict=True):
             m = load_manifest(root, profile)
@@ -125,7 +148,7 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
             yield root, name, m, {k: v[0, 0] for k, v in asked_by(fetch([x0, y0, x0 + res, y0 + res], profile, root).fields, evaporation).items()}
 
     wide = []
-    p, f = _places(cells(), texture_rule, peat_rule, depth_rule)
+    p, f = _places(cells(), texture_rule, peat_rule, depth_rule, gley_rule, ranks)
     if wide and len(wide) != len(points):
         raise ValueError(f"stores of cells under {SQUARE_M} m and of larger ones cannot be read together")
     return (replace(p, plain_m=np.array(wide)) if wide else p), f
@@ -145,10 +168,11 @@ def plain_width(share, manifest, res: float, bounds) -> np.ndarray:
     return SQUARE_M * (total[0] / np.maximum(total[1], 1e-9))[r[:, None], c[None]]
 
 
-def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL, depth_rule: str = "slope") -> tuple[Places, dict]:
+def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL, depth_rule: str = "slope", gley_rule: str = "none", gley_ranks: GleyRanks | Path | str | None = None) -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
+    ranks = _resolve_gley_ranks([store], profile, evaporation, gley_rule, gley_ranks)
     m, fields = load_manifest(store, profile), asked_by(fetch(bounds, profile, store).fields, evaporation)
-    p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule, depth_rule)
+    p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule, depth_rule, gley_rule, ranks)
     if m["res"] >= SQUARE_M:
         return p, f
     return replace(p, plain_m=plain_width(fields["site_fraction[class]"], m, m["res"], bounds)[np.asarray(rows), np.asarray(columns)]), f
@@ -198,16 +222,23 @@ def perched(p: Places, middle: float = PERCH_MIDDLE[1], cover: Sequence[str] | N
     return parted(p, [(s, PERCH_DEPTH_M, leak) for s, leak in zip(shares, PERCH_LEAKS, strict=True)])
 
 
-def _places(cells, texture_rule: str, peat_rule: str, depth_rule: str = "slope") -> tuple[Places, dict]:
+def _places(cells, texture_rule: str, peat_rule: str, depth_rule: str = "slope", gley_rule: str = "none", gley_ranks: GleyRanks | dict | None = None) -> tuple[Places, dict]:
     if texture_rule not in TEXTURE_RULES:
         raise ValueError(f"unknown texture rule {texture_rule!r}; choose from {TEXTURE_RULES}")
     if peat_rule not in PEAT_RULES:
         raise ValueError(f"unknown peat rule {peat_rule!r}; choose from {PEAT_RULES}")
     if depth_rule not in DEPTH_RULES:
         raise ValueError(f"unknown depth rule {depth_rule!r}; choose from {DEPTH_RULES}")
-    rows, out, names = [], [], []
+    if gley_rule not in GLEY_RULES:
+        raise ValueError(f"unknown gley rule {gley_rule!r}; choose from {GLEY_RULES}")
+    if gley_rule == "none" and gley_ranks is not None:
+        raise ValueError("`gley_ranks` is only used with gley_rule='likely'")
+    if gley_rule == "likely" and gley_ranks is None:
+        raise ValueError("gley_rule='likely' needs `gley_ranks`")
+    rows, out, names, roots = [], [], [], []
     for root, name, m, f in cells:
         names.append(name)
+        roots.append(root)
         if "height_over_stream[class]" not in f:
             raise ValueError(f"{root}: no height_over_stream[class]; cut the store again")
         classes = m["classes"]
@@ -226,15 +257,16 @@ def _places(cells, texture_rule: str, peat_rule: str, depth_rule: str = "slope")
                 if "clay_named" not in f:
                     raise ValueError(f"{root}: clay_first needs clay_named")
                 own = clay_first(own, first, f["clay_named"])
-        soil_depth = f["soil_depth[class]"]
+        raw_depth = f["soil_depth[class]"]
+        soil_depth = raw_depth
         if depth_rule == "mapped":
             if "depth_class" not in m["fields"] or "depth_class" not in f:
                 raise ValueError(f"{root}: depth_rule='mapped' needs depth_class")
-            soil_depth = mapped_depth(soil_depth, called("depth_class"), cover, [c["name"] for c in classes])
-        rows.append((area / area.sum(), soil_depth, f["height_over_stream[class]"], [c["wetness"] for c in classes],
+            soil_depth = mapped_depth(raw_depth, called("depth_class"), cover, [c["name"] for c in classes])
+        rows.append((area / area.sum(), soil_depth, raw_depth, f["height_over_stream[class]"], [c["wetness"] for c in classes],
                      [own if own and c["name"] not in ("riverbank", "floodplain") else texture(rock, cover, c["name"]) for c in classes]))
         out.append(f | {"rock": rock, "cover": cover})
-    area, depth, height, wet, tex = (np.stack(v) for v in zip(*rows, strict=True))
+    area, depth, raw_depth, height, wet, tex = (np.stack(v) for v in zip(*rows, strict=True))
     fields = {k: np.stack([np.asarray(f[k]) for f in out]) for k in out[0] if all(k in f for f in out)}
     # A bog lives on rain alone, so it needs more rain than evaporation; other peat is fen. Prior.
     bog, fen = np.zeros(len(names), bool), np.zeros(len(names), bool)
@@ -253,8 +285,20 @@ def _places(cells, texture_rule: str, peat_rule: str, depth_rule: str = "slope")
         on = np.stack([_peaty(share[j], area[j], fields["wetness[class]"][j], [c["name"] for c in classes]) for j in range(len(names))])
         on &= (fields["cover"] != "peat")[:, None]
         tex = np.where(on, COVER_TEXTURE["peat"], tex)
+        if depth_rule == "mapped":
+            depth = np.where(on, raw_depth, depth)
         bog = bog[:, None] | on
+    gleyed = None
+    if gley_rule == "likely":
+        if isinstance(gley_ranks, dict):
+            gleyed = np.empty(len(names), float)
+            for root in dict.fromkeys(roots):
+                idx = np.flatnonzero([r == root for r in roots])
+                sub = {k: fields[k][idx] for k in ("drift_unit", "rock_unit", "pr", "pet", "part_slope", "slope") if k in fields}
+                gleyed[idx] = store_gleyed(gley_ranks[root], sub)
+        else:
+            gleyed = store_gleyed(gley_ranks, fields).astype(float)
     elev = fields["elevation"].astype(float) if "elevation" in fields else None
     hl = np.where(area > 0, fields["hill_lift[class]"], 0.0).astype(float) if "hill_lift[class]" in fields else None
     return Places(names, [c["name"] for c in classes], area.astype(float), depth.astype(float),
-                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, sea=sea, rock=[str(k) for k in fields["rock"]], elevation=elev, hill_lift=hl), fields | {"classes": classes}
+                  height.astype(float), wet.astype(float), tex, bog=bog, fen=fen, sea=sea, rock=[str(k) for k in fields["rock"]], elevation=elev, hill_lift=hl, gleyed=gleyed), fields | {"classes": classes}

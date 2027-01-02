@@ -1044,3 +1044,50 @@ def test_texture_capacity_with_a_separate_bog_class(ground):
     g = ground(1, grown=parted(np.ones((1, 5, 5))), awc_structure="moderate")
     g.forcing(range(1))
     assert np.all(np.isfinite(g.static()["awc"][g.at]))
+
+
+def test_gley_rule_likely_reaches_weald_anchorage_and_survives_again(ground, monkeypatch, tmp_path):
+    from wold.engine import gley
+    from wold.sources.ground import DRIFT_UNITS, ROCK_UNITS
+
+    monkeypatch.setattr(exchange, "manifest_mark", lambda _: "store")
+    f = exchange.fetch().fields
+    f["drift_unit"] = np.array([
+        [DRIFT_UNITS.index("clayey_till"), DRIFT_UNITS.index("none_mapped"), DRIFT_UNITS.index("peat")],
+        [DRIFT_UNITS.index("till"), DRIFT_UNITS.index("none_mapped"), DRIFT_UNITS.index("none_mapped")],
+    ], float)
+    f["rock_unit"] = np.array([
+        [ROCK_UNITS.index("mudstone_shale"), ROCK_UNITS.index("chalk"), ROCK_UNITS.index("mudstone_shale")],
+        [ROCK_UNITS.index("mudstone_shale"), ROCK_UNITS.index("chalk"), ROCK_UNITS.index("chalk")],
+    ], float)
+    f["part_slope"] = np.full((2, 3, 5), 0.3)
+    f["part_slope"][0, 0] = 0.005
+    f["part_slope"][1, 0] = np.nan  # exercises slope fallback
+    f["slope"] = np.full((2, 3), 15.0)
+    f["slope"][1, 0] = 0.2
+    f["land_fraction"] = np.ones((2, 3))
+    f.pop("gleyed_share", None)
+
+    off = ground(1)
+    assert "gleyed" not in off.slow and "gley_rule" not in off.settings()["how"]
+    on = ground(1, gley_rule="likely")
+    assert on.settings()["how"]["gley_rule"] == "likely"
+    assert "gleyed" in on.slow
+    # Clayey till on flat ground is wet; steep chalk is dry; peat cell gets 0.
+    assert on.slow["gleyed"][0, 0, 1] > on.slow["gleyed"][0, 1, 1]
+    assert on.slow["gleyed"][0, 2, 1] == 0.0
+    assert on.slow["gleyed"][1, 0, 1] > 0.0
+    again = exchange.MapGround.again(on.settings(), weather=on.weather)
+    np.testing.assert_array_equal(again.slow["gleyed"], on.slow["gleyed"])
+
+    ranks_file = tmp_path / "ranks.npz"
+    gley.GleyRanks.from_fields(f).save(ranks_file)
+    with_file = ground(1, gley_rule="likely", gley_ranks=ranks_file)
+    np.testing.assert_array_equal(with_file.slow["gleyed"], on.slow["gleyed"])
+    again_file = exchange.MapGround.again(with_file.settings(), weather=with_file.weather)
+    np.testing.assert_array_equal(again_file.slow["gleyed"], with_file.slow["gleyed"])
+
+    with pytest.raises(ValueError, match="gley_rule"):
+        ground(1, gley_rule="typo")
+    with pytest.raises(ValueError, match="gley_ranks"):
+        ground(1, gley_ranks=ranks_file)
