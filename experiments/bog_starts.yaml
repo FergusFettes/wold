@@ -662,8 +662,11 @@ dry_retreat:
     Omitting any other band leaves all changes positive. Only full retreat
     in seed 1 loses a base (one at place 11, scored as zero age).
   verdict: >
-    Reject both rates. Place 11 alone adds 3075 to 4625 years to its own
-    error. The small reduction in median lead does not improve placement.
+    Reject both rates. Place 11 adds 3,075 to 4,625 years to its own error,
+    while the largest single jump is +5,000 years at place 27 under full retreat
+    in seed 1 (also seen in wet_route; without place 27 full retreat still loses
+    about 605 years in seed 1). The small drop in median lead in seeds 0 and 2
+    (seed 1 stays at 726) does not improve placement.
     Annual means can hide long wet spells. Next compare the same timed
     control with retreat based on the fraction of months below the litter
     layer, using the same 180 squares and seeds. Keep test dates shut.

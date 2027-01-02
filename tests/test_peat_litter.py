@@ -487,3 +487,48 @@ def test_retreat_on_dry_slope_with_modelled_water():
         assert (bog[:, 0, 0] >= peat.BOG_M).any()
         hits = np.flatnonzero(bog[:, 0, 1] >= peat.BOG_M)
         assert (hits[0] if hits.size else None) == arrival
+
+
+def test_monthly_retreat_uses_dry_month_fraction_and_validates(monkeypatch):
+    pair, climate = _spread_pair()
+    with pytest.raises(ValueError, match="spread_retreat_monthly"):
+        peat.bogs(pair, climate, spread_parts=2, spread_step=1, spread_rate=1, spread_once=True, spread_retreat_monthly=True)
+
+    # Receiver has 6 months at 0.0 m and 6 months at 0.4 m -> annual mean 0.2 m <= LITTER_M (0.3 m),
+    # so annual retreat sees 0 dry years while monthly retreat sees 50% dry months.
+    original = peat.Engine.year
+
+    def year(engine, weather):
+        result = original(engine, weather)
+        result["water_depth"][:, 1, :, :6] = 0.0
+        result["water_depth"][:, 1, :, 6:] = 0.4
+        return result
+
+    def source_only(depth, *args, **kwargs):
+        return np.broadcast_to([peat.BOG_M, 0.0], depth.shape).copy()
+
+    monkeypatch.setattr(peat.Engine, "year", year)
+    monkeypatch.setattr(peat, "thicken", source_only)
+    opts = dict(every=100, years=1, spread_parts=2, spread_step=150.0, spread_rate=1.0, spread_once=True, spread_retreat=0.5)
+    ann, loss_a = peat.bogs(pair, climate, spread_retreat_monthly=False, **opts)
+    mon, loss_m = peat.bogs(pair, climate, spread_retreat_monthly=True, **opts)
+    assert max(loss_a, loss_m) < 1e-7
+    # Annual: net = 1.0 (100 m/century) -> arrives at step 1 (200 m >= 150 m).
+    # Monthly: dry=0.5 -> net = 1 - 1.5*0.5 = 0.25 (25 m/century) -> arrives at step 5 (150 m).
+    assert np.flatnonzero(ann[:, 0, 1] >= peat.BOG_M)[0] == 1
+    assert np.flatnonzero(mon[:, 0, 1] >= peat.BOG_M)[0] == 5
+
+
+def test_per_place_asymptotic_clogs_and_by_plant_spread():
+    pair, climate = _spread_pair()
+    per_place = np.array([0.0, peat.CLOG_ASYMP_YR])
+    k_early = peat._hill_k(pair, peat.HILL_K, per_place, None, peat.START, clog_ratio=peat.CLOG_RATIO)
+    k_today = peat._hill_k(pair, peat.HILL_K, per_place, None, 0, clog_ratio=peat.CLOG_RATIO)
+    assert k_early[0, 0] == pytest.approx(peat.HILL_K) and k_early[1, 0] > peat.HILL_K
+    np.testing.assert_allclose(k_today, peat.HILL_K)
+    bog, lost = peat.bogs(
+        pair, climate, every=500, years=4, side_k=peat.HILL_K, clogs=per_place,
+        clog_ratio=peat.CLOG_RATIO, by_plant=True, spread_parts=2,
+        spread_rate=0.05, spread_step=50.0, spread_once=True, spread_timed=True,
+    )
+    assert lost < 1e-7 and np.isfinite(bog).all() and (bog[-1, 0] >= peat.BOG_M).all()

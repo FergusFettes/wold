@@ -122,3 +122,14 @@ def test_wet_route_needs_one_factor_and_spread():
     for arm in ("asymp:timed:all:wet2:wet4", "asymp:off:all:wet2"):
         with pytest.raises(ValueError, match="wetness factor"):
             bog_starts._parse(arm)
+
+
+def test_retreat_and_byplant_arm_validation():
+    import bog_starts
+
+    for arm in ("asymp:off:all:retreat0.5", "asymp:on:all:retreat1", "asymp:timed:all:retreat0.5:retreat1", "asymp:timed:all:retreat0.5:mretreat0.5"):
+        with pytest.raises(ValueError, match="retreat"):
+            bog_starts._parse(arm)
+    with pytest.raises(ValueError, match="byplant"):
+        bog_starts._parse("asymp:timed:all:byplant:raw37")
+    assert bog_starts._parse("asymp:timed:till6nc:byplant")[2] == "till6nc"

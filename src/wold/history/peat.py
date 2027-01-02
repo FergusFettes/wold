@@ -205,7 +205,7 @@ def _wet_progress(depths, eligible, factor):
     return np.where(count, factor ** (2 * share - 1), 1.0)
 
 
-def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float | np.ndarray = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, spread_wet: float = 1.0, spread_retreat: float = 0.0, start_band: float = 0.0, **engine):
+def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEARS, seed: int = 0, drowned: bool = True, roots: bool = True, wastes: bool = False, washes: float = 0.0, given: float = 0.0, by_plant: bool = False, bound_peat: bool = False, closes: float = 0.0, warmest: float = np.inf, side_k: float | np.ndarray | None = None, clogs: float | np.ndarray = 0.0, clayey: np.ndarray | None = None, *, monthly_rot: bool = False, clog_ratio: float = 0.0, raw_k: float = 0.0, spread_parts: int = 0, spread_rate: np.ndarray | None = None, spread_step: np.ndarray | None = None, spread_on: np.ndarray | None = None, spread_once: bool = False, spread_timed: bool = False, spread_wet: float = 1.0, spread_retreat: float = 0.0, spread_retreat_monthly: bool = False, start_band: float = 0.0, **engine):
     """Peat, m, on open ground at each hundred years from START to today, (times, runs, places), and the water lost, mm. `climate(age)` gives the
     averages of a time by name, (places, 12) or (runs, places, 12). `p` has one habitat. `given`: peat, m, on all of it at START.
     `washes`: solid peat that leaves with the water, t/km2 a year; WASHED under whole vegetation. `by_plant`: litter of moss and of other plants, each rotting by its own warmth (PLANTS).
@@ -226,7 +226,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     at most LITTER_M. Count progress in units of the original route.
     With positive spread_retreat, each wet year advances the front and each
     dry year in the receiving part costs that fraction of a wet year's travel.
-    Dry means the annual mean water table lies deeper than LITTER_M.
+    Dry means the annual mean water table lies deeper than LITTER_M, or with
+    `spread_retreat_monthly` the fraction of months deeper than LITTER_M.
     Use the net rate over active time, with no debt or reversal after arrival.
     Distance persists through pauses. On arrival the receiving part gets at least BOG_M
     of peat in each active interval. With `spread_once`, only the first crossing
@@ -254,6 +255,8 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
         raise ValueError("start_band needs a finite nonnegative width and a finite warmest limit when enabled")
     if not np.isfinite(spread_retreat) or spread_retreat < 0 or (spread_retreat and not spread_once):
         raise ValueError("spread_retreat must be finite, nonnegative and needs spread_once when enabled")
+    if spread_retreat_monthly and not spread_retreat:
+        raise ValueError("spread_retreat_monthly needs positive spread_retreat")
     if not np.isfinite(spread_wet) or spread_wet < 1 or (spread_wet != 1 and not spread_parts):
         raise ValueError("spread_wet needs a finite factor of at least one and spread_parts when enabled")
     if spread_parts:
@@ -287,12 +290,17 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
     for age in range(START, 0, -every):
         k = climate(age)
         levels = (e.year(weather(k, runs, rng))["water_depth"][:, :, 0] for _ in range(years))
-        if monthly_rot or bound_peat:
+        if monthly_rot or bound_peat or spread_retreat_monthly:
             depths = np.stack(list(levels))
-            water, exposed = _exposure(peat, depths, monthly=monthly_rot, bound_peat=bound_peat)
-            if spread_wet != 1 or spread_retreat:
+            if monthly_rot or bound_peat:
+                water, exposed = _exposure(peat, depths, monthly=monthly_rot, bound_peat=bound_peat)
+            else:
+                water, exposed = depths.mean(-1), None
+            if spread_wet != 1 or (spread_retreat and not spread_retreat_monthly):
                 # A cap on the litter path must not make dry terrain count as wet.
                 annual = depths.mean(-1) if bound_peat else water
+            if spread_retreat_monthly:
+                dry_monthly = (depths > LITTER_M).mean((0, -1))
             del depths
         else:
             annual = water = np.stack([d.mean(-1) for d in levels])
@@ -317,7 +325,7 @@ def bogs(p: Places, climate, runs: int = 1, every: int = EVERY, years: int = YEA
             if spread_wet != 1:
                 progress = _wet_progress(annual, s_on, spread_wet)
             if spread_retreat:
-                dry = (annual > LITTER_M).mean(0).reshape(pd.shape)
+                dry = dry_monthly.reshape(pd.shape) if spread_retreat_monthly else (annual > LITTER_M).mean(0).reshape(pd.shape)
                 net = 1 - (1 + spread_retreat) * dry
             carry = np.zeros(pd.shape[:-1])
             for part_i in range(1, spread_parts):

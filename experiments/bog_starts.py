@@ -2,11 +2,12 @@
 and 5-part lateral paludification spread (Juselius-Rajamaki et al. 2023), using library settings in `wold.history.peat.bogs` (bog_starts.yaml).
 
 uv run python experiments/bog_starts.py grow IN.npz STORE OUT.npz PROCESSES SEEDS ARM ... [squares=N|bases] [till=stored|coarsest|first]
-    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
+    SEEDS as 0,1,2; ARM is CLOG:SPREAD:CLAY (e.g. asymp:once:all, asymp:timed:all, asymp:timed:notill:byplant, asymp:timed:till6nc:byplant, exp:off:all, asymp:off:all, asymp:on:all, exp:off:notill, asymp:off:notill, asymp:on:notill)
     bases restricts growth to build date neighbourhoods. Append :years4 for four weather years
     per century or :band1, :band2 or :band4 for a slower start near the summer limit (degrees C).
     Append :wet2 or :wet4 to vary the distance to cross with local wetness.
-    Append :retreat0.5 or :retreat1 for half or full retreat in dry years.
+    Append :retreat0.5 or :retreat1 for half or full retreat in dry years, or :mretreat0.5 / :mretreat1
+    for monthly dryness retreat. Append :byplant for plant-specific moss and vascular litter rot.
 uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson OUT.npz
 uv run python experiments/bog_starts.py save IN.npz OUT.npz [CSV]
 uv run python experiments/bog_starts.py till STORE COUNTRIES.geojson
@@ -48,6 +49,7 @@ ROOT = Path(__file__).parents[1]
 CLAYEY_ALL = ("till", "glaciolacustrine", "marine_estuarine", "lacustrine", "other_diamicton")
 CLAYEY_CTILL = ("clayey_till", "glaciolacustrine", "marine_estuarine", "lacustrine", "other_diamicton")
 CLAYEY_NOTILL = ("glaciolacustrine", "marine_estuarine", "lacustrine")
+TILL_ONLY = ("till", "other_diamicton")
 RAW_K = {"": 0.0, "raw37": peat.PLANTS[1][1], "raw57": peat.SEDGE_K}
 SAND = dict(sand=92, loamy_sand=82, sandy_loam=58, loam=43, silt_loam=17, sandy_clay_loam=58, clay_loam=32, silty_clay_loam=10, sandy_clay=52, silty_clay=6, clay=22)
 
@@ -88,13 +90,16 @@ def _parse(arm: str):
     wet = [a for a in extra if a.startswith("wet")]
     if len(wet) > 1 or (wet and spread == "off"):
         raise ValueError("Choose one wetness factor with spread enabled")
-    retreat = [a for a in extra if a.startswith("retreat")]
+    retreat = [a for a in extra if a.startswith(("retreat", "mretreat"))]
     if len(retreat) > 1 or (retreat and spread not in ("once", "timed")):
         raise ValueError("Choose one retreat rate with single arrival")
+    by_plant = "byplant" in extra
+    if by_plant and raw:
+        raise ValueError("byplant cannot be combined with raw_k")
     bp = "bp" in extra
     ds = "ds" in extra
-    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill")
-    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "band1", "band2", "band4", "years4", "wet2", "wet4", "retreat0.5", "retreat1"}
+    assert clog in ("none", "exp", "asymp") and spread in ("off", "on", "once", "timed") and clay in ("all", "ctill", "notill", "till6nc")
+    assert raw in RAW_K and set(extra) <= ({raw} if raw else set()) | {"bp", "ds", "monthly", "unlimited", "byplant", "band1", "band2", "band4", "years4", "wet2", "wet4", "retreat0.5", "retreat1", "mretreat0.5", "mretreat1"}
     return clog, spread, clay, RAW_K[raw], bp, ds
 
 
@@ -189,8 +194,8 @@ def _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m):
 
 
 def _one(args):
-    path, s, way, drain, pslope, there, tight_m, hill_m, clayey_flag, fines, lat, arm, seed = args
-    clog, spread_on, _, raw_k, bound_peat, double_slope = _parse(arm)
+    path, s, way, drain, pslope, there, tight_m, hill_m, clayey_flag, till_flag, fines, lat, arm, seed = args
+    clog, spread_on, clay_mode, raw_k, bound_peat, double_slope = _parse(arm)
     n, m = len(s), way.shape[1]
     with np.load(path) as z:
         p_all, at_fn = nation.take(z, s)
@@ -227,9 +232,15 @@ def _one(args):
         spread_kw = dict(spread_once=spread_on in ("once", "timed"), spread_timed=spread_on == "timed", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
     clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
+    if clay_mode == "till6nc" and clogs:
+        clogs = np.where(np.repeat(till_flag, m), 0.0, clogs)
     clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
+    parts = arm.split(":")
+    retreat_tok = next((a for a in parts if a.startswith(("retreat", "mretreat"))), "")
+    retreat_monthly = retreat_tok.startswith("mretreat")
+    retreat_val = float(retreat_tok[8 if retreat_monthly else 7:]) if retreat_tok else 0.0
     # Reproduce the PR 88 comparison, including its single slope and hill layer.
-    profile = PROFILES["integration_monthly_rot" if "monthly" in arm.split(":") else "integration"]
+    profile = PROFILES["integration_monthly_rot" if "monthly" in parts else "integration"]
     pet = {"warmth": 0, "sun": 1}[profile.evaporation]
     bog, lost = peat.bogs(
         p_rep,
@@ -238,10 +249,12 @@ def _one(args):
         seed=seed,
         washes=peat.WASHED,
         warmest=_warmest(arm),
-        spread_retreat=next((float(a[7:]) for a in arm.split(":") if a.startswith("retreat")), 0.),
-        spread_wet=next((float(a[3:]) for a in arm.split(":") if a.startswith("wet")), 1.),
-        start_band=next((float(a[4:]) for a in arm.split(":") if a.startswith("band")), 0.),
-        years=4 if "years4" in arm.split(":") else peat.YEARS,
+        by_plant="byplant" in parts,
+        spread_retreat=retreat_val,
+        spread_retreat_monthly=retreat_monthly,
+        spread_wet=next((float(a[3:]) for a in parts if a.startswith("wet")), 1.),
+        start_band=next((float(a[4:]) for a in parts if a.startswith("band")), 0.),
+        years=4 if "years4" in parts else peat.YEARS,
         monthly_rot=profile.monthly_rot,
         bound_peat=bound_peat,
         double_slope=double_slope,
@@ -322,7 +335,9 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
         "all": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_ALL]),
         "ctill": np.isin(du_c, [DRIFT_UNITS.index(k) for k in CLAYEY_CTILL]),
         "notill": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_NOTILL]),
+        "till6nc": np.isin(drift_idx, [SUPERFICIAL.index(k) for k in CLAYEY_NOTILL]),
     }
+    till_flag = np.isin(drift_idx, [SUPERFICIAL.index(k) for k in TILL_ONLY])
     own, below, down = flows(ru, du_c)
     fall = np.where(there, pslope, 0.0) / (2 * to_ch_all[s_all][:, None])
     spare_sun = (pr_all[s_all] - sun_all[s_all]) / 365.25
@@ -356,7 +371,7 @@ def grow(path, store, out, processes, seeds, *arms, map_rows=None, probes_only=F
             ts = time.time()
             jobs = [(n_i, b) for n_i in range(len(arms)) for b in bits]
             arg_list = [
-                (path, s_all[b], way[b], drain[b], pslope[b], there[b], tight_m[b], hill_m[b], clay_map[_parse(arms[n_i])[2]][b], fines_sq[b], lat_sq[b], arms[n_i], seed)
+                (path, s_all[b], way[b], drain[b], pslope[b], there[b], tight_m[b], hill_m[b], clay_map[_parse(arms[n_i])[2]][b], till_flag[b], fines_sq[b], lat_sq[b], arms[n_i], seed)
                 for n_i, b in jobs
             ]
             # Accumulate per-arm buffers for this seed
