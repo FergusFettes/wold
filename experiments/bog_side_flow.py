@@ -1,11 +1,12 @@
 """Build-panel comparison of bog slow-water options beside `side_passes=True` (issue #167, `experiments/bog_side_flow.yaml`).
 
 Evaluates (1) `side_passes=False` (now), (2) `side_passes=True` alone (straight), (3) `side_passes=True, bog_baseflow=VALUE["bog_bfi"]`
-(0.232, Boorman et al. 1995 HOST class 29 raw peat BFI, plus ±1 s.e. band 0.198..0.266), (4) 2x2 factorials with `rock_table` and
-`passes=2`, and (5) vertical catotelm seepage falsification arms (`0.038` to `1.08` mm/day) across:
-  - 43 boggy build rivers (bog > 10%, incl. 11 with bog > 30%) over 20 HadUK build anomaly years + Makkink rsds PET
+(0.232, Boorman et al. 1995 HOST class 29 raw peat BFI, plus ±1 s.e. band 0.198..0.266), (4) 2x2 factorials with `rock_table`
+(plus recession-only and yield-only decompositions) and `passes=2`, and (5) vertical catotelm seepage falsification arms
+(`0.038` to `1.08` mm/day) alongside a zero-seepage `spill_last=True` control (`straight_sl`) and `spill_last=False` seepage checks across:
+  - 43 boggy build rivers (bog > 10%, split into 32 with 10-30% bog and 11 with bog > 30%) over 20 HadUK build anomaly years + Makkink rsds PET
   - all 195 build rivers (average year, Makkink rsds PET)
-  - 6 open British bogs (dev-panel, experiments/bogs.yaml)
+  - 6 open British bogs (dev-panel, experiments/bogs.yaml, matching each site's published statistic)
   - 1,000 mapped peat squares for riverbank water depth under `table="simple"` vs `table="river"`
   - Lake District 10x10 km `MapGround(bog_water=True)` box
 
@@ -31,7 +32,7 @@ from rivers_data import factor  # noqa: E402
 
 from wold import habitat, rivers  # noqa: E402
 from wold.engine import Engine  # noqa: E402
-from wold.engine.params import VALUE  # noqa: E402
+from wold.engine.params import ROCK_WATER, VALUE  # noqa: E402
 from wold.engine.site import read, read_cells  # noqa: E402
 from wold.exchange import MapGround  # noqa: E402
 from wold.history.guard import BRITAIN  # noqa: E402
@@ -101,6 +102,17 @@ def apart(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return (a - b + 182.6) % 365.25 - 182.6
 
 
+def check_residual(e: Engine, limit: float = 1e-7) -> float:
+    """Enforce project water-conservation bound (<= 1e-7) and reject non-finite residuals."""
+    res = np.abs(e.residual())
+    if not np.isfinite(res).all():
+        raise ValueError("non-finite water residual")
+    worst = float(res.max())
+    if worst > limit:
+        raise ValueError(f"water residual {worst:.2e} exceeds {limit:.0e}")
+    return worst
+
+
 def run_multiyear(e: Engine, air, idx, dtas, rpr, rpet, settle: int = 3) -> np.ndarray:
     tas, pr, pet = air
     ny = dtas.shape[0]
@@ -110,8 +122,35 @@ def run_multiyear(e: Engine, air, idx, dtas, rpr, rpet, settle: int = 3) -> np.n
         e.year({"tas": (tas + dtas[yi, :, idx])[None], "pr": (pr * rpr[yi, :, idx])[None], "pet": (pet * rpet[yi, :, idx])[None]})
         if y >= 0:
             out += e.sent[0] / ny
-    if np.abs(e.residual()).max() > 1e-6:
-        raise ValueError(f"residual {np.abs(e.residual()).max():.2e}")
+    check_residual(e)
+    return out
+
+
+def apply_rock_mode(e: Engine, mode: str | None) -> None:
+    """Isolate ROCK_WATER recession days ('rec') vs specific yield ('sy') on an engine."""
+    if mode is None:
+        return
+    if mode == "rec":
+        for j, rock in enumerate(e.places.rock):
+            if rock in ROCK_WATER:
+                e._recession[..., j] = ROCK_WATER[rock][0]
+    elif mode == "sy":
+        e._recession[:] = VALUE["recession_days"]
+    else:
+        raise ValueError(f"unknown rock mode {mode!r}")
+
+
+def parse_bogs_measured(book: dict) -> dict[str, dict]:
+    """Extract each bog's published primary level statistic (mean, or median where only median is published) and mean annual lowest."""
+    raw = {k: v for block in ("measured", "second_measured") for k, v in (book.get(block) or {}).items()}
+    out = {}
+    for k, m in raw.items():
+        if "mean" in m:
+            stat, level = "mean", float(m["mean"])
+        else:
+            stat, level = "median", float(str(m["median"]).split()[-1])
+        low = float(np.mean(list(m["lowest"].values()))) if "lowest" in m else None
+        out[k] = {"stat": stat, "level": level, "low": low, "share_010": float(m["share_within_0.10_m"]) if "share_within_0.10_m" in m else None}
     return out
 
 
@@ -162,25 +201,33 @@ def main() -> None:
     idx, dtas, rpr, rpet = haduk_anomalies(h, sub_col * 1000 + 500.0, (1229 - sub_row) * 1000 + 500.0)
 
     configs = [
-        ("now", dict(side_passes=False), 0.0),
-        ("straight", dict(side_passes=True), 0.0),
-        ("bfi", dict(side_passes=True, bog_baseflow=BFI), 0.0),
-        ("bfi_lo", dict(side_passes=True, bog_baseflow=BFI - BFI_SE), 0.0),
-        ("bfi_hi", dict(side_passes=True, bog_baseflow=BFI + BFI_SE), 0.0),
-        ("rock_now", dict(side_passes=False, rock_table=True), 0.0),
-        ("rock_straight", dict(side_passes=True, rock_table=True), 0.0),
-        ("rock_bfi", dict(side_passes=True, bog_baseflow=BFI, rock_table=True), 0.0),
-        ("pass2_now", dict(side_passes=False, passes=2.0), 0.0),
-        ("pass2_straight", dict(side_passes=True, passes=2.0), 0.0),
-        ("pass2_bfi", dict(side_passes=True, bog_baseflow=BFI, passes=2.0), 0.0),
-        ("leak_0.038", dict(side_passes=True, spill_last=True), 0.038),
-        ("leak_0.16", dict(side_passes=True, spill_last=True), 0.16),
-        ("leak_0.50", dict(side_passes=True, spill_last=True), 0.50),
-        ("leak_1.08", dict(side_passes=True, spill_last=True), 1.08),
+        ("now", dict(side_passes=False), 0.0, None),
+        ("straight", dict(side_passes=True), 0.0, None),
+        ("straight_sl", dict(side_passes=True, spill_last=True), 0.0, None),
+        ("bfi", dict(side_passes=True, bog_baseflow=BFI), 0.0, None),
+        ("bfi_lo", dict(side_passes=True, bog_baseflow=BFI - BFI_SE), 0.0, None),
+        ("bfi_hi", dict(side_passes=True, bog_baseflow=BFI + BFI_SE), 0.0, None),
+        ("rock_now", dict(side_passes=False, rock_table=True), 0.0, None),
+        ("rock_straight", dict(side_passes=True, rock_table=True), 0.0, None),
+        ("rock_bfi", dict(side_passes=True, bog_baseflow=BFI, rock_table=True), 0.0, None),
+        ("rock_rec_now", dict(side_passes=False, rock_table=False), 0.0, "rec"),
+        ("rock_rec_str", dict(side_passes=True, rock_table=False), 0.0, "rec"),
+        ("rock_sy_now", dict(side_passes=False, rock_table=True), 0.0, "sy"),
+        ("rock_sy_str", dict(side_passes=True, rock_table=True), 0.0, "sy"),
+        ("pass2_now", dict(side_passes=False, passes=2.0), 0.0, None),
+        ("pass2_straight", dict(side_passes=True, passes=2.0), 0.0, None),
+        ("pass2_bfi", dict(side_passes=True, bog_baseflow=BFI, passes=2.0), 0.0, None),
+        ("leak_0.038", dict(side_passes=True, spill_last=True), 0.038, None),
+        ("leak_0.16", dict(side_passes=True, spill_last=True), 0.16, None),
+        ("leak_0.50", dict(side_passes=True, spill_last=True), 0.50, None),
+        ("leak_1.08", dict(side_passes=True, spill_last=True), 1.08, None),
+        ("leak_0.16_sf", dict(side_passes=True, spill_last=False), 0.16, None),
+        ("leak_0.50_sf", dict(side_passes=True, spill_last=False), 0.50, None),
     ]
     arms = {}
-    for name, kw, lk in configs:
+    for name, kw, lk, rmode in configs:
         e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", **kw)
+        apply_rock_mode(e, rmode)
         if lk > 0:
             bm = e.boggy.reshape(-1, *e.places.area.shape)[-1] & (e._base.reshape(-1, *e.places.area.shape)[-1] > 0)
             e._sink = np.where(bm, lk, e._sink)
@@ -189,19 +236,41 @@ def main() -> None:
         arms[name] = made / made.mean(1, keepdims=True)
 
     rng = np.random.default_rng(0)
-    for label, q in (("bog > 10% (43)", bs > 0.1), ("bog > 30% (11)", bs > 0.3)):
+    strata = (
+        ("bog > 10% (43)", bs > 0.1),
+        ("10% < bog <= 30% (32)", (bs > 0.1) & (bs <= 0.3)),
+        ("bog > 30% (11)", bs > 0.3),
+    )
+    pairs = (
+        ("straight", "now"),
+        ("straight_sl", "straight"),
+        ("bfi", "now"),
+        ("bfi", "straight"),
+        ("rock_straight", "rock_now"),
+        ("rock_bfi", "rock_now"),
+        ("rock_bfi", "rock_straight"),
+        ("rock_rec_str", "rock_rec_now"),
+        ("rock_sy_str", "rock_sy_now"),
+        ("pass2_bfi", "pass2_now"),
+        ("leak_0.16", "straight_sl"),
+        ("leak_0.50", "straight_sl"),
+        ("leak_0.16_sf", "straight"),
+        ("leak_0.50_sf", "straight"),
+    )
+    for label, q in strata:
         print(f"\n=== {label} (20-yr HadUK + Makkink PET) ===")
-        print(f"{'arm':16s} {'months':>7s} {'w/s_out':>8s} {'<=1.5':>6s} {'w/s_rat':>8s} {'late_d':>7s} {'Apr':>6s} {'Oct':>6s} {'JJA':>6s}")
+        print(f"{'arm':16s} {'months':>7s} {'w/s_out':>8s} {'<=1.5':>6s} {'w/s_rat':>8s} {'>real':>6s} {'late_d':>7s} {'Apr':>6s} {'Oct':>6s} {'JJA':>6s}")
         for name, v in arms.items():
             m, out, wi = miss(v[q], real_bog[q])
-            rat = float(np.median(swing(np.maximum(v[q], 1e-12)) / swing(real_bog[q])))
+            ratios = swing(np.maximum(v[q], 1e-12)) / swing(real_bog[q])
+            rat, hi = float(np.median(ratios)), float((ratios > 1.0).mean())
             ld = float(np.median(apart(late(v[q]), late(real_bog[q]))))
             apr = float(np.median(v[q, 3] / real_bog[q, 3]))
             oct_ = float(np.median(v[q, 9] / real_bog[q, 9]))
             jja = float(np.median(v[q, 5:8].mean(1) / real_bog[q, 5:8].mean(1)))
-            print(f"{name:16s} {m:7.3f} {out:8.3f} {wi:5.0%} {rat:8.3f} {ld:7.1f} {apr:6.2f} {oct_:6.2f} {jja:6.2f}")
+            print(f"{name:16s} {m:7.3f} {out:8.3f} {wi:5.0%} {rat:8.3f} {hi:5.0%} {ld:7.1f} {apr:6.2f} {oct_:6.2f} {jja:6.2f}")
         print("Paired deltas (median, 90% CI, nearer count):")
-        for a, b in (("straight", "now"), ("bfi", "now"), ("bfi", "straight"), ("rock_straight", "rock_now"), ("rock_bfi", "rock_now"), ("rock_bfi", "rock_straight"), ("pass2_bfi", "pass2_now"), ("leak_0.16", "now"), ("leak_0.50", "now")):
+        for a, b in pairs:
             dm = np.abs(arms[a][q] - real_bog[q]).mean(1) - np.abs(arms[b][q] - real_bog[q]).mean(1)
             dws = np.log(factor(np.maximum(swing(np.maximum(arms[a][q], 1e-12)), 0), swing(real_bog[q]))) - np.log(factor(np.maximum(swing(np.maximum(arms[b][q], 1e-12)), 0), swing(real_bog[q])))
             mm, mlo, mhi, mn = paired_ci(dm, rng)
@@ -224,6 +293,7 @@ def main() -> None:
         e = Engine(p_all, ["detailed"], ["simple"], ["off"], cover="grass", **kw)
         for _ in range(5):
             e.year(w_air)
+        check_residual(e)
         made = w_all @ rivers.to_year(e.sent[0], habitat.runoff(pr_a, pet_a))
         made /= made.mean(1, keepdims=True)
         parts = []
@@ -233,9 +303,10 @@ def main() -> None:
         print(f"  {name:14s} " + "  ".join(parts))
 
     # 3. Six open British bogs (dev-panel, experiments/bogs.yaml), 20-year HadUK + Makkink PET
-    print("\n=== SIX OPEN BRITISH BOGS (20-yr HadUK + Makkink PET; mean / mean-annual-lowest, m) ===")
+    print("\n=== SIX OPEN BRITISH BOGS (20-yr HadUK + Makkink PET; matched level [med for whixall, mean else] / mean-annual-lowest, m) ===")
     book = yaml.safe_load((ROOT / "experiments/bogs.yaml").read_text())
     sites = {k: s for block in ("sites", "second") for k, s in (book.get(block) or {}).items()}
+    meas = parse_bogs_measured(book)
     pts = [(k, float(s["x"]), float(s["y"])) for k, s in sites.items()]
     bp, bf = read([store] * len(pts), pts, evaporation="warmth")
     depth = bp.soil_depth.copy()
@@ -250,18 +321,25 @@ def main() -> None:
     b_pet = makkink(b_tas, np.asarray(bf["rsds"], float), np.asarray(bf["elevation"], float))
     b_idx, b_dtas, b_rpr, b_rpet = haduk_anomalies(h, np.array([x for _, x, _ in pts]), np.array([y for _, _, y in pts]))
     bank = np.array([hh == "riverbank" for hh in bp.habitats])
-    meas = {"whim": (0.106, None), "whixall": (0.100, None), "whitendale": (0.102, None),
-            "portmoak": (0.220, 0.34), "cross_lochs": (0.076, 0.18), "auchencorth": (0.035, 0.35)}
-    print(f"{'arm':14s} " + " ".join(f"{k[:6]:>11s}" for k in meas))
-    print(f"{'measured':14s} " + " ".join(f"{v[0]:5.3f}/{('--' if v[1] is None else f'{v[1]:.2f}'):>5s}" for v in meas.values()))
+    order = [k for k, *_ in pts]
+    hdr = " ".join(f"{k[:6] + ('*' if meas[k]['stat'] == 'median' else ''):>11s}" for k in order)
+    print(f"{'arm':14s} {hdr}  whix_<=0.10m")
+    obs_cells = []
+    for k in order:
+        low_s = "--" if meas[k]["low"] is None else f"{meas[k]['low']:.2f}"
+        obs_cells.append(f"{meas[k]['level']:5.3f}/{low_s:>5s}")
+    print(f"{'measured':14s} " + " ".join(obs_cells) + f"  {meas['whixall']['share_010']:>11.2f}")
     for name, kw, lk in (
         ("now", dict(side_passes=False), 0.0),
         ("straight", dict(side_passes=True), 0.0),
+        ("straight_sl", dict(side_passes=True, spill_last=True), 0.0),
         ("bfi", dict(side_passes=True, bog_baseflow=BFI), 0.0),
         ("leak_0.038", dict(side_passes=True, spill_last=True), 0.038),
         ("leak_0.16", dict(side_passes=True, spill_last=True), 0.16),
         ("leak_0.50", dict(side_passes=True, spill_last=True), 0.50),
         ("leak_1.08", dict(side_passes=True, spill_last=True), 1.08),
+        ("leak_0.16_sf", dict(side_passes=True, spill_last=False), 0.16),
+        ("leak_0.50_sf", dict(side_passes=True, spill_last=False), 0.50),
     ):
         e = Engine(bp, ["detailed"], ["simple"], ["off"], cover="grass", **kw)
         if lk > 0:
@@ -273,14 +351,18 @@ def main() -> None:
             o = e.year({"tas": (b_tas + b_dtas[yi, :, b_idx])[None], "pr": (b_pr * b_rpr[yi, :, b_idx])[None], "pet": (b_pet * b_rpet[yi, :, b_idx])[None]}, keep=True)["months"]
             if y >= 0:
                 ds.append(o["deep"][0])
+        check_residual(e)
         ds = np.stack(ds)
-        vals = []
-        for i, k in enumerate(meas):
+        vals, whix_share = [], float("nan")
+        for i, k in enumerate(order):
             q = (bp.area[i] > 0) & ~bank
             wh = bp.area[i, q] / bp.area[i, q].sum()
             ser = np.tensordot(ds[:, i, q, :], wh, axes=([1], [0]))
-            vals.append(f"{ser.mean():.3f}/{ser.max(1).mean():.2f}")
-        print(f"{name:14s} " + " ".join(f"{v:>11s}" for v in vals))
+            lvl = float(np.median(ser)) if meas[k]["stat"] == "median" else float(ser.mean())
+            if k == "whixall":
+                whix_share = float((ser <= 0.10).mean())
+            vals.append(f"{lvl:.3f}/{ser.max(1).mean():.2f}")
+        print(f"{name:14s} " + " ".join(f"{v:>11s}" for v in vals) + f"  {whix_share:>11.2f}")
 
     # 4. Riverbanks in peat country (1,000 mapped peat squares, average year)
     print("\n=== RIVERBANKS IN PEAT COUNTRY (1,000 mapped peat squares, avg year) ===")
@@ -308,6 +390,7 @@ def main() -> None:
         e = Engine(pp, ["detailed"], [tbl], ["off"], cover="grass", **kw)
         for _ in range(8):
             out = e.year(pw, keep=True)["months"]
+        check_residual(e)
         fl = (e._base.reshape(-1, *pp.area.shape)[-1] > 0) & (pp.area > 0)
         q = fl.any(1) & (pp.area[:, h_bank] > 0)
         d_b, tab = out["deep"][0][q, h_bank], out["table"][0][q]
@@ -320,8 +403,8 @@ def main() -> None:
         g = MapGround(store, LAKES, rivers=network, evaporation="warmth", **kw)
         for y in range(4):
             out = g.forcing(range(y, y + 1))
-        eng_r = float(np.abs(g.engine.residual()).max())
-        mire_r = float(np.abs(g.mire.residual()).max()) if g.mire is not None else 0.0
+        eng_r = check_residual(g.engine)
+        mire_r = check_residual(g.mire) if g.mire is not None else 0.0
         sent_m = g.mire.sent[0].mean(0) if g.mire is not None else np.zeros(12)
         mg[name] = (out, sent_m, eng_r, mire_r)
         print(f"  {name:10s} n_bogs={len(g.bogs)} res=({eng_r:.2e}, {mire_r:.2e}) mire Apr={sent_m[3]:.1f} Jun={sent_m[5]:.1f} Aug={sent_m[7]:.1f} Oct={sent_m[9]:.1f} JJA={sent_m[5:8].mean():.1f} DJF={sent_m[[11,0,1]].mean():.1f}")
