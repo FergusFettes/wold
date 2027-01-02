@@ -81,6 +81,8 @@ in:
   - experiments/bog_dates_apart.py
   - experiments/bog_flow.py
   - experiments/bog_growth.py
+  - experiments/bog_side_flow.py
+  - experiments/bog_side_flow.yaml
   - experiments/bogs.py
   - experiments/bogs.yaml
   - experiments/carve_pits.py

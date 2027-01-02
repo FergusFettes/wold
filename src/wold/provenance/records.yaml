@@ -412,7 +412,7 @@ rules:
     status: adapted
     cite: ''
     read: own
-    how: only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml)
+    how: only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml). With bog_baseflow beside side_passes (0 by default), that share of bog side flow still joins the water table (experiments/bog_side_flow.yaml)
     numbers: {4: of the drainage time, 1000: mm in a metre}
   tight layer in the subsoil:
     code: [engine.core.Engine._perching, engine.core.Engine._slab, engine.water.over_layer, engine.core._drained, engine.core._drained_back, engine.core._filled_first, engine.core._need, engine.core._evened, engine.core._step_mean]
@@ -1301,6 +1301,7 @@ constants:
   fen_yield: {status: published, read: secondhand}
   fen_supply_mm: {status: published, read: source}
   bog_k: {status: adapted, read: source}
+  bog_bfi: {status: published, read: source}
   loose_yield: {status: published, read: source}
   loose_m: {status: published, read: source}
   loose_flow: {status: adapted, read: source}

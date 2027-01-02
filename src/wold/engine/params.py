@@ -32,6 +32,7 @@ P = {
     "bog_held": (0.33, "JP069 2025 table 14: water a humified peat holds for plants, share of its volume"),
     "bog_yield": (0.17, "van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat"),
     "bog_k": (4.4e-10 * 86_400_000, "Morris et al. 2022 model 1 with its term for hyperoceanic climates, blanket peat at 0.5 m, on 3 samples of such peat; without the term 1.25e-8 m/s, 28 times more; 0.15 g/cm3 and von Post 7 are priors; mm a day"),
+    "bog_bfi": (0.232, "Boorman, Hollis and Lilly 1995 table 3.4, HOST class 29 raw peat: base-flow share of runoff from 575 British catchments, s.e. 0.034; classes 26 and 27 are 0.247 and 0.229"),
     # fen
     "fen_yield": (0.12, "Gilman et al. 1990 in Holman et al. 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand"),
     "fen_supply_mm": (10.0, "Gilvear et al. 1997 table 5: groundwater into Catfield Fen, 9 to 13 mm a month December to May; one site; run 0 to 40"),

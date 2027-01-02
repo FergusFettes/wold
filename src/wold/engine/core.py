@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "ba04b47cb52b"  # scripts/compiled_with.py
+_COMPILED_WITH = "959dc88d6f40"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -414,6 +414,7 @@ class How(NamedTuple):
     limit: float  # share of roots with water at which one layer of soil no longer makes up in full for the other; 0 for the layer below making up for all
     share_climb: bool
     side_passes: bool  # true: what leaves a shut floor sideways goes to the ground below or the stream, not to the table
+    bog_baseflow: float  # with side_passes: share (0 to 1) of bog side flow that still joins the square's water table
     roots_first: int  # 0 never, 1 where no floor holds water up, 2 everywhere
 
 
@@ -470,7 +471,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
     soil, sub, snow, held, table = stores
     area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, split, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, side_passes, roots_first = rules
+    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, side_passes, bog_baseflow, roots_first = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -658,12 +659,12 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                             down = min(rate * days * dt, x - over)
                             leak = (x - over - down) * shut[h]
                             if loose[g, j, h] > 0:
-                                full_to = _depth(x - over - leak, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
+                                full_to = _depth(x - over - down - leak, base[g, j, h], held_yield[g, j, h], loose[g, j, h])
                                 if spill_last:
                                     leak += _shed_last(x - down - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                                     over = max(x - down - leak - full, 0.0)
                                 else:
-                                    leak += _shed(x - over - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
+                                    leak += _shed(x - over - down - leak, days * dt, base[g, j, h], held_yield[g, j, h], loose[g, j, h], fall[g, j, h])
                             held[r, j, h] = x - over - leak - down
                         if mean:
                             ends = max(height[g, j, h] - _sloped(table[r, j] / (1000 * sy[g, j]), sea[g, j] / (1000 * sy[g, j]) if tidal else -np.inf, mound[g, j, h]), 0.0)
@@ -699,11 +700,13 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                                 down -= wets
                             gain += a * (down - out_of_table)
                         elif side_passes:
+                            slow = leak * bog_baseflow if loose[g, j, h] > 0 and bog_baseflow > 0.0 else 0.0
+                            fast = leak - slow
                             if below_it >= 0:
-                                comes[below_it] += a * leak
+                                comes[below_it] += a * fast
                             else:
-                                straight += a * leak
-                            gain -= a * out_of_table
+                                straight += a * fast
+                            gain += a * (slow - out_of_table)
                         else:
                             gain += a * (leak - out_of_table)
                     elif river:
@@ -790,6 +793,7 @@ class Engine:
     share_draw: float = 0.0  # of two layers of soil. 0: the layer below is asked for all that the top cannot give, however few roots it has; over 0: each gives by its share of roots, and makes up for the other until this share of all roots has water; 1: neither makes up
     share_climb: bool = False  # with share_draw 1: water climbing from the table is drunk only by the roots it reaches, out of their own share (`water.climb`). False: it meets all that is wanting
     side_passes: bool = False  # true: what leaves sideways over a shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream; false: it joins the place's water table and waits there again
+    bog_baseflow: float = 0.0  # with side_passes: share of bog side flow (0 to 1) that still joins the square's water table (e.g. VALUE["bog_bfi"] = 0.232, Boorman et al. 1995 HOST class 29)
     roots_first: str = "never"  # of two layers of soil: where roots draw before what the soil cannot hold spills, which makes a whole month nearly exact in one step. "never", "free ground" (no floor under it) or "everywhere"
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
     snow_transfer: float = eq.SNOW_TRANSFER  # fraction of fresh snow moved at full exposure
@@ -822,6 +826,10 @@ class Engine:
             raise ValueError("roots_first is for two layers of soil, `detailed`")
         if self.share_climb and self.share_draw != 1:
             raise ValueError("share_climb goes with share_draw=1")
+        if not 0.0 <= self.bog_baseflow <= 1.0:
+            raise ValueError(f"bog_baseflow is a share, 0 to 1, not {self.bog_baseflow}")
+        if self.bog_baseflow > 0.0 and not self.side_passes:
+            raise ValueError("bog_baseflow needs side_passes=True")
         if self.roots not in ("forest", "cover"):
             raise ValueError(f"no roots {self.roots!r}: forest or cover")
         if self.roots == "cover" and self.cover == "grass" and 0 < sum(c == "off" for c in self.canopy) < self.runs:
@@ -1280,7 +1288,7 @@ class Engine:
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._split)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, self.side_passes, ROOTS_FIRST.index(self.roots_first)),
+            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, self.side_passes, float(self.bog_baseflow), ROOTS_FIRST.index(self.roots_first)),
             Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),

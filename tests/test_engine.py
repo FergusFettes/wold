@@ -1636,6 +1636,59 @@ def test_side_flow_of_a_bog_can_pass_the_table_by(downhill):
         assert got[True][0] < 0.8 * got[False][0] and got[True][1] > got[False][1]
 
 
+@pytest.mark.parametrize("downhill", [False, True])
+def test_bog_baseflow_splits_bog_side_flow_and_conserves_water(downhill):
+    """With side_passes=True, bog_baseflow sends that share of bog side flow to the square's water table and leaves bog water depth and non-bog floors untouched."""
+    one = np.ones((1, 2))
+    p = Places(["p"], ["upper_slope", "lower_slope"], one / 2, one, 5 * one, 0 * one, np.array([["silt_loam", "silt_loam"]]), bog=np.array([[True, True]]), to_channel=np.array([300.0]), slope=0.02 * one)
+    year = {"tas": np.full((1, 1, 12), 8.0), "pr": np.array([[[140, 120, 110, 80, 60, 40, 35, 45, 80, 120, 140, 150.0]]]), "pet": np.array([[[10, 15, 30, 50, 75, 85, 85, 70, 45, 25, 12, 8.0]]])}
+    got = {}
+    for label, kw in (("now", {}), ("straight", {"side_passes": True}), ("bfi", {"side_passes": True, "bog_baseflow": VALUE["bog_bfi"]}), ("full", {"side_passes": True, "bog_baseflow": 1.0})):
+        e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", downhill=downhill, **kw)
+        assert e.settings()["bog_baseflow"] == kw.get("bog_baseflow", 0.0)
+        for _ in range(4):
+            out = e.year(year)
+        assert np.abs(e.residual()).max() < 1e-7
+        got[label] = (e.state["table"].item(), e.state["held"].copy(), out["water_depth"].copy(), e.sent[0, 0].copy())
+    # bog_baseflow=1.0 on pure bog matches side_passes=False; 0.232 lies strictly between 0 and 1 on table store and summer flow
+    assert got["full"][0] == pytest.approx(got["now"][0], rel=1e-9)
+    np.testing.assert_allclose(got["full"][3], got["now"][3], rtol=1e-9)
+    assert got["straight"][0] < got["bfi"][0] < got["now"][0]
+    assert got["straight"][3][5:8].mean() < got["bfi"][3][5:8].mean() < got["now"][3][5:8].mean()
+    if not downhill:
+        np.testing.assert_allclose(got["bfi"][1], got["straight"][1], rtol=1e-12)
+        np.testing.assert_allclose(got["bfi"][2], got["straight"][2], rtol=1e-12)
+    # Non-bog shut floor (tight mineral ground) ignores bog_baseflow
+    p_tight = Places(["p"], ["lower_slope"], np.ones((1, 1)), np.ones((1, 1)), np.full((1, 1), 5.0), np.zeros((1, 1)), np.array([["loam"]]), tight=np.ones((1, 1), bool), to_channel=np.array([300.0]))
+    e0 = Engine(p_tight, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=0.0)
+    e1 = Engine(p_tight, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=VALUE["bog_bfi"])
+    for _ in range(3):
+        e0.year(year)
+        e1.year(year)
+    np.testing.assert_allclose(e1.sent, e0.sent, rtol=1e-12)
+    assert e1.state["table"].item() == pytest.approx(e0.state["table"].item(), rel=1e-12)
+    # Input validation
+    with pytest.raises(ValueError, match="bog_baseflow"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", bog_baseflow=0.2)
+    with pytest.raises(ValueError, match="bog_baseflow"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=-0.1)
+    with pytest.raises(ValueError, match="bog_baseflow"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=1.2)
+
+
+def test_loose_peat_with_downward_sink_conserves_water_without_spill_last():
+    """Loose peat over a leaking floor with spill_last=False never drives held water negative and keeps books closed."""
+    one = np.ones((1, 1))
+    p = Places(["p"], ["lower_slope"], one, one, 5 * one, 0 * one, np.array([["silt_loam"]]), bog=np.array([True]), to_channel=np.array([300.0]), slope=0.05 * one)
+    e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, spill_last=False)
+    e._sink = np.full_like(e._sink, 5.0)  # strong downward leak that empties held in dry months
+    year = {"tas": np.full((1, 1, 12), 10.0), "pr": np.array([[[80, 70, 50, 20, 10, 5, 5, 10, 30, 60, 80, 90.0]]]), "pet": np.array([[[10, 15, 30, 55, 80, 95, 95, 80, 50, 25, 12, 8.0]]])}
+    for _ in range(3):
+        e.year(year)
+    assert e.state["held"].min() >= -1e-12
+    assert np.abs(e.residual()).max() < 1e-7
+
+
 def test_texture_capacity_respects_the_layer_and_peat():
     e, _ = _over_layer(20, depth=1.2, perch=0.4, split_soil=True, awc_structure="moderate")
     assert e.cap.item() == pytest.approx(51 + 0.9 * 160)
