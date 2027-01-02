@@ -54,9 +54,9 @@ def summer(path, area):
     return np.mean(totals) if len(totals) >= 5 else np.nan
 
 
-def sample(folder, draws):
+def sample(folder, draws, *, rivers=None):
     """Sample contributing pixels by local land area as in river_leak, then use their kilometre cells."""
-    with np.load(hub.data().rivers) as n:
+    with np.load(hub.data().rivers if rivers is None else rivers) as n:
         cell, down, km2 = n["cell"], n["down"], n["area_km2"].astype(float)
     row, col = cell // NX, cell % NX
     tree = cKDTree(np.c_[(col + 0.5) * RES, TOP - (row + 0.5) * RES])
@@ -83,7 +83,7 @@ def sample(folder, draws):
         yield key, observed, (row[chosen] // 20) * 660 + col[chosen] // 20
 
 
-def ground(store, squares):
+def ground(store, squares, *, evaporation=PROFILE.evaporation):
     m = load_manifest(store, "open")
     dry = [not c["treeless"] for c in m["classes"]]
     for i in range(0, 1230, 100):
@@ -91,7 +91,7 @@ def ground(store, squares):
         keys = squares[(squares >= i * 660) & (squares < j * 660)]
         if not len(keys):
             continue
-        f = asked_by(fetch((0, (1230-j)*1000, 660000, (1230-i)*1000), "open", store).fields, PROFILE.evaporation)
+        f = asked_by(fetch((0, (1230-j)*1000, 660000, (1230-i)*1000), "open", store).fields, evaporation)
         for key in keys:
             r, c = key // 660 - i, key % 660
             if f["site_fraction[class]"][r, c, dry].sum() > 0 and np.isfinite(f["pet"][r, c]).all():
