@@ -1067,6 +1067,8 @@ def test_gley_rule_likely_reaches_weald_anchorage_and_survives_again(ground, mon
     f["slope"][1, 0] = 0.2
     f["land_fraction"] = np.ones((2, 3))
     f.pop("gleyed_share", None)
+    monkeypatch.setattr(gley, "load_manifest", lambda *a: {"bounds": [0, 0, 9000, 8000], "groups": {"static": [], "climate": [], "parts": []}})
+    monkeypatch.setattr(gley, "fetch", lambda *a, **k: exchange.fetch())
 
     off = ground(1)
     assert "gleyed" not in off.slow and "gley_rule" not in off.settings()["how"]

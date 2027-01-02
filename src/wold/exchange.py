@@ -436,7 +436,7 @@ class MapGround:
         if bog.ndim == 1:
             bog = np.broadcast_to(bog[:, None], p.area.shape)
         if gley_rule == "likely":
-            self.gley = self._likely_gley(store, m, f, told, gley_ranks)
+            self.gley = self._likely_gley(store, f, told, gley_ranks)
         else:
             self.gley = gley_share(f, self.at)
         self.mapped_bog = bog & self.under_bog if grown is None and bog_soil else None
@@ -475,15 +475,9 @@ class MapGround:
                     summer[..., k] = MONTHS[3:9].sum()
             self.slow["flood_days_apr_sep"] = summer
 
-    def _likely_gley(self, store: str | Path, m: dict, f: dict, told: str, gley_ranks: Path | None) -> np.ndarray:
+    def _likely_gley(self, store: str | Path, f: dict, told: str, gley_ranks: Path | None) -> np.ndarray:
         """Likely gleyed share on each land cell of the window from `engine.gley.likely_gleyed`, 0 on peat or unknown ground."""
-        if gley_ranks is not None:
-            ranks = GleyRanks.read(gley_ranks)
-        else:
-            want = ("static", "climate", "parts")
-            groups = want if "groups" in m and all(g in m["groups"] for g in want) else None
-            whole = asked_by(fetch(m["bounds"], "open", store, **({"groups": groups} if groups else {})).fields, told)
-            ranks = GleyRanks.from_fields(whole)
+        ranks = GleyRanks.from_store(store, evaporation=told) if gley_ranks is None else GleyRanks.read(gley_ranks)
         sub = {k: f[k][self.at] for k in ("drift_unit", "rock_unit", "pr", "pet", "part_slope", "slope") if k in f}
         share = store_gleyed(ranks, sub)
         return np.where(np.isfinite(share), share, 0.0).clip(0, 1)

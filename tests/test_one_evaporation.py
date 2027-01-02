@@ -10,8 +10,9 @@ import pytest
 from conftest import BOX
 
 from wold import datasets, exchange, finer
-from wold.cut import with_sun
+from wold.cut import cut, with_sun
 from wold.engine import site
+from wold.engine.gley import GleyRanks, store_gleyed
 from wold.grid import Grid
 from wold.history import climate
 from wold.settings import PROFILES
@@ -28,6 +29,15 @@ def lit(store, old_store, tmp_path, monkeypatch):
     f = fetch(BOX.bounds, "open", root).fields
     monkeypatch.setattr(sys.modules["wold.cut"], "sunny_land", lambda raw, g, high, land, heights: (np.where(land[..., None], 0.7 * f["pet"], np.nan), land))
     return root, with_sun(root, tmp_path / "sun", raw), tmp_path / "sun"
+
+
+@pytest.fixture(scope="module")
+def lit_parts(store, tmp_path_factory):
+    """A made-up store with the ground units and slope parts that likely gley asks for, the sun laid in it afterwards as `wold sun` does."""
+    at = tmp_path_factory.mktemp("parts")
+    cut(BOX, "open", at / "old", store[2], habitat_preset="mosaic", terrain="os_terrain50", more=("units", "parts"), block=5, sun=False)
+    with_sun(at / "old", at / "sun", store[2])
+    return at / "sun"
 
 
 def test_a_store_gains_the_sun_and_keeps_all_else(lit, tmp_path, monkeypatch):
@@ -85,6 +95,27 @@ def test_a_run_by_one_has_nothing_of_the_other(lit, monkeypatch, asked, other):
         np.testing.assert_array_equal(f[k], v, err_msg=k)
     for k in ("water_depth", "wetness", "index"):
         np.testing.assert_array_equal(w[k], whole[1][k], err_msg=k)
+
+
+@pytest.mark.parametrize("asked", ["sun", "warmth"])
+def test_likely_gley_makes_its_own_ranks_by_the_evaporation_asked(lit_parts, asked):
+    """No ranks given: the whole store is read for them, `pet_sun` with it, in a group of its own."""
+    store = lit_parts
+    assert "sun" in load_manifest(store, "open")["groups"]
+    f = air.asked_by(fetch(BOX.bounds, "open", store).fields, asked)
+    want = GleyRanks.from_fields(f)
+    got = GleyRanks.from_store(store, evaporation=asked)
+    np.testing.assert_array_equal(np.stack(got.sheds), np.stack(want.sheds))
+    np.testing.assert_array_equal(np.stack(got.tight), np.stack(want.tight))
+    share = store_gleyed(want, f)
+    g = exchange.MapGround(store, BOX.bounds, evaporation=asked, shore=False, gley_rule="likely")
+    np.testing.assert_array_equal(g.gley, np.nan_to_num(share[g.at]))
+    r, c = (v[:3] for v in np.nonzero(np.isfinite(share) & (f["land_fraction"] >= 0.5)))
+    cells, _ = site.read_cells(store, BOX.bounds, r, c, evaporation=asked, gley_rule="likely")
+    np.testing.assert_allclose(cells.gleyed, share[r, c])
+    x, y = BOX.xmin + 1000 * c[0] + 500, BOX.ymax - 1000 * r[0] - 500
+    one = site.read([store], [("a", x, y)], evaporation=asked, gley_rule="likely")[0]
+    np.testing.assert_allclose(one.gleyed, share[r[:1], c[:1]])
 
 
 def test_the_two_are_told_apart(lit):

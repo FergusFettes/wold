@@ -79,7 +79,10 @@ build_auger_borings:
   constant_brier: 0.2390
   note: >
     Mineral auger borings in Avery major groups 1-8 (excluding man-made group 9, peat group 10,
-    and store peat cover), weighted by 20 km square, with 1,000 redraws of 100 km blocks.
+    and store peat cover), weighted by 20 km square. Win rates for balanced accuracy and Brier
+    score are from 1,000 redraws of 100 km blocks. The weighted AUC is the mean, and its interval
+    the 5 and 95% points, of 200 samples of 4,000 borings, each drawn by the weights of one of the
+    first 200 of those redraws.
   heavy_not_lime: {wt_auc: 0.615, wt_auc_90: [0.578, 0.652], raw_auc: 0.594, recall: 0.482, rec_g7: 0.449, rec_g8: 0.551, spec: 0.752, bal: 0.617, acc: 0.646, brier: 0.3544}
   held_up_ge_0_5: {wt_auc: 0.624, wt_auc_90: [0.590, 0.657], raw_auc: 0.636, recall: 0.245, rec_g7: 0.281, rec_g8: 0.170, spec: 0.847, bal: 0.546, acc: 0.609, brier: 0.2998}
   cell_slope_ge_0_5: {wt_auc: 0.640, wt_auc_90: [0.605, 0.672], raw_auc: 0.631, recall: 0.565, rec_g7: 0.516, rec_g8: 0.666, spec: 0.720, bal: 0.642, acc: 0.658, brier: 0.3416}
@@ -131,7 +134,11 @@ decision: >
   slope). On 68 public CC-BY WoSIS build profiles it lifts Check 4.1 gleyed recall from 0.000 to
   0.500 (worst class with n >= 10 from 0.000 to 0.500), still short of 4.1's 0.667 mark while
   lowering deep recall (0.951 to 0.634) and overall accuracy (0.618 to 0.544, below 0.603 always
-  deep). Because deterministic thresholding per fifth is overconfident at 0 and 1 (observed gleyed
+  deep). Two plainer rules do as well or better on a yes or no: heavy-off-lime has the same 0.500
+  WoSIS gleyed recall with better overall accuracy (0.574 against 0.544), and cell slope has the
+  better balanced accuracy on borings (0.642 against 0.631, in 99.1% of draws). What part_slope
+  adds is the ranking (AUC) and a smaller Brier score. Because deterministic thresholding per fifth is overconfident at 0 and 1 (observed gleyed
   rates run strictly monotonically from 0.260 to 0.667 on pits and 0.244 to 0.616 on borings), raw
   Brier scores (0.2820 pits, 0.2825 borings) stay worse than the constant base rate (0.2434,
-  0.2390), and water in wold is unchanged.
+  0.2390), and water in wold is unchanged. All of this is by warmth evaporation; the rule also runs
+  by the sun, wold's usual one (tests/test_one_evaporation.py), but is not yet scored by it.

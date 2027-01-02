@@ -1,4 +1,4 @@
-"""Which ground is likely gleyed: wet long enough each year to lose its rust colour. An experiment, read by nothing else in wold and not offered at its top level until ranks of the whole country are made (experiments/gley_place.yaml): tight ground, and winter's
+"""Which ground is likely gleyed: wet long enough each year to lose its rust colour. An experiment, off unless asked for: `engine.site` and `exchange.MapGround` read it under gley_rule="likely" (experiments/gley_place.yaml, gley_panel.yaml). Tight ground, and winter's
 spare rain over the slope that must shed it, each ranked among all of Britain's mineral ground and the two ranks added. It fell short of its own mark on how much is wet, and misses many wet soils."""
 
 from __future__ import annotations
@@ -84,8 +84,7 @@ class GleyRanks:
     def from_store(cls, store: str | Path, profile: str = "open", evaporation: str = USUAL, cut: float = CUT) -> GleyRanks:
         """Build national ranks over a whole store from its `part_slope` (falling back to `slope` where all parts are NaN)."""
         m = load_manifest(store, profile)
-        want = ("static", "climate", "parts")
-        groups = want if "groups" in m and all(g in m["groups"] for g in want) else None
+        groups = tuple(g for g in ("static", "climate", "parts", "sun") if g in m["groups"])  # `wold sun` lays `pet_sun` in a group of its own
         fields = asked_by(fetch(m["bounds"], profile, store, groups=groups).fields, evaporation)
         return cls.from_fields(fields, cut=cut)
 
