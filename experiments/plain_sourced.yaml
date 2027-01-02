@@ -106,3 +106,23 @@ river carry across years:
     The 33 point gap above used the reset. Regeneration needs the inputs
     requested in FergusFettes/swarm#60. Keep the original arrays separate.
   cost: "Nine synthetic cases, three seeds, under three seconds of test execution, CPU."
+
+nearest river correction:
+  status: building
+  fault: >
+    Where the square had no river, the search started 25 m east and 25 m
+    south of its centre. On a row of 20 pixels numbered from zero, the
+    centre is halfway between 9 and 10. The search started at 10 on both axes.
+  check: >
+    Compare the chosen pixel with the shortest distance in metres to any
+    river pixel centre, accepting ties. Scatter 200 pixels in a 20 km square
+    with seeds 1, 2 and 3. From 078d441 to the correction, wrong choices
+    fall from 8 to 0 of 249, 10 to 0 of 248 and 5 to 0 of 239 unserved squares.
+    In a separate example with steady flow the chosen river changes from
+    10 to 0.1 m3/s. Depth to water in gravel falls from 1.278 to 0.488 m
+    in every month. Both neighbours keep their own river.
+  scope: >
+    These are made-up rivers. They give no estimate of the change in wet
+    area across Britain. The original verdict stands. Rebuild all four
+    arms together with the inputs requested in FergusFettes/swarm#60.
+  run: "uv run pytest -q tests/test_plain_river.py -k 'unserved or fallback' (under a second of test execution on CPU)"

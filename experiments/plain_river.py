@@ -86,7 +86,9 @@ class Rivers:
     def nearest(self, rows, cols) -> np.ndarray:
         """The river line nearest the middle of each square, for plains whose own square has none (plain_unserved.py)."""
         side, (row, col) = round(1000 / rivers.RES), np.divmod(self.net.cell, self.net.shape[1])
-        return cKDTree(np.stack([row, col], 1)).query(np.stack([rows, cols], 1) * side + side / 2)[1]
+        # Pixel centres have integer indices, so a 20-pixel square centres on 9.5.
+        centres = np.stack([rows, cols], 1) * side + (side - 1) / 2
+        return cKDTree(np.stack([row, col], 1)).query(centres)[1]
 
     def under(self, rows, cols, width_m, scale, transmits: float = VALUE["gravel_transmits"], served: bool = False) -> tuple[np.ndarray, np.ndarray]:
         """Metres from the plain down to the ground water in gravel that follows the river, (years, places, 12), infinite where no river is mapped; and which places have one.
