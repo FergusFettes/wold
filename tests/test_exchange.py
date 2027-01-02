@@ -747,8 +747,9 @@ def test_thin_soil_lies_on_bare_chalk_and_limestone_alone(ground, monkeypatch):
     assert np.allclose(thin.slow["soil_depth"][..., 2] / usual.slow["soil_depth"][..., 2], [[by, by, 1], [1, 1, 1]]) and np.array_equal(thin.slow["soil_depth"][..., :2], usual.slow["soil_depth"][..., :2])
     assert np.allclose(thin.engine.places.soil_depth[:, 2], 0.6 * np.array([by, by, 1, 1, 1])) and thin._how["thin"] and "thin" not in usual._how
 
-    with pytest.raises(ValueError, match="thin"):
-        ground(1, thin="typo")
+    for bad in ("typo", 1, 0):
+        with pytest.raises(ValueError, match="thin"):
+            ground(1, thin=bad)
     f["superficial_class"][1, 2] = SUPERFICIAL.index("peat")
     mapped, base = (ground(1, thin=v, awc_structure="moderate") for v in ("mapped", False))
     assert mapped._how["thin"] == "mapped"

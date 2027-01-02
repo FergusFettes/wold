@@ -259,7 +259,7 @@ class MapGround:
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
         bog_water = bog_water if bog_water is not None else rivers is not None
-        if thin not in (False, True, "mapped"):
+        if not (isinstance(thin, bool) or thin == "mapped"):
             raise ValueError(f"thin is False, True or 'mapped', not {thin!r}")
         if (gust_rise is not None or gust_shelter) and storms is None:
             raise ValueError("`gust_rise` and `gust_shelter` shape the gusts: give `storms`")
@@ -317,17 +317,17 @@ class MapGround:
         p, self.fields = read_cells(store, bounds, *near, **({} if told == USUAL else {"evaporation": told}))
         thinner = np.ones(p.area.shape)
         if thin:
-            if thin is True and not deep:
+            if thin != "mapped" and not deep:
                 raise ValueError("thin soil on chalk needs the rock's water too: give `deep`")
             if "depth_class" not in f:
                 raise ValueError("the store has no depth_class: cut it again with it")
             most = HABITAT["soil_max_m"]
             level = np.array([THIN.get(k, most) for k in DEPTH_CLASS])[np.nan_to_num(f["depth_class"][self.at]).astype(int)] / most
             cover_idx = np.nan_to_num(f["superficial_class"][self.at], nan=-1)
-            if thin is True:
-                on = (cover_idx == SUPERFICIAL.index("none_mapped")) & np.isin(np.nan_to_num(f["bedrock_class"][self.at], nan=-1), [BEDROCK.index(k) for k in THIN_ROCKS])
-            else:
+            if thin == "mapped":
                 on = cover_idx != SUPERFICIAL.index("peat")
+            else:
+                on = (cover_idx == SUPERFICIAL.index("none_mapped")) & np.isin(np.nan_to_num(f["bedrock_class"][self.at], nan=-1), [BEDROCK.index(k) for k in THIN_ROCKS])
             thinner = np.where(on[:, None] & ~np.isin(p.habitats, ("water", *FLOODED)), level[:, None], 1.0)
             p = replace(p, soil_depth=p.soil_depth * thinner)
         if deep:

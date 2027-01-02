@@ -27,8 +27,13 @@ cheaper_check: >
 cost: 31 s wall, 30.4 CPU s, 1,845 MiB peak, three paired seeds (32 draws per basin).
 borings: >
   49,952 build auger borings in 273 squares of 20 km and 29 blocks of 100 km, weighted by 20 km
-  square, depths capped at 1.0 m (same sample as thin_borings.py). Borings give described ends,
-  which lean thin; England and Wales only.
+  square, depths capped at 1.0 m (same sample and 0.224 to 0.188 m gain already recorded in
+  experiments/thin_soils.yaml via thin_borings.py). Borings give described ends without saying why
+  they stopped, so they lean thin; England and Wales only. On 1,962 build NSI soil pits with
+  pre-set marks, the same class scaling failed marks one and two (depth-to-rock miss rose from
+  0.024 to 0.085 m; chalk 0.061 to 0.122 m; limestone 0.043 to 0.126 m) and was dropped by those
+  marks (experiments/thin_soils.yaml). Because DROCK rarely records rock, those pits lean deep
+  while the borings lean thin.
 # n, best single depth (m), slope miss (m), chalk_limestone miss (m), mapped miss (m), 100 km draw win rate for mapped vs slope
 boring_depth_miss_m:
   all: [49952, 0.215, 0.224, 0.203, 0.188, 1.000]
@@ -162,10 +167,20 @@ paired_grass:
     lro_20_areas_dry_points: [-0.928, 0.585]
     smaller_summer_error_count: [50, 55, 59]
 decision: >
-  Keep off by default. Mapped soil depth consistently improves boring depth error (0.224 to 0.188 m,
-  beating thin=True on chalk and limestone at 0.203 m and best single depth at 0.215 m) and NSI
-  AP_WHEAT error (67.2 to 55.2 mm uniform; 97.2 to 77.3 mm moderate), but worsens bare coal-bearing
-  rock (0.137 to 0.302 m) and drops WoSIS build deep-class recall (0.951 to 0.732). In water runs,
-  mapped depth lowers dry-year forest demand met by 1.46 to 1.94 percentage points (1.32 to 1.53 points
-  even with chalk's deep rock store), more than offsetting the +1.25 to +1.31 point gain from
-  moderate texture storage alone. Summer flow errors remain above the constant baseline.
+  Keep off by default. On 1,962 build NSI soil pits with pre-set marks, this same class scaling
+  failed marks one and two (depth-to-rock miss rose from 0.024 to 0.085 m; chalk 0.061 to 0.122 m;
+  limestone 0.043 to 0.126 m) and was dropped by those marks (experiments/thin_soils.yaml). Those
+  pits lean deep (rock is rarely recorded), whereas the 49,952 build auger borings lean thin; the
+  boring gain of 0.224 to 0.188 m (beating thin=True on chalk and limestone at 0.203 m and best
+  single depth at 0.215 m) was already recorded in experiments/thin_soils.yaml. Mapped depth also
+  lowers NSI AP_WHEAT error (67.2 to 55.2 mm uniform; 97.2 to 77.3 mm moderate), but worsens bare
+  coal-bearing rock (0.137 to 0.302 m) and drops WoSIS build deep-class recall (0.951 to 0.732).
+  In water runs (local warmth PET), mapped depth lowers dry-year forest demand met by 1.46 to 1.94
+  percentage points (1.32 to 1.53 points when bare chalk keeps its deep rock store). Without
+  chalk's rock store, mapped + moderate sits 1.07 to 1.51 percentage points below slope + uniform
+  (leave-region-out range -2.34 to -0.23 points), more than offsetting moderate texture storage
+  alone under the same warmth evaporation (storage_panel.yaml's +1.25 to +1.31 point gain used sun
+  evaporation). With chalk's rock store, the net change against slope + uniform is -0.26 to -0.66
+  points with a leave-region-out range of -1.60 to +0.50 points, so its sign is not settled.
+  Summer flow errors are no better than, or within 0.02 mm of, a constant median (39.92 to
+  42.15 mm against 39.94 mm).
