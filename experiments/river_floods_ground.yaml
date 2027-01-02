@@ -50,12 +50,12 @@ trees:
     - [riverbank, 30 to 100, 44.6, 36.9, 36.1, 48.2, 4.3, "beech 23 to 0, lime 13 to 0, elm 25 to 50, oak 17 to 33"]
   reading: >
     Under one number no flood limit in weald acts, for the least is 3.5 days (weald experiments/flood_range.yaml). With each
-    river's own, 22% of Britain's bank and floodplain passes it. Below it the two arms are the same to the last digit.
+    river's own, 22% of Britain's bank and floodplain passes it. Below it no share moves (0.0 points in every seed).
 limits:
   - "No card changes. 3.7 stands as failed: the spent interval on the median includes a loss, and slightly fewer gauges fall within a factor of two."
   - "The long floods rest on few rivers. Three build gauges have over half bare chalk, and the error on spent ones is still about 3 times (river_width_floods.yaml)."
   - "Lent to Scotland and Wales, where no gauge was used."
-  - "weald counts days of the whole year against its limits. At the gauges the middle river has 89% of them in October to March, and a winter flood may harm less. So the change of wood is an upper end."
+  - "weald counts days of the whole year against its limits. At the gauges the middle river has 89% of them in October to March, and a winter flood may harm less. So the change of wood is probably too large."
   - "No tree survey was used. The woods show that the setting acts, not that they are right."
   - "Every year has the river's mean days. Years do not differ. The water in the soil does not follow the floods."
 next: >
