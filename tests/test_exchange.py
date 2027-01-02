@@ -778,7 +778,7 @@ def _gone_on(make, at, end, block, path, cover):
 
 @pytest.mark.parametrize("peat", [False, True])
 @pytest.mark.parametrize("more", [{}, {"block": 5, "yearly_level": True}, {"worked": 7, "held": 2, "block": 2}, {"deep": "low"}])
-@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "retained"])
+@pytest.mark.parametrize("snow", ["month_mean", "drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined", "retained"])
 def test_a_ground_taken_up_midway_goes_on_to_the_bit(ground, tmp_path, monkeypatch, peat, more, snow):
     from wold.sources.ground import ROCK_UNITS, SUPERFICIAL
 
@@ -960,7 +960,7 @@ def test_missing_soil_maps_leave_weald_its_stand_ins(ground):
         assert {"gleyed", "creg_soil"}.isdisjoint(ground(1).slow)
 
 
-@pytest.mark.parametrize("snow", ["drifts", "drifts_wet", "drifts_bursts", "drifts_spells"])
+@pytest.mark.parametrize("snow", ["drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined"])
 def test_daily_snow_forcing_fields_and_omission_under_default(ground, snow):
     f = exchange.fetch().fields
     f["elevation"][:] = 400.0

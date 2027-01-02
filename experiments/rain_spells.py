@@ -78,7 +78,21 @@ def scores(months, arms):
     return abs(ranked[:, 1:] - ranked[:, :1]).mean(0)
 
 
-def main(folder):
+def transitions(months, arms):
+    """P(wet | wet) at consecutive month ends and inside complete months."""
+    last = None
+    counts = np.zeros((2, 1 + len(arms), 2))
+    for k, (_, p) in months.items():
+        wet = np.array([p, *(p.sum() * a.rain[k, :len(p)] for a in arms)]) >= 1
+        if k - 1 in months:
+            counts[0] += np.stack([last & wet[:, 0], last], axis=1)
+        counts[1, :, 0] += (wet[:, :-1] & wet[:, 1:]).sum(1)
+        counts[1, :, 1] += wet[:, :-1].sum(1)
+        last = wet[:, -1]
+    return counts
+
+
+def main(folder, joined=False):
     with open(ROOT / "checks/data/midas_split.csv") as stream:
         build = {
             r["src_id"].zfill(5): int(float(r["y"]) // 200000)
@@ -86,7 +100,15 @@ def main(folder):
             if r["part"] == "build"
         }
     runs = [draws(seed) for seed in range(3)]
-    errors, regions = [], []
+    if joined:
+        runs = [
+            [arms[-1], snow_days_weather(
+                12 * len(YEARS), seed, 36, persistence=SNOW_WET_PERSIST,
+                bursts=True, shape=1., joined=True,
+            )[0]]
+            for seed, arms in enumerate(runs)
+        ]
+    errors, regions, pairs = [], [], []
     for path in sorted((folder / "daily-rain").iterdir()):
         key = path.name[:5]
         if (
@@ -102,9 +124,21 @@ def main(folder):
         score = np.array([scores(months, arms) for arms in runs])
         errors.append(score)
         regions.append(build[key])
-        delta = score[:, -1] - score[:, 2]
+        if joined:
+            pairs.append([transitions(months, arms) for arms in runs])
+        delta = score[:, -1] - score[:, 1 if joined else 2]
         print(key, count, delta[:, 0].round(3), delta[:, 2].round(3))
     errors = np.array(errors)
+    if joined:
+        totals = np.sum(pairs, axis=0)
+        print("join, inside. observed, reset, joined", (totals[..., 0] / totals[..., 1]).round(5))
+        for region in sorted(set(regions)):
+            rest = np.sum(np.array(pairs)[np.array(regions) != region], axis=0)
+            rates = rest[:, 0, :, 0] / rest[:, 0, :, 1]
+            changes = np.abs(rates[:, 1:] - rates[:, :1])
+            print("omit", region, "change in absolute join error", np.diff(changes).ravel().round(5))
+        print("steady, reset, joined", errors.mean(0).round(5))
+        return
     print(
         "steady, wet, bursts, half, exponential quarter, exponential half",
         errors.mean(0).round(4),
@@ -122,4 +156,4 @@ if __name__ == "__main__":
             print("bursts" if i == 1 else "spells")
             stations(folder.parent.parent, draws=[run[i] for run in runs])
     else:
-        main(folder)
+        main(folder, "joined" in sys.argv[2:])
