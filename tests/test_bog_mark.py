@@ -122,3 +122,28 @@ def test_wet_route_needs_one_factor_and_spread():
     for arm in ("asymp:timed:all:wet2:wet4", "asymp:off:all:wet2"):
         with pytest.raises(ValueError, match="wetness factor"):
             bog_starts._parse(arm)
+
+
+def test_retreat_and_byplant_arm_validation():
+    import bog_starts
+
+    for arm in ("asymp:off:all:retreat0.5", "asymp:on:all:retreat1", "asymp:timed:all:retreat0.5:retreat1", "asymp:timed:all:retreat0.5:mretreat0.5"):
+        with pytest.raises(ValueError, match="retreat"):
+            bog_starts._parse(arm)
+    with pytest.raises(ValueError, match="byplant"):
+        bog_starts._parse("asymp:timed:all:byplant:raw37")
+    assert bog_starts._parse("asymp:timed:till6nc:byplant")[2] == "till6nc"
+
+
+def test_till6nc_disables_the_ratio_only_when_all_parts_are_unclogged():
+    import bog_starts
+
+    clog, _, clay, *_ = bog_starts._parse("asymp:timed:till6nc:byplant")
+    times, ratio = bog_starts._clogging(clog, clay, np.array([True, True]), 2)
+    np.testing.assert_array_equal(times, [0, 0, 0, 0])
+    assert ratio == 0
+
+    times, ratio = bog_starts._clogging(clog, clay, np.array([True, False]), 2)
+    years = bog_starts.peat.CLOG_ASYMP_YR
+    np.testing.assert_array_equal(times, [0, 0, years, years])
+    assert ratio == bog_starts.peat.CLOG_RATIO

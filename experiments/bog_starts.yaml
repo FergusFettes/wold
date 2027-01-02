@@ -662,8 +662,204 @@ dry_retreat:
     Omitting any other band leaves all changes positive. Only full retreat
     in seed 1 loses a base (one at place 11, scored as zero age).
   verdict: >
-    Reject both rates. Place 11 alone adds 3075 to 4625 years to its own
-    error. The small reduction in median lead does not improve placement.
+    Reject both rates. Place 11 adds 3,075 to 4,625 years to its own error,
+    while the largest single jump is +5,000 years at place 27 under full retreat
+    in seed 1 (also seen in wet_route; without place 27 full retreat still loses
+    about 605 years in seed 1). The small drop in median lead in seeds 0 and 2
+    (seed 1 stays at 726) does not improve placement.
     Annual means can hide long wet spells. Next compare the same timed
     control with retreat based on the fraction of months below the litter
     layer, using the same 180 squares and seeds. Keep test dates shut.
+
+monthly_retreat:
+  status: building
+  model_commit: 62f3811
+  question: >
+    Does counting monthly dryness instead of annual mean depth in dry_retreat
+    improve bog placement on the 27 build bases? Keep timed single arrival,
+    and set dry = fraction of months deeper than LITTER_M (0.3 m) in the
+    receiving fifth (spread_retreat_monthly=True), testing half and full
+    retreat rates (0.5 and 1.0) against the same timed control.
+  cheap_check: >
+    Synthetic two-part test (tests/test_peat_litter.py::test_monthly_retreat_uses_dry_month_fraction_and_validates)
+    with 6 wet months (0.0 m) and 6 dry months (0.4 m), annual mean 0.2 m <= 0.3 m:
+    annual retreat arrives in step 1 (0 dry years), monthly retreat at 0.5 arrives
+    in step 5 (net rate 0.25); water loss < 1e-7 mm.
+  inputs: >
+    Same integration sun PET, single slope, stored till, four weather years per
+    century and Mark 1 as dry_retreat. Input 82186b8e940f, open manifest
+    5ad4ea01b5fa. All 180 build squares, 51 dates at 27 bases in 14 places.
+    Seeds 0, 1, 2 in order. No held dates.
+  commands: |
+    export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    uv run python experiments/bog_starts.py grow IN.npz STORE mret.npz 2 0,1,2 asymp:timed:all:years4{,:mretreat0.5,:mretreat1} bases
+    uv run python experiments/bog_starts.py save IN.npz mret.npz mret.csv
+    uv run python experiments/bog_starts.py mark BUILD_ONLY.csv mret.csv
+  cost: 98 seconds on two CPUs. Water errors below 1e-7 throughout.
+  one_age_years: 2191
+  miss_years:
+    fixed: [2776, 2283, 2239]
+    half: [2796, 2435, 2379]
+    full: [2735, 2512, 2401]
+  paired_minus_fixed_before_rounding:
+    half: [20, 152, 140]
+    full: [-41, 229, 162]
+  middle_lead_years:
+    fixed: [381, 726, 1212]
+    half: [331, 726, 1161]
+    full: [331, 726, 1111]
+  random_deals_as_good_percent:
+    fixed: [23.19, 12.30, 4.70]
+    half: [25.60, 19.02, 7.68]
+    full: [22.89, 22.32, 8.06]
+  paired_place_errors_years:
+    order: [8, 9, 11, 13, 14, 15, 17, 19, 22, 25, 27, 31, 32, 34]
+    half:
+      - [375, -500, 800, 0, 0, -200, -400, 300, -100, 0, 0, 0, 0, 0]
+      - [400, 500, 1250, 0, 0, 0, -150, 0, -50, 0, 100, 78, 0, 0]
+      - [688, 0, 175, 1600, 0, 0, -100, -150, -250, 0, 0, 0, 0, 0]
+    full:
+      - [450, -1600, 1125, 0, 0, -300, -400, 250, -100, 0, 0, 0, 0, 0]
+      - [688, 800, 1625, 0, 0, 0, -150, 0, -50, 0, 200, 89, 0, 0]
+      - [650, 200, 475, 1600, 0, 0, -100, -200, -350, 0, 0, 0, 0, 0]
+  sensitivity: >
+    Drop each 300 km band of mean place northing from zero in turn.
+    Omitting 300 to 600 km (places 8, 9, 11, 13, 14, 15, 19, 25) gives
+    [-83.3, -3.7, -58.3] yr at half rate and [-83.3, +14.8, -75.0] yr at full
+    rate; omitting any other band leaves half-rate losses positive in all seeds
+    (+21 to +194 yr) and full-rate losses positive in seeds 1 and 2 (+175 to +283 yr).
+  verdict: >
+    Reject both rates. Monthly retreat increased absolute error at places 8
+    and 11 in every seed. At full rate the error also rose by 1,600 yr at
+    place 13 in seed 2 and fell by 300 yr at place 15 in seed 0. Places 32
+    and 34 showed no change at either rate. These place averages cannot tell
+    us which bases started locally. Keep test dates shut.
+
+by_plant_and_till_national:
+  status: building
+  model_commit: 62f3811
+  scout_job: 20270102T020557Z-66e7-bog9-bp-scout
+  job: 20270102T020938Z-1500-bog9-bp-nat
+  question: >
+    Published plant-specific bog litter (by_plant=True: 55% moss k=0.09/yr,
+    Q10=1.25; 45% vascular k=0.37/yr, Q10=2.1; Frolking et al. 2010 table 1 and
+    Mao et al. 2018) was kept in peat_early.yaml but never paired with clogging
+    and timed spread in bog_starts.py. Meanwhile giving glacial till Svartberget's
+    6.0 m/day drainage (notill clogging, or till6nc unclogged from till_side.yaml)
+    improved spatial precision and Scottish hills while dropping British cover
+    below the 15.2% floor. In a paired 2x2 factorial ({all, notill} x {plain, byplant})
+    plus till6nc:byplant across all 7,971 build squares, 150 build probes and
+    27 build bases (20 weather years per century, seeds 0, 1, 2): does combining
+    by_plant with 6 m/day till drainage cut Mark 1 place-by-place error and
+    recover British cover above 15.2% without breaking spatial leads or depth?
+  cheaper_checks:
+    local_180_sq_screen: >
+      180 build-base squares, 20 yr/century, seeds 0-2 locally: by_plant=True
+      cut Mark 1 error in every seed against asymp:timed:all (2,722, 2,954, 3,013 yr),
+      reaching 2,476, 2,470, 2,427 yr with notill:byplant and 2,552, 2,544, 2,523 yr
+      with till6nc:byplant, still above the 2,191 yr single age.
+    scout_80_sq: >
+      20270102T020557Z-66e7-bog9-bp-scout (8 workers, 186 s, 4,403 MB peak, seed 0,
+      80 map + 180 base + 48 probe squares, 267 active): water residual < 1e-7,
+      finite throughout; binned W1 fell from 857 yr (asymp:timed:all) to 714 yr
+      (notill:byplant) and 786 yr (till6nc:byplant); matched probe median rose from
+      0.80 m to 1.10 m (observed 0.57 m).
+  inputs: >
+    Integration sun PET, single slope, stored till, 20 weather years per century.
+    SHA256 prefixes: in.npz 82186b8e940f, open manifest 5ad4ea01b5fa, ways
+    ee010ae818fe, countries 93c1fb14536c, peat_map.npz 5d787fb1a5f3 (2022 Welsh
+    map, 1,360/7,971 = 17.06% mapped), bp_nat.npz 5bebaa03ff73. Part 1 build
+    squares, part 1 build probes, and the 27 build bases (51 dates, 14 places)
+    only. No held or sealed data opened.
+  commands: |
+    NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/bog_starts.py grow ~/data/wold/out/in.npz ~/data/wold/natural "$SWARM_JOB_SUMMARY/bp_nat.npz" 28 0,1,2 asymp:timed:all asymp:timed:notill asymp:timed:all:byplant asymp:timed:notill:byplant asymp:timed:till6nc:byplant
+    uv run python experiments/bog_starts.py score IN.npz STORE WAYS.npz COUNTRIES.geojson bp_nat.npz
+    uv run python experiments/bog_starts.py save IN.npz bp_nat.npz bp_nat.csv
+    uv run python experiments/bog_starts.py mark BUILD_ONLY.csv bp_nat.csv
+  Cost: "compute box, 28 workers, 2,381 s wall (39.7 min, grow 2,372 s), 21,952 MB peak, 3 paired seeds, 5 arms x 3,958 active squares of 8,191 union; scout 8 workers, 186 s, 4,403 MB peak; scoring 21 s locally"
+  seeds: [0, 1, 2]
+  one_age_years: 2191
+  mark1_miss_years:
+    asymp_timed_all: [2722, 2954, 3013]
+    asymp_timed_notill: [2553, 2716, 2811]
+    asymp_timed_all_byplant: [2335, 2775, 2699]
+    asymp_timed_notill_byplant: [2476, 2470, 2427]
+    asymp_timed_till6nc_byplant: [2552, 2544, 2523]
+  paired_minus_control_before_rounding:
+    asymp_timed_notill: [-169, -238, -202]
+    asymp_timed_all_byplant: [-387, -179, -314]
+    asymp_timed_notill_byplant: [-246, -484, -586]
+    asymp_timed_till6nc_byplant: [-170, -410, -490]
+  middle_lead_years:
+    asymp_timed_all: [-545, 96, -135]
+    asymp_timed_notill: [-430, -933, -886]
+    asymp_timed_all_byplant: [336, 726, 1117]
+    asymp_timed_notill_byplant: [-44, 301, 450]
+    asymp_timed_till6nc_byplant: [111, 467, 450]
+  random_deals_as_good_percent:
+    asymp_timed_all: [20.08, 25.19, 23.74]
+    asymp_timed_notill: [15.78, 17.63, 16.60]
+    asymp_timed_all_byplant: [13.64, 25.03, 25.10]
+    asymp_timed_notill_byplant: [14.95, 16.23, 15.31]
+    asymp_timed_till6nc_byplant: [15.72, 17.85, 16.45]
+  binned_W1_years:
+    asymp_timed_all: [857, 1000, 1357]
+    asymp_timed_notill: [929, 1143, 1429]
+    asymp_timed_all_byplant: [929, 929, 1214]
+    asymp_timed_notill_byplant: [714, 857, 929]
+    asymp_timed_till6nc_byplant: [786, 929, 1071]
+  paired_place_errors_years:
+    order: [8, 9, 11, 13, 14, 15, 17, 19, 22, 25, 27, 31, 32, 34]
+    asymp_timed_notill_byplant:
+      - [-1200, -1250, -1800, 200, 400, -1050, -150, 650, 900, -1350, 600, -490, 700, 400]
+      - [-1000, -950, -1075, 200, -1350, -950, -100, 750, -150, -1400, -1600, -244, 700, 400]
+      - [-873, -3332, -3225, 1450, -1500, -1400, 50, 1050, -350, -1400, 700, -374, 700, 300]
+    asymp_timed_till6nc_byplant:
+      - [-1200, -1250, -1800, 200, 400, -150, -150, 650, 900, -1500, 600, -179, 700, 400]
+      - [-1000, -950, -1075, 200, -1350, 0, -100, 750, -150, -1650, -1600, 89, 700, 400]
+      - [-873, -3332, -3225, 1450, -1500, -200, 50, 1050, -350, -1600, 700, -30, 700, 300]
+  sensitivity: >
+    Drop each 300 km band of mean place northing from zero in turn.
+    asymp:timed:notill stays strictly negative across all four omissions (-25 to -267 yr).
+    For both combined arms (notill:byplant and till6nc:byplant vs plain asymp:timed:all),
+    omitting 0-300, 600-900 or 900-1200 km keeps all three seeds strictly negative
+    (-229 to -803 yr), whereas omitting 300-600 km (8 places: 8, 9, 11, 13, 14, 15, 19, 25)
+    flips the combined-arm gain positive in seeds 0 and 2 (+327, -166, +171 yr for
+    notill:byplant; +379, -110, +228 yr for till6nc:byplant). Outside 300-600 km,
+    the largest error rises are at places 22 (+900 yr in seed 0), 27 (+600 yr in
+    seed 0, +700 yr in seed 2), 32 (+700 yr in every seed) and 34 (+300 to +400 yr);
+    even without places 32 and 34, seed 0 still worsens (+215 yr for notill:byplant,
+    +293 yr for till6nc:byplant).
+  depth_150_probes_m:  # 101/150 matched in every arm and seed; observed median there 0.57 m
+    asymp_timed_all: [0.80, 0.63, 0.80]
+    asymp_timed_notill: [0.80, 0.48, 0.80]
+    asymp_timed_all_byplant: [1.10, 1.10, 1.17]
+    asymp_timed_notill_byplant: [1.10, 1.10, 1.17]
+    asymp_timed_till6nc_byplant: [1.10, 1.10, 1.17]
+  map_7971:  # 17.06% mapped (1,360/7,971); Scotland 38.27% (1,044); E&W deep 134; cool >=20 deg mapped 13.7%
+    asymp_timed_all: "cover [16.924, 17.023, 17.059]% (MET); Scotland [41.543, 41.741, 41.943]%; wettest [+8.2, +8.2, +8.1] (MET); cool_drained [-1.4, -1.6, -1.8]; E&W deep [+7.2, +7.7, +7.7] (MET); cool >=20 deg [26.6, 26.2, 26.9]%; nat start med [8750, 8650, 8750] BP (14% <500y)"
+    asymp_timed_notill: "cover [13.951, 14.041, 14.147]% (FAILS <15.2%); Scotland [33.681, 33.862, 34.247]%; wettest [+10.8, +10.7, +10.5]; cool_drained [+1.0, +1.0, +1.0] (vs all [+0.7, +5.0], [+0.7, +5.0], [+0.6, +4.8]); E&W deep [+9.7, +10.5, +10.6]; cool >=20 deg [16.6, 16.7, 16.6]%; nat start med [5850, 5850, 5950] BP (4% <500y)"
+    asymp_timed_all_byplant: "cover [17.631, 17.766, 17.859]% (MET); Scotland [43.140, 43.358, 43.689]%; wettest [+7.5, +7.3, +6.9] (vs all [-1.4, 0.0], [-1.5, -0.1], [-1.5, -0.1]); cool_drained [-2.2, -2.3, -2.4]; E&W deep [+7.8, +7.8, +7.8]; cool >=20 deg [30.0, 30.5, 29.9]%; nat start med [9350, 9450, 9450] BP (25-27% <500y)"
+    asymp_timed_notill_byplant: "cover [14.777, 14.873, 15.061]% (0.14-0.42 pts under 15.2% floor); Scotland [35.650, 35.857, 36.373]%; wettest [+9.8, +9.7, +9.4]; cool_drained [+0.2, -0.2, -0.4] (vs all [+0.4, +3.7], [+0.5, +3.6], [+0.4, +3.4]); E&W deep [+8.8, +8.6, +8.8]; cool >=20 deg [20.3, 20.6, 20.6]%; nat start med [6250, 6350, 6350] BP (6% <500y)"
+    asymp_timed_till6nc_byplant: "cover [15.559, 15.583, 15.786]% (MET, clears 15.2% floor in all 3 seeds); Scotland [37.521, 37.515, 38.111]% (vs 38.27% mapped); wettest [+9.5, +9.6, +9.6] (MET); cool_drained [-0.5, -0.6, -0.6]; E&W deep [+8.9, +8.9, +8.9] (MET; England deep +14.6 to +14.8); cool >=20 deg [20.7, 21.1, 21.0]%; nat start med [8150, 8150, 8250] BP (13-14% <500y)"
+  verdict: >
+    Lower mean miss in every seed, resting on the 300-600 km band, but Mark 1
+    still fails to beat the 2,191-year single age so #9 stays open and the 20
+    test bases stay shut.
+    Adding Frolking/Mao plant-specific litter (by_plant=True) and Svartberget
+    6 m/day till drainage cuts Mark 1 mean miss in every seed: notill:byplant
+    drops miss by 246, 484 and 586 yr to 2,476, 2,470 and 2,427 yr (luck 15.0
+    to 16.2%, lead -44 to +450 yr, binned W1 714 to 929 yr; 7 places improved
+    and 7 worsened in seed 0), while till6nc:byplant drops miss by 170, 410 and
+    490 yr to 2,552, 2,544 and 2,523 yr and is the first 6 m/day till rule to
+    clear the 15.2% British cover floor in all three seeds (15.56 to 15.79%,
+    Scotland 37.5 to 38.1% vs 38.27% mapped, wettest +9.5 to +9.6, cool_drained
+    -0.5 to -0.6).
+    Plant-specific litter deepens matched hill probes from 0.63-0.80 m to
+    1.10-1.17 m against 0.57 m observed. No arm beats the single age (2,191 yr).
+    Place 27 starts 7,054 to 8,604 yr late. Places 13, 32 and 34 start 1,900
+    to 5,860 yr early. The 0.10 m bog-floor switch might delay place 27,
+    and moss litter on bare soil might bring the other starts forward.
+    This comparison isolates neither effect. Release defaults stay pinned.
+    Next, vary a continuous water-holding transition below 0.10 m and non-moss
+    mineral litter separately and together. Check Mark 2 on payne2016/build.csv.
