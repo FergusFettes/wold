@@ -2,8 +2,9 @@ status: building
 question: Can a second reading at the same well narrow the day-35 head range at 75 m when the rain's share changes?
 code: c09e53f
 run: |
-  OPENBLAS_NUM_THREADS=1 uv run python experiments/groundwater/inverse/storm_check.py
-  OPENBLAS_NUM_THREADS=1 uv run python experiments/groundwater/inverse/storm.py
+  export OPENBLAS_NUM_THREADS=1
+  uv run python experiments/groundwater/inverse/storm_check.py
+  uv run python experiments/groundwater/inverse/storm.py
 inputs: >
   Made up throughout. Seeds 951, 952, 953 each give 40 continuous layers,
   40 with one gap and 40 dipping 1 m over 100 m with two 8 m gaps.
