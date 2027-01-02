@@ -1,0 +1,41 @@
+status: building
+code: wold 2d4442d with accompanying monthly change, weald a926eb3
+question: Can the average year keep the same evaporation at zero when warming uses FAO-56?
+comparison: >
+  Palimpsest 7c98329 models/ground.py reads pet from the tile and calls
+  Thornthwaite for a nonzero change. Its models/engine.py uses those
+  monthly fields directly for average weather. The zero to preserve for
+  FAO-56 is pet_sun, which differs from that old control.
+run: PYTHONPATH=tests uv run --with-editable WEALD python -m pytest -p conftest -qs experiments/monthly_warming.py
+inputs: >
+  Made-up store from tests/conftest.py, 132 cells with at least half land.
+  Deterministic, no seeds. Repeated average year in weald's ForClim bucket,
+  150 mm/m times depth by class, shortage weighted by site fraction then
+  averaged over cells. Monthly relative humidity fixed. Rain factors
+  0.8, 1 and 1.2 are scenarios. No annual departures.
+control: >
+  Plain pet gives 623.199 mm/year and 0.1795 points of shortage.
+  With pet_sun these are 646.643 and 0.1693. At zero and unchanged rain
+  all three monthly fields equal the sun control exactly after checking
+  recomputed demand against the stored values within storage precision.
+changes: |
+  From zero with unchanged rain on pet_sun. Annual demand in mm and
+  percentage point change in shortage for each rain factor.
+  degrees  demand    0.8       1      1.2
+     0       0.000   0.255   0.000   -0.169
+     1      24.804   1.567   0.022   -0.142
+     2      49.974   4.163   0.061   -0.137
+     4     101.366   9.132   0.354   -0.044
+limits: >
+  This checks the average-year inputs, bucket and drought lines. No palimpsest
+  session, stand growth or observed response. The humidity comparison
+  in warmer.yaml concerns demand in its three assumed climates only.
+  For the real box requested in FergusFettes/swarm#69 run
+  uv run --with-editable WEALD python experiments/monthly_warming.py STORE WEST SOUTH EAST NORTH.
+tree_lines: >
+  Palimpsest build.py selects runs for its mapped Trees call. At the
+  hard end, plain pet with runs gives oak, beech and pine penalties of
+  0.181, 0.336 and 0.217 points. With pet_sun and sun these are 0.208,
+  0.454 and 0.251. At +4 and 0.8 rain the latter rise by 11.233, 24.305
+  and 13.516 points. These are the clipped slope times shortage in each
+  class before averaging. They describe the drought line alone.

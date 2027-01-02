@@ -50,7 +50,15 @@ from .rivers import P as RIVER_PARAMS
 from .settings import code, mark
 from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
-from .sources.climate import EVAPORATION, USUAL, asked_by, penman_monteith, steam
+from .sources.climate import (
+    EVAPORATION,
+    USUAL,
+    _heights,
+    asked_by,
+    penman_monteith,
+    steam,
+    sun_drivers,
+)
 from .sources.ground import (
     BEDROCK,
     DEPTH_CLASS,
@@ -61,7 +69,7 @@ from .sources.ground import (
     bare_chalk,
 )
 from .sources.records import haduk_years
-from .store import fetch, is_remote, load_manifest
+from .store import Tile, fetch, is_remote, load_manifest
 
 CELL_M = 1000
 LEVEL_YEARS = 10  # the trees meet the mean water level of this many years
@@ -280,6 +288,8 @@ class MapGround:
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares, "gley_ranks": gley_ranks}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
+        if isinstance(weather, _AverageYear) and weather.store_mark != mark(m):
+            raise ValueError("average weather was made for another store")
         if m["res"] != CELL_M:
             raise ValueError(f"the store's cells are {m['res']} m, not {CELL_M}")
         by = (evaporation or USUAL) if weather is None else getattr(weather, "evaporation", None)
@@ -911,6 +921,28 @@ def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.nd
 
 
 @dataclass(frozen=True)
+class _AverageYear:
+    fields: dict[str, np.ndarray]
+    store_mark: str
+    origin: tuple[int, int]
+    degrees: float
+    rain: float
+    humidity: str
+    evaporation = "sun"
+
+    def settings(self) -> dict:
+        return {"degrees": self.degrees, "rain": self.rain, "humidity": self.humidity,
+                "evaporation": self.evaporation, "average": mark([self.store_mark, self.origin, self.fields])}
+
+    def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
+        i, j = rows - self.origin[0], columns - self.origin[1]
+        height, width = self.fields["tas"].shape[:2]
+        if ((i < 0) | (i >= height) | (j < 0) | (j >= width)).any():
+            raise ValueError("requested cells outside the average weather tile")
+        return {k: v[i, j] for k, v in self.fields.items()}
+
+
+@dataclass(frozen=True)
 class Warmed:
     """Weather for MapGround. Read monthly drivers at (year, rows, columns) and
     raise mean, minimum and maximum temperatures together by degrees Celsius.
@@ -925,8 +957,45 @@ class Warmed:
     evaporation = "sun"
 
     def __post_init__(self):
-        if self.humidity not in ("relative", "vapour_pressure") or not np.isfinite(self.degrees):
+        self._check(self.degrees, self.humidity)
+
+    @staticmethod
+    def _check(degrees, humidity):
+        if humidity not in ("relative", "vapour_pressure") or not np.isfinite(degrees):
             raise ValueError("give finite degrees and humidity 'relative' or 'vapour_pressure'")
+
+    @classmethod
+    def average(cls, tile: Tile, raw: Raw, degrees: float, *, rain: float = 1.0, humidity: str = "relative") -> _AverageYear:
+        """Repeat the checked monthly climate for MapGround on this tile or a smaller window."""
+        if tile.grid.res != CELL_M:
+            raise ValueError("average weather needs a 1 km tile")
+        bounds = tuple(tile.manifest["bounds"])
+        origin = round((bounds[3] - tile.grid.ymax) / CELL_M), round((tile.grid.xmin - bounds[0]) / CELL_M)
+        fields = cls.monthly(tile, raw, degrees, rain=rain, humidity=humidity)
+        return _AverageYear(fields, mark(tile.manifest), origin, degrees, rain, humidity)
+
+    @classmethod
+    def monthly(cls, tile: Tile, raw: Raw, degrees: float, *, rain: float = 1.0, humidity: str = "relative") -> dict[str, np.ndarray]:
+        """Average-year tas, pr and pet for a British tile, in store shape.
+        Check the original FAO-56 calculation before changing the climate.
+        Keep the store's temperature and rain sources, including gap fills.
+        """
+        cls._check(degrees, humidity)
+        if not np.isfinite(rain) or rain < 0:
+            raise ValueError("give a finite, non-negative rain multiplier")
+        f = asked_by(tile.fields, "sun")
+        land = f["land_fraction"] > 0
+        high = np.nan_to_num(f["elevation"].astype(float))
+        v = sun_drivers(raw, tile.grid, high)
+        control = penman_monteith(**v)
+        missing = land & ~np.isfinite(control).all(-1)
+        if missing.any():
+            v = sun_drivers(raw, tile.grid, high, _heights(raw), missing)
+            control = penman_monteith(**v)
+        if not np.isfinite(control[land]).all() or not np.allclose(control[land], f["pet"][land], rtol=1e-6, atol=1e-6):
+            raise ValueError("monthly drivers do not reproduce the store's pet_sun on land")
+        pet = cls._demand(degrees, humidity, **v) if degrees else f["pet"]
+        return {"tas": f["tas"].astype(float) + degrees, "pr": f["pr"].astype(float) * rain, "pet": pet.astype(float)}
 
     def settings(self) -> dict:
         source = self.drivers
@@ -935,13 +1004,16 @@ class Warmed:
 
     def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
         v = self.drivers(year, rows, columns)
-        before = np.asarray(v["tas"], float)
-        after = before + self.degrees
-        damp = v["damp"]
-        if self.humidity == "relative":
-            damp = damp * (steam(after) / steam(before))
-        pet = penman_monteith(after, v["dtr"], v["sun"], damp, v["wind"], v["lat"], v["elevation"])
-        return {"tas": after, "pr": v["pr"], "pet": pet}
+        tas = np.asarray(v["tas"], float)
+        pet = self._demand(self.degrees, self.humidity, tas, v["dtr"], v["sun"], v["damp"], v["wind"], v["lat"], v["elevation"])
+        return {"tas": tas + self.degrees, "pr": v["pr"], "pet": pet}
+
+    @staticmethod
+    def _demand(degrees, humidity, tas, dtr, sun, damp, wind, lat_deg, elevation):
+        after = tas + degrees
+        if humidity == "relative":
+            damp = damp * (steam(after) / steam(tas))
+        return penman_monteith(after, dtr, sun, damp, wind, lat_deg, elevation)
 
 
 class Dealt:

@@ -226,7 +226,7 @@ def test_a_run_kept_from_before_goes_on_by_warmth(lit):
 
 
 @pytest.mark.parametrize("degrees", [0, 1, 2, 4])
-def test_warmed_weather_reaches_water_and_trees(lit, degrees):
+def test_warmed_weather_sets_ground_forcing_and_pet_form(lit, degrees):
     def drivers(year, rows, columns):
         month = np.ones((len(rows), 12))
         return dict(tas=10 * month, pr=50 * month, sun=5 * month, wind=3 * month,
@@ -249,3 +249,56 @@ def test_warmed_weather_reaches_water_and_trees(lit, degrees):
         np.testing.assert_array_equal(other, pet)
     with pytest.raises(ValueError, match="humidity"):
         exchange.Warmed(drivers, degrees, "unknown")
+
+
+def test_average_year_replays_the_sun_store(store, old_store):
+    tile = fetch(BOX.bounds, "open", store[0])
+    f = tile.fields
+    land = f["land_fraction"] > 0
+    raw = store[2]
+    monthly = exchange.Warmed.monthly
+    control = monthly(tile, raw, 0)
+    for k in ("tas", "pr", "pet"):
+        np.testing.assert_array_equal(control[k], f["pet_sun" if k == "pet" else k])
+    for degrees in (0, 1, 2, 4):
+        for rain in (0.8, 1, 1.2):
+            out = monthly(tile, raw, degrees, rain=rain)
+            np.testing.assert_array_equal(out["tas"], control["tas"] + degrees)
+            np.testing.assert_array_equal(out["pr"], control["pr"] * rain)
+            if rain == 0.8:
+                demand = out["pet"]
+            np.testing.assert_array_equal(out["pet"], demand)
+        if degrees:
+            assert demand[land].sum() > control["pet"][land].sum()
+    with pytest.raises(ValueError, match="rain"):
+        monthly(tile, raw, 0, rain=-1)
+    with pytest.raises(ValueError, match="no evaporation"):
+        monthly(fetch(BOX.bounds, "open", old_store), raw, 2)
+    f["pet_sun"][land] += 1
+    with pytest.raises(ValueError, match="reproduce"):
+        monthly(tile, raw, 2)
+
+
+def test_average_weather_replays_ground_and_checks_the_window(store, old_store):
+    root, _, raw = store[:3]
+    west, south, east, north = BOX.bounds
+    bounds = west + 1000, south, east, north - 1000
+    tile = fetch(bounds, "open", root)
+    average = exchange.Warmed.average
+    control = average(tile, raw, 0)
+    with pytest.raises(ValueError, match="another store"):
+        exchange.MapGround(old_store, bounds, weather=control, shore=False)
+    plain = exchange.MapGround(root, bounds, block=2, shore=False)
+    ground = exchange.MapGround(root, bounds, block=2, weather=control, shore=False)
+    assert ground.pet_form == "sun"
+    expected = plain.forcing(range(2))
+    got = ground.forcing(range(2))
+    for k in ("pr", "pet", "tas", "water_depth", "aet_pet_tm"):
+        np.testing.assert_array_equal(got[k], expected[k])
+    with pytest.raises(ValueError, match="outside"):
+        control(0, np.array([0]), np.array([0]))
+    saved = ground.settings()
+    exchange.MapGround.again(saved, weather=average(tile, raw, 0))
+    for scenario in (average(tile, raw, 2), average(tile, raw, 0, rain=0.8)):
+        with pytest.raises(ValueError, match="weather"):
+            exchange.MapGround.again(saved, weather=scenario)

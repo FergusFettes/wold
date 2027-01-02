@@ -252,7 +252,7 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
-| rules | 19 | 25 | 43 | 52 | 1 |
+| rules | 19 | 25 | 43 | 53 | 1 |
 | constants | 49 | 34 | 5 | 50 | 0 |
 | tables | 32 | 39 | 20 | 144 | 6 |
 
@@ -261,12 +261,12 @@ One number has been corrected since: the rate at which water passes down through
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 198 | 106 | 54 % |
-| 5, water | 167 | 70 | 42 % |
+| 5, water | 168 | 71 | 42 % |
 | 6, weather and storms | 31 | 12 | 39 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 19 | 14 | 74 % |
-| all | 519 | 246 | 47 % |
+| all | 520 | 247 | 48 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1768,7 +1768,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **potential evaporation from the daily range** (published; read: source). `PET = 0.0023 (T + 17.8) sqrt(Tmax - Tmin) 0.408 Ra` *Source:* Hargreaves and Samani 1985; FAO-56 eqs. 21-25, 52. an option; eq. 52 is read in FAO-56. Hargreaves and Samani eq. 4 prints 0.00023, ten times less than FAO-56 gives.
 
-**warming at fixed relative humidity** (prior; read: none). `ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed` Scenario assumption at monthly mean temperature. Keep daily range, wind, sunshine and rain fixed. Use FAO-56 for both scenarios..
+**warming at fixed relative humidity** (prior; read: none). `ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed` Scenario assumption at monthly mean temperature. Keep daily range, wind and sunshine fixed. Rain stays fixed unless scaled separately for an average year. Use FAO-56 for both scenarios..
 
 **potential evaporation from sun, damp and wind** (published; read: source). `PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month` *Source:* Allen et al. 1998, FAO Irrigation and Drainage Paper 56, eqs. 6 to 8, 11 to 13, 35, 37 to 40, 43 and 47. used for the national river lines (evaporation from sun, damp and wind); an option elsewhere. The paper's page shows its equations as pictures, so the numbers are checked by its worked example 17, which the code repeats. The share of clear sky is held over 0.3, for months with hardly any sun.
 
@@ -1840,7 +1840,9 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **winter rain held up by the subsoil** (prior; read: none). `share held = 1 - (1 - a)(1 - b): a the part of the conductivities measured in the subsoil that are under the spare rain of December to March, b the same for the drift below it, or the rock where no drift is mapped; each taken as log-normal` an option, off: a map of what holds rain up, not of wet winters. Checked, not fitted, on 2,531 building pits of the National Soil Inventory, England and Wales: ranks the gleyed at 0.650, where 0.5 is luck, and holds water on 0.25 of the ground at pits of which 0.42 are gleyed. It passes its mark on where and fails its mark on how much (experiments/winter_held.yaml).
 
-**water held on a layer in hill soil** (measured; read: source). `share of the ground over a layer leaking under l mm a day = the normal curve of (log l - log middle - PERCH_SLOPE x tangent of slope) / PERCH_SPREAD, told at the leaks of PERCH_LEAKS; the layer at PERCH_DEPTH_M, and the water over it the engine's own` *Source:* the soil map of Scotland at 1:250,000; pits and borings over 200 m (experiments/hill_held.yaml). an option, off. Bare chalk gets no layer (experiments/perched_chalk.yaml). Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share's and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so no other is read. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year's spare rain as printed, which reads low and is nearer 1.5, putting the map's half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland's cannot judge it, being drawn in part from the same soils.
+**water held on a layer in hill soil** (measured; read: source). `share of the ground over a layer leaking under l mm a day = the normal curve of (log l - log middle - PERCH_SLOPE x tangent of slope) / PERCH_SPREAD, told at the leaks of PERCH_LEAKS; the layer at PERCH_DEPTH_M, and the water over it the engine's own` *Source:* the soil map of Scotland at 1:250,000; pits and borings over 200 m (experiments/hill_held.yaml). an option, off. Bare chalk gets no layer (experiments/perched_chalk.yaml). Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share's and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so the slope fit reads no other ground. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year's spare rain as printed, which reads low and is nearer 1.5, putting the map's half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland's cannot judge it, being drawn in part from the same soils.
+
+**median leak by ground** (prior; read: none). `multiply the median leak before the slope adjustment by 0.5 on till, 2 on bare limestone and mudstone, 1 elsewhere` *Source:* experiments/perched_ground.yaml. An option for hill soil. A winter hydraulic gradient of 0.5 on one till suggested the scale of the contrast (experiments/winter_held.yaml). The reciprocal on bare rock is a guess. The building pits informed the choice of ground types (experiments/perched_ground.yaml).
 
 **likely gleyed ground** (prior; read: none). `rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain's mineral ground; wet from the cut up` optional gley_rule="likely" in engine.site (Places.gleyed, default "none") and MapGround (storm anchorage gleyed share, default "mapped"), computed from the store's part_slope with cell mean slope fallback where all parts are missing; changes no water in wold. Short of its own mark on how much is wet, and Scotland's level is not known. On development soil pits (n=2,496) it reaches rank score 0.675 (recall 0.527, specificity 0.736 at share >= 0.5), on 54,547 development auger borings weighted rank score 0.664 (group 7 recall 0.525, group 8 recall 0.570, specificity 0.723), and on 68 public CC-BY WoSIS development profiles lifts Check 4.1 gleyed recall from 0.000 to 0.500 while lowering deep recall from 0.951 to 0.634; raw Brier scores stay above constant base rates because deterministic thresholding per fifth is overconfident at 0 and 1 (experiments/gley_panel.yaml).
 

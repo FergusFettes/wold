@@ -310,6 +310,7 @@ waits:
   experiments/leak_spread.*: the same, by perched.py
   experiments/winter_held.*: the same
   experiments/perched_chalk.*: the same
+  experiments/perched_ground.*: works on build soil pit rankings and imports perched_chalk, outside the public copy
   experiments/plain_gate.*: the same
   experiments/plain_river.*: the same, by plain_gate.py
   experiments/plain_mound.*: the same, by plain_gate.py
