@@ -132,6 +132,11 @@ def main(folder, joined=False):
     if joined:
         totals = np.sum(pairs, axis=0)
         print("join, inside. observed, reset, joined", (totals[..., 0] / totals[..., 1]).round(5))
+        for region in sorted(set(regions)):
+            rest = np.sum(np.array(pairs)[np.array(regions) != region], axis=0)
+            rates = rest[:, 0, :, 0] / rest[:, 0, :, 1]
+            changes = np.abs(rates[:, 1:] - rates[:, :1])
+            print("omit", region, "change in absolute join error", np.diff(changes).ravel().round(5))
         print("steady, reset, joined", errors.mean(0).round(5))
         return
     print(
