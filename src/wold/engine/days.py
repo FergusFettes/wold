@@ -52,12 +52,12 @@ def wet_level(pr: np.ndarray, days: np.ndarray) -> np.ndarray:
 
 
 @nb.njit(cache=True)
-def shares(wet, level, n, out):
+def shares(wet, level, n, out, power=WET_POWER):
     """Each of a month's `n` days' share of its rain, into `out`. Where no day is over the level, the wettest has it all."""
     total, best = 0.0, 0
     for d in range(n):
         over = wet[d] + level
-        out[d] = over**WET_POWER if over > 0 else 0.0
+        out[d] = over**power if over > 0 else 0.0
         total += out[d]
         if wet[d] > wet[best]:
             best = d

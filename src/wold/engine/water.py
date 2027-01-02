@@ -14,7 +14,7 @@ import numpy as np
 from .days import all_shares, shares, wet_level, wetness
 from .params import DAYS, VALUE
 
-_COMPILED_WITH = "5431a7d3a26a"  # scripts/compiled_with.py
+_COMPILED_WITH = "35d18e6e406c"  # scripts/compiled_with.py
 
 CW, T_SNOW, T_RAIN, DAY_SPREAD = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t", "day_spread"))
 EASY = VALUE["easy_share"]

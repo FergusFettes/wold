@@ -235,7 +235,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, hidden=False, drift_m
                         len(t), seed, persistence=w.SNOW_WET_PERSIST
                     )
                 else:
-                    weather = draws[seed]
+                    weather = draws(key, seed) if callable(draws) else draws[seed]
                 seen = 7 * np.mean(
                     [
                         weather.days[k] * np.mean(np.array(have[k]) >= 1)
@@ -270,6 +270,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, hidden=False, drift_m
                     print("station change in days and cm", key, seed, np.diff(pair, axis=0).round(3))
     for label, rows in results.items():
         print(label, len(rows), np.round(np.median(rows, axis=0), 2))
+    return results
 
 
 if __name__ == "__main__":

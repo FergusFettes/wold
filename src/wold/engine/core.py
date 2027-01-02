@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "9263d945eff7"  # scripts/compiled_with.py
+_COMPILED_WITH = "534985a62e4a"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")

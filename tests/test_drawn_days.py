@@ -1,11 +1,14 @@
 """Days drawn within known months (engine/days.py), on made-up weather."""
 
+from datetime import date, timedelta
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 import wold
 from wold.engine import Engine, Places, water
-from wold.engine.days import wet_level
+from wold.engine.days import shares, wet_level
 
 
 def test_every_month_keeps_its_rain_and_its_warmth():
@@ -76,3 +79,22 @@ def test_snow_in_the_engine_falls_on_the_same_days_as_the_public_function_draws(
 
 def test_no_rain_is_no_wet_day():
     assert wet_level(np.array([0.0]), np.array([31]))[0] == -np.inf
+
+
+def test_a_month_with_no_day_over_the_level_rains_on_its_wettest():
+    out = np.zeros(4)
+    shares(np.array([-1.0, 0.5, 0.2, 9.0]), -2.0, 3, out)
+    assert out.tolist() == [0, 1, 0, 0]
+
+
+def test_a_month_without_rain_is_scored_and_lends_nothing(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "experiments"))
+    import drawn_days as script
+
+    days = [date(1971, 1, 1) + timedelta(i) for i in range(90)]  # January to March
+    fell = {d: 0.0 if d.month == 2 else 2.0 for d in days}
+    months = script.whole_months(fell, {}, 3)
+    assert list(months) == [0, 1, 2] and months[1][0].sum() == 0
+    assert script.longest(np.r_[months[0][0], months[1][0]] < 1) == 28
+    lend = script.borrowed({"a": (0, months), "b": (0, {k + 12: v for k, v in months.items()})}, 0)
+    np.testing.assert_allclose(lend("a", 0, months[0][0]).sum(), 62)

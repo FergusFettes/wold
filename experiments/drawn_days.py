@@ -11,7 +11,10 @@ import csv
 import json
 import sys
 import urllib.request
+from contextlib import redirect_stdout
 from datetime import date, timedelta
+from functools import cache
+from io import StringIO
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +29,7 @@ MONTHS, START = 12 * len(YEARS), 36  # 1971 is the year before a leap year, as m
 LEAST_MONTHS, LEAST_PAIRS = 60, 20
 NAMES = ("longest wet run, days", "longest dry run, days", "wettest day, mm", "wet days", "wettest 5 days, mm")
 COSMOS = "https://cosmos-api.ceh.ac.uk/collections/1D/locations"
+OLD_TIE = 0.25  # the tie of wetness to warmth, all year, that makes a wet day likelier for each degree by as much as the older rule does
 # Left unread: shut for something else, or in Ireland.
 NOT_READ = {"PLYNL", "MOORH", "WYTH1", "TADHM", "HILLB", "FIVET", "GLENW"}
 
@@ -39,7 +43,7 @@ def whole_months(rainy: dict, warm: dict, least: int) -> dict:
         if all(d in rainy for d in want):
             p = np.array([rainy[d] for d in want])
             t = np.array([warm.get(d, np.nan) for d in want])
-            if np.isfinite(p).all() and (p >= 0).all() and p.sum() > 0:
+            if np.isfinite(p).all() and (p >= 0).all():
                 out[k] = p, t if np.isfinite(t).all() else np.full(len(t), np.nan)
     return out if len(out) >= least else {}
 
@@ -105,8 +109,8 @@ def by_rule(rule, seed):
 
 
 def borrowed(stations, seed):
-    """The plain rival: real days of an open hill station's month of the same name, one of the ten nearest in rain, scaled. Never from the same station or the same year."""
-    pool = [[(p.sum(), key, k // 12, p) for key, (_, months) in stations.items() for k, (p, _) in months.items() if k % 12 == m] for m in range(12)]
+    """The plain rival: real days of an open hill station's month of the same name, one of the ten nearest in rain, scaled. Never from the same station or the same year, nor a month with no rain to scale."""
+    pool = [[(p.sum(), key, k // 12, p) for key, (_, months) in stations.items() for k, (p, _) in months.items() if k % 12 == m and p.any()] for m in range(12)]
     totals = [np.array([q[0] for q in v]) for v in pool]
     rng = np.random.default_rng([seed, 2])
 
@@ -128,7 +132,7 @@ def score(stations: dict, donors: dict) -> None:
     names = [a[:2] for a in arms] + [("borrowed", s) for s in SEEDS] + [("floor", s) for s in SEEDS]
     first = [i for i, n in enumerate(names) if n[0] == "drifts_drawn"]
     errors, leans, regions, cold, pairs = [], [], [], [], 0
-    thaw = hidden_days(MONTHS, 0, START)[0].noise
+    warmths = [hidden_days(MONTHS, s, START)[0].noise for s in SEEDS]
     for key, (region, months) in stations.items():
         laid = {k: [p, *(f(k, p) for _, _, f in arms), *(f(key, k, p) for f in lent)] for k, (p, _) in months.items()}
         for x in laid.values():
@@ -148,9 +152,10 @@ def score(stations: dict, donors: dict) -> None:
         frost = [k for k in both if k % 12 in (0, 1, 2, 11) and np.isfinite(months[k][1]).all() and np.isfinite(months[k - 1][1]).all()]
         if len(frost) >= LEAST_PAIRS:
             t = {k: months[k][1] for k in {*frost, *(k - 1 for k in frost)}}
-            made = {k: (v, v.mean() + DAY_SPREAD * thaw[k, :len(v)], np.full(len(v), v.mean())) for k, v in t.items()}
-            runs = np.sort([[longest(np.r_[a, b] < 0) for a, b in zip(made[k - 1], made[k], strict=True)] for k in frost], 0)
-            cold.append([*abs(runs[:, 1:] - runs[:, :1]).mean(0), (runs[:, 1] - runs[:, 0]).mean()])
+            made = {k: (v, np.full(len(v), v.mean()), *(v.mean() + DAY_SPREAD * z[k, :len(v)] for z in warmths)) for k, v in t.items()}
+            runs = np.array([[longest(np.r_[a, b] < 0) for a, b in zip(made[k - 1], made[k], strict=True)] for k in frost], float)
+            ranks = np.sort(runs, 0)
+            cold.append([abs(ranks[:, 1:] - ranks[:, :1]).mean(0), (runs[:, 1:] - runs[:, :1]).mean(0)])
     errors, leans, regions = np.array(errors), np.array(leans), np.array(regions)
     print(f"{len(errors)} stations, {pairs} pairs of months. {', '.join(NAMES)}")
     for i, (name, seed) in enumerate(names):
@@ -161,7 +166,9 @@ def score(stations: dict, donors: dict) -> None:
         kept = np.array([less[regions != r].mean(0) for r in sorted(set(regions))])
         print(f"  drawn less {rival}: {less.mean(0).round(2)}, leaving out each region {kept.min(0).round(2)} to {kept.max(0).round(2)}, nearer at {(less < 0).mean(0).round(2)} of stations")
     if cold:
-        print(f"  longest run under 0 degC, December to March, {len(cold)} stations: miss of drawn days, of the month's mean, lean of drawn {np.mean(cold, 0).round(2)}")
+        miss, lean = np.mean(cold, 0)
+        print(f"  longest run under 0 degC, December to March, {len(cold)} stations: the month's mean misses by {miss[0]:.2f}")
+        print(f"    drawn days, seed by seed, miss {miss[1:].round(2)}, leans {lean[1:].round(2)}; mean of seeds {miss[1:].mean():.2f} and {lean[1:].mean():.2f}")
     warm_and_wet(stations)
 
 
@@ -185,47 +192,151 @@ def warm_and_wet(stations: dict) -> None:
             print(f"  chance of a wet day for each degree, January on, {name}: {(top[i] / under[i]).round(3)}; snow that falls over that seen {(snow[i, :1 if not i else 3] / snow[0, 0]).round(3)}")
 
 
-def fit(stations: dict) -> None:
-    """Every other station, seeds 0 and 1: the sum of the five misses, each over a size of its own, by Nelder and Mead's search."""
-    from scipy.optimize import minimize
-
-    some, size = list(stations.values())[::2], np.array([1, 1, 4, 2, 6]) * 5
-    names = ("WET_MEMORY", "WET_SETTLED", "WET_POWER", "WET_DAYS")
-
-    def miss(x):
-        fast, slow, settled, power, a, b = x
-        if not (0 <= fast < slow < 0.97 and 0 <= settled <= 1 and 0.8 < power < 4 and a > 0.1 and 0.3 < b < 1.1):
-            return 9.0
-        for name, v in zip(names, ((fast, slow), settled, power, (a, b)), strict=True):
-            setattr(days, name, v)
-        hidden, out = [hidden_days(MONTHS, s, START)[0].rain for s in (0, 1)], []
-        for _, months in some:
-            laid = {}
-            for k, (p, _) in months.items():
-                over = [np.maximum(h[k, :len(p)] + days.wet_level(p.sum(), len(p)), 0) ** power for h in hidden]
-                laid[k] = [p, *(p.sum() * v / v.sum() if v.any() else even(k, p) for v in over)]
+def size_of_miss(stations: list, x, seeds) -> float:
+    """The five misses of numbers `x`, each over a size of its own, summed. Days are laid by the engine's own `shares`."""
+    fast, slow, settled, power, a, b = x
+    kept = {n: getattr(days, n) for n in ("WET_MEMORY", "WET_SETTLED", "WET_DAYS")}
+    days.WET_MEMORY, days.WET_SETTLED, days.WET_DAYS = (fast, slow), settled, (a, b)
+    try:
+        hidden, out = [hidden_days(MONTHS, s, START)[0].rain for s in seeds], []
+        for _, months in stations:
+            laid = {k: [p, *(np.zeros(len(p)) for _ in seeds)] for k, (p, _) in months.items()}
+            for k, (p, *made) in laid.items():
+                level = float(days.wet_level(p.sum(), len(p)))
+                for h, v in zip(hidden, made, strict=True):
+                    days.shares(h[k], level, len(p), v, power)
+                    v *= p.sum()
             got = np.sort([[measures(np.r_[a, b]) for a, b in zip(laid[k - 1], laid[k], strict=True)] for k in laid if k - 1 in laid], 0)
             if len(got) >= LEAST_PAIRS:
                 out.append(abs(got[:, 1:] - got[:, :1]).mean((0, 1)))
-        return (np.mean(out, 0) / size).sum()
+    finally:
+        for n, v in kept.items():
+            setattr(days, n, v)
+    return (np.mean(out, 0) / (np.array([1, 1, 4, 2, 6]) * 5)).sum()
+
+
+def fit(stations: dict) -> None:
+    """Every other station, seeds 0 and 1, by Nelder and Mead's search. Then the numbers found and those in the engine, on both halves, seed by seed."""
+    from scipy.optimize import minimize
+
+    used, rest = list(stations.values())[::2], list(stations.values())[1::2]
+
+    def miss(x):
+        fast, slow, settled, power, a, b = x
+        allowed = 0 <= fast < slow < 0.97 and 0 <= settled <= 1 and 0.8 < power < 4 and a > 0.1 and 0.3 < b < 1.1
+        return size_of_miss(used, x, (0, 1)) if allowed else 9.0
 
     start = np.array([0.4, 0.9, 0.3, 1.9, 0.48, 0.62])
     steps = np.vstack([start, start + np.diag([0.1, -0.05, 0.12, 0.25, 0.05, 0.06])])
     best = minimize(miss, start, method="Nelder-Mead", options={"maxfev": 220, "xatol": 0.005, "fatol": 0.002, "initial_simplex": steps})
     print("memory fast and slow, settled share, power, a, b", best.x.round(3), "miss", round(best.fun, 3), "after", best.nfev, "tries")
+    for name, x in (("found", best.x), ("in the engine", (*days.WET_MEMORY, days.WET_SETTLED, days.WET_POWER, *days.WET_DAYS))):
+        print(f"  {name}: stations used {[round(size_of_miss(used, x, (s,)), 3) for s in SEEDS]}, the rest {[round(size_of_miss(rest, x, (s,)), 3) for s in SEEDS]}")
+
+
+def own_days(folder: Path, key: str) -> tuple[dict, dict]:
+    """A station's own months, by months since January 1971: warmth of each day less the month's mean, degC, and each day's share of the rain."""
+    warm, wet = {}, {}
+    for kind, read, out in (("daily-temperature", warmth, warm), ("daily-rain", rain, wet)):
+        for path in (folder / kind).glob(f"{key}_*"):
+            got = read(path)
+            for k in range(MONTHS):
+                y, m = YEARS.start + k // 12, k % 12 + 1
+                v = np.array([got.get(date(y, m, 1) + timedelta(i), np.nan) for i in range(calendar.monthrange(y, m)[1])])
+                if np.isfinite(v).all() and (out is warm or v.sum() > 0):
+                    out[k] = v
+    return warm, wet
+
+
+def fitted_to(v, n: int):
+    """A seen February given the model's length: its last day dropped, or said twice."""
+    return v[:n] if len(v) >= n else np.r_[v, v[-1]]
+
+
+def snow_arms(folder: Path) -> dict:
+    """By arm, a function that gives a station's daily weather from its name and a seed. The first five go from the older rule to the new one a step at a time.
+    The last two put the station's own days in place of drawn ones, in each month that it has whole."""
+    with np.load(folder / "midas-build/haduk_5km_build_stations_rainfall.npz") as f:
+        fallen = {key: np.nan_to_num(f["rainfall"][..., i].astype(float).ravel()) for i, key in enumerate(f["src_id"])}
+    old = [drift_weather("drifts_joined", MONTHS, s)[0] for s in SEEDS]
+    new, tie = [hidden_days(MONTHS, s)[0] for s in SEEDS], days.WET_WARM
+    days.WET_WARM = (OLD_TIE, 0.0, 0.0)
+    loose = [hidden_days(MONTHS, s)[0] for s in SEEDS]
+    days.WET_WARM = tie
+    own = cache(lambda key: own_days(folder / "midas-build/midas", key))
+
+    def old_amounts(order, s):
+        """The older rule's daily amounts, the largest on the wettest day of `order`, and so on down."""
+        out = np.zeros_like(order.rain)
+        for k, n in enumerate(order.days):
+            out[k, np.argsort(order.rain[k, :n])] = np.sort(old[s].rain[k, :n])
+        return order._replace(rain=out)
+
+    def cut(hidden, key):
+        """The new rule's amounts, by the station's own monthly rain."""
+        level = np.ascontiguousarray(days.wet_level(fallen[key], hidden.days))[None]
+        return hidden._replace(rain=days.all_shares(hidden.rain, level, hidden.days)[0])
+
+    def seen(key, s, rain_too):
+        warm, wet = own(key)
+        noise, hidden = new[s].noise.copy(), new[s].rain.copy()
+        for k, v in warm.items():
+            n = new[s].days[k]
+            v = fitted_to(v, n)
+            noise[k, :n] = (v - v.mean()) / DAY_SPREAD
+            hidden[k, :n] = days.wetness(s, k, [water._days_in(k - i) for i in (3, 2, 1, 0)], noise[k, :n])
+        made = cut(new[s]._replace(noise=noise, rain=hidden), key)
+        for k, v in wet.items() if rain_too else ():
+            v = fitted_to(v, made.days[k])
+            if k in warm and v.sum() > 0:
+                made.rain[k, :len(v)] = v / v.sum()
+        return made
+
+    return {
+        "older rule": lambda key, s: old[s],
+        "its amounts, new order, old tie to warmth": lambda key, s: old_amounts(loose[s], s),
+        "its amounts, new order, new tie": lambda key, s: old_amounts(new[s], s),
+        "new amounts, new order, old tie": lambda key, s: cut(loose[s], key),
+        "new rule": lambda key, s: cut(new[s], key),
+        "seen warmth, drawn rain": lambda key, s: seen(key, s, False),
+        "seen warmth, seen rain": lambda key, s: seen(key, s, True),
+    }
 
 
 def snow(folder: Path) -> None:
-    """Snow lying at the open stations, as snow_build.py scores it, the same draws of warmth and another laying of the rain."""
+    """Days with snow lying at the open stations, as snow_build.py scores them, in every arm of `snow_arms`, then again at the stations with daily rain."""
     import snow_build
 
-    for rule in ("drifts_joined", "drifts_drawn"):
-        print(rule, flush=True)
-        if rule == "drifts_drawn":
-            draws = [hidden_days(MONTHS, s)[0] for s in SEEDS]
-        else:
-            draws = [drift_weather(rule, MONTHS, s)[0] for s in SEEDS]
-        snow_build.stations(folder, draws=draws, hidden=rule == "drifts_drawn")
+    keys, got = [], {}
+    for name, weather in snow_arms(folder).items():
+        keys.clear()
+
+        def told(key, s, weather=weather):
+            keys.append(key)
+            return weather(key, s)
+
+        with redirect_stdout(StringIO()):
+            got[name] = snow_build.stations(folder, draws=told)
+    at = list(dict.fromkeys(keys))
+    with open(ROOT / "checks/data/midas_split.csv") as stream:
+        where = {r["src_id"].zfill(5): snow_build.group(r) for r in csv.DictReader(stream)}
+    # The share of October to April that a station has whole, warmth and rain both.
+    winter = [k for k in range(MONTHS) if k % 12 + 1 in snow_build.WINTER]
+    whole = {}
+    for key in at:
+        warm, wet = own_days(folder / "midas-build/midas", key)
+        whole[key] = np.mean([k in warm for k in winter]), np.mean([k in warm and k in wet for k in winter])
+    for place in dict.fromkeys(where[k] for k in at):
+        here = [k for k in at if where[k] == place]
+        some = np.array([whole[k][1] >= 0.5 for k in here])
+        print(f"{place}: winter months with whole days of warmth {np.median([whole[k][0] for k in here]):.2f}; {some.sum()} of {len(here)} stations have both in half of them or more, at {np.round(sorted(whole[k][1] for k, q in zip(here, some, strict=True) if q), 2)}")
+        for name, results in got.items():
+            days_lying = np.array([[r[:2] for r in results[place, s, water.SNOW_TRANSFER, False]] for s in SEEDS])
+            line = f"  {name:42s} median {np.median(days_lying[..., 1], 1).round(2)}, seen {np.median(days_lying[..., 0], 1)[0]:.2f}"
+            if some.any():
+                few = days_lying[:, some]
+                line += f"; with both, mean {few[..., 1].mean(1).round(2)}, seen {few[..., 0].mean(1)[0]:.2f}"
+            print(line)
 
 
 if __name__ == "__main__":
