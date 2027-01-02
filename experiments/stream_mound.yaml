@@ -1,0 +1,18 @@
+issue: 18
+status: building
+question: >
+  Ground is called tight where rock and drift cannot shed the spare rain down
+  the slope underfoot. A flat top high above its stream then counts as tight.
+  Does judging by height over the undug stream take the excess of deep peat
+  out of Wales, and what does it do to England and Scotland?
+change: >
+  Tight where R x (2L - x) / (2T) is over the height of the ground above its
+  nearest undug stream, x m away. This is Dupuit's mound between a stream and
+  a divide at L. L is twice the square's mean way, as before, or x if more.
+  Read at five points of each terrain fifth, so part of a fifth can be tight.
+  Crossed with pumped rock flow over 1, 3 and 10, as in rock_capacity.yaml.
+expected_before_scoring: >
+  Flat tops lose their floor, so less ground is tight. Welsh deep peat on
+  ground now tight falls from 3.8% to 2 to 3%. British cover at 10 cm falls
+  by 1 to 3 points, and rock over 3 gives back about 2.
+  Place in Wales improves by 2 points or more over the wettest ground.
