@@ -252,9 +252,9 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
-| rules | 19 | 25 | 43 | 53 | 0 |
+| rules | 19 | 25 | 43 | 53 | 1 |
 | constants | 49 | 34 | 5 | 50 | 0 |
-| tables | 32 | 39 | 20 | 143 | 1 |
+| tables | 32 | 39 | 20 | 144 | 6 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
 
@@ -262,11 +262,11 @@ One number has been corrected since: the rate at which water passes down through
 |---|---|---|---|
 | 4, the maps | 198 | 106 | 54 % |
 | 5, water | 168 | 71 | 42 % |
-| 6, weather and storms | 24 | 11 | 46 % |
+| 6, weather and storms | 31 | 12 | 39 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 19 | 14 | 74 % |
-| all | 513 | 246 | 48 % |
+| all | 520 | 247 | 48 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -557,7 +557,7 @@ $I$ is the rain caught by leaves, which is lost at once, and $D$ is the water th
 
 **Snow.** All precipitation falls as snow when the month's mean temperature is −1 °C or below, none at 3 °C or above, and a proportion in between (ForClim; Huber 2019). The engine uses this rule, `snow="month_mean"`. An option that applies the same limits to single days, `drawn_days`, failed its test (chapter 13), though the function `snow_share` uses it when called on its own.
 
-The daily drift options move fresh snow from exposed open ground into sheltered hollows until the hollows fill. The share moved rises with height and local wind exposure. One option groups wet days into spells (`drifts_wet`). Moving up to 65% of fresh snow brought all three height bands within a quarter of observed days with snow on the development grid. We chose 70% after seeing the grid results. At 16 upland stations the median depth on snowy days fell to 4.5–5.2 cm against 7.3 cm measured. With the usual river model, the median error factor for winter flow relative to summer flow in the coldest 20 basins rose from 1.246 to 1.253–1.258. These options remain experimental (check 5.7, `experiments/snow_build.yaml`).
+The daily drift options move fresh snow from exposed open ground into sheltered hollows until the hollows fill. The share moved rises with height and local wind exposure. One option groups wet days into spells (`drifts_wet`). Moving up to 65% of fresh snow brought all three height bands within a quarter of observed days with snow on the development grid. We chose 70% after seeing the grid results. At 16 upland stations the median depth on snowy days fell to 4.5–5.2 cm against 7.3 cm measured. With the usual river model, the median error factor for winter flow relative to summer flow in the coldest 20 basins rose from 1.246 to 1.253–1.258. The option `drifts_drawn` lays rain on days by each place's own month, which is nearer to the gauges, but leaves snow lying on uplands for 12 to 13 days a year where 19 were seen and the earlier rule gives 14 to 16. Most of that loss comes from its stronger link between rain and mild winter days, which matches the gauges. Ten upland and two Highland stations have winter months in which every day of temperature, rain and snow was read. On those months alone, using the measured days did not bring the missing snow back: the uplands got 10.6 days a year where 15.6 were seen, against 12 to 14 with drawn days. Gauges miss some falling snow, which makes the run with measured days lean low, and the cause of the shortfall is not known (`experiments/drawn_days.yaml`). These options remain experimental (check 5.7, `experiments/snow_build.yaml`).
 
 In the open, 3.51 mm melts for each degree-day above 0 °C, and 0.16 mm less for each tenth of canopy cover, as measured at 12 Finnish stations (Kuusisto 1980). Models fitted to Scottish snow surveys use 2 to 4.5 mm (Spencer 2016). Daily temperatures are assumed to vary around the month's mean by 2.7 °C, as winter days do in central England, so some snow still melts in a month that averages 0 °C.
 
@@ -724,6 +724,8 @@ Temperature uses the first formula and rain the second; evaporation is treated i
 **Two spans of record are used.** Single places draw from the 76 years 1950 to 2025. Runs over maps (`Dealt`, for `MapGround`) draw from 40, 1971 to 2010, the years for which the Met Office's grid has every field that evaporation needs. So trees on a map, today's or through time, never experience the summers of 1959, 2018 or 2022. The effect of the shorter span on trees has not been measured (`GAP 16`).
 
 **Rain varies from year to year as much as gauges show.** At seven British stations kept back for testing, the spread between years in the grid's half-year rain is 0.97 to 0.99 of the gauge's. For TerraClimate, another data set, it is 0.80 to 0.87 (`experiments/rain_grid.py`). These gauges are probably among those that the grid is made from.
+
+**Days within a month are an option.** `wold.drawn_days` draws the temperature and rain of each day and keeps each month's mean and total. A hidden run of wetness is cut at a level set by the month's rain. So wetter months have more wet days, as gauges show on hills and low ground alike, and the heaviest rain falls within wet spells. Scored on 42 stations of mostly low ground that set none of its numbers, it misses the longest dry spell in two months by 1.3 to 1.6 days, where the earlier rule missed by 2.4 to 2.6, and the wettest day by 3.0 to 3.6 mm, where that missed by 4.1 to 5.1. Real days borrowed from another station are a little nearer in most measures. Stations held back have not been read (`experiments/drawn_days.yaml`).
 
 *What this leaves out:* there are never years worse than those on record, and dry years do not come in groups more than chance would give (`GAP 16`). The departures of evaporation are of the Penman-Monteith kind, so a run that asks for Thornthwaite's mean, and peat grown through time, mix two kinds (`GAP 12`).
 
@@ -1782,6 +1784,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **snow on exposed ground and in hollows** (prior; read: own). `Draw daily temperature spells (AR(1) persistence 0.77, spread 2.7 degC) and daily rain fractions by warmth (with optional wet-day spells). Scale wind exposure from (1 + gust_height z) max(1 + hill_shear hill_lift, 0) between flat-ground 200 and 400 m bounds (reducing to the elevation ramp when hill_lift is zero or absent). Move fresh snow from open ground into sheltered hollows (0.25 of area) up to a relief limit, suppressed under canopy cover; snow_patches also supports an experimental exposed-ground extra-thaw multiplier. Count snow-lying days on the exposed patch (>= 1 mm water).` *Source:* experiments/snow_drifts.yaml. Opt-in engine rules snow="drifts" and snow="drifts_wet", plus snow="drifts_bursts" and snow="drifts_spells" with independent gamma weights on wet days (off by default); release default remains snow="month_mean". The drifts_joined option uses the same exponential weights as drifts_spells and extends the same wetness rank repeat probability across month ends (experiments/snow_build.yaml). Temperature persistence, rain-warmth table and wet-day chance bounds are measured at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py); altitude and terrain wind factors reuse gust_height (BS EN 1991-1-4) and hill_shear (Taylor & Lee 1984); using negative lift for valley shelter is our extension. Multiplying the two factors may count height twice. The snow_excess_wind prior applies the terrain factor to wind above the 200 m threshold alone before clipping, so terrain cannot start drifting below that height (experiments/snow_build.yaml). Area split, default transfer, relief, wet-day persistence and flat-ground exposure bounds are priors. The snow_rain_heat prior lets liquid rain at air temperature cool to freezing on each patch. It may double count heat implicit in the degree-day rate. The snow_daylight prior multiplies both melt rates by mid-month daylight hours (sources.climate.day_length) divided by 12. The snow_drift_melt multiplier speeds thaw in hollows until both patches have equal snow water. The alternative snow_spare_thaw uses only the unused ordinary melt on exposed ground, scaled by the ratio of open to sheltered area and capped at one extra hollow melt rate. Both this cap and doubling the rate are sensitivity priors (experiments/snow_build.yaml). The optional snow_retention holds liquid melt separately on each patch up to a fraction of remaining solid snow water, without refreezing. The 5% trial is a prior. The optional snow_taper reduces transfer linearly from full at freezing to zero at the rain threshold, a prior for sticky wet snow. The snow_transfer setting scales the share moved at full exposure. The optional 0.7 transfer is fitted on build snow cover (experiments/snow_build.yaml)..
 
+**days drawn within a month** (fitted; read: own). `x = r z + sqrt(1 - r^2) y, y two AR(1) runs added, z the day's warmth, r by month; rain of a day goes as max(x + Q(f), 0)^p, f = 1 - exp(-a (P / days)^b), Q the normal quantile; scaled so that the month's rain stays` *Source:* experiments/drawn_days.yaml. an option, snow="drifts_drawn", and the public drawn_days; the release default has no days. A day's rain as the part of a hidden normal series over a level is an old idea in weather generators; that the level goes by the month's rain is measured at open MIDAS and COSMOS-UK stations. Places share one run of weather.
+
 **worse years than recorded** (prior; read: none). `a year in the worst twentieth in one of five ways has its departures multiplied by Q(p) / mean Q over its rank, Q a generalised extreme value curve with the record's L-moments` an option, off. It failed on build and test spans (experiments/worse_years.yaml).
 
 **snowmelt** (published; read: source). `M = (melt_open - melt_shade * canopy) * days * E[max(T, 0)], T normal round the month with spread day_spread` *Source:* Kuusisto 1980. the old rule, melt="forclim": 0.5 mm a degree-day over -1 degC, and all that is left from 5.5 degC (Huber 2019).
@@ -2133,6 +2137,12 @@ Lookup tables and single numbers in the modules:
 | engine.water.SNOW_SHARE | in the code | measured | own | ratio of daily rain to monthly mean day by temperature bin at 19 MIDAS build stations | experiments/snow_days.yaml |
 | engine.water.SNOW_WET_CHANCE | in the code | measured | own | wet-day (>= 0.2 mm) probability at coldest and mildest temperature bins, MIDAS build stations | experiments/snow_days.yaml |
 | engine.water.SNOW_PERSIST | 0.77 | measured | own | AR(1) day-to-day persistence leaving 0.70 within-month lag-1 correlation at 19 MIDAS build stations | experiments/snow_days.yaml |
+| engine.days.WET_MEMORY | in the code | fitted | own | likeness of the next day's wetness, in passing weather and in settled spells | experiments/drawn_days.yaml |
+| engine.days.WET_SETTLED | 0.19 | fitted | own | share of the hidden wetness's variance that is settled spells | experiments/drawn_days.yaml |
+| engine.days.WET_DAYS | in the code | fitted | own | a and b of the share of days with rain, by the month's mm a day | experiments/drawn_days.yaml |
+| engine.days.WET_POWER | 1.9 | fitted | own | power by which rain grows with wetness over the level | experiments/drawn_days.yaml |
+| engine.days.WET_WARM | in the code | fitted | own | likeness of wetness and warmth within a month: mean, swing, and months before mid January of its peak | experiments/drawn_days.yaml |
+| engine.days.BACK_DAYS | 88 | prior | own | days of the past that count in the hidden wetness; older days weigh under 1e-5 | experiments/drawn_days.yaml |
 | engine.water.BURST_PERSIST | 0.25 | prior | own | chance of repeating the wetness rank for drifts_bursts | experiments/daily_weather.yaml |
 | engine.water.SPELL_SHAPE | 1.0 | fitted | own | gamma shape for drifts_spells and drifts_joined selected on MIDAS build stations | experiments/rain_spells.yaml |
 | engine.water.BURST_SHAPE | 0.5 | prior | own | gamma shape for drifts_bursts wet-day amounts before monthly normalisation | experiments/daily_weather.yaml |

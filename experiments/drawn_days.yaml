@@ -1,0 +1,123 @@
+# Days drawn inside each recorded month: wet days by the month's own rain, and heavy rain within wet spells
+status: building
+issue: 33
+label: building. The stations held back are not opened; their marks and forecast are frozen below
+fault: >
+  Every daily rule so far gives all places and months the same number of wet days: a month of 15 mm in Essex is as wet, by days, as one of 300 mm in the
+  Highlands. Gauges say otherwise, and nearly alike on hills and low ground and in all seasons. And no rule ties the heaviest rain to the middle of wet spells
+seen first:  # share of days with 1 mm or more, by the month's rain in mm a day. MIDAS build (hills), then COSMOS-UK (mostly low)
+  winter: {"0.5-1": [0.23, 0.21], "1-1.5": [0.31, 0.30], "2-3": [0.44, 0.43], "4-6": [0.58, 0.57], "8-12": [0.76, 0.72]}
+  summer: {"0.5-1": [0.20, 0.17], "1-1.5": [0.26, 0.23], "2-3": [0.39, 0.36], "4-6": [0.56, 0.49]}
+  warmth: "a wet day is likelier on a mild day in winter, by 0.05 for each degC, and on a cool one in summer, by 0.02 to 0.04. The old rules have winter's tie all year"
+change: >
+  `engine/days.py`. One hidden normal run of wetness a seed, the sum of passing weather and settled spells. Each place cuts it at a level set by its month's rain;
+  a day's rain goes as the height over the level to a power, scaled to the month's total. Used by snow="drifts_drawn" and by wold.drawn_days. Both are options: the default has no days
+run: |
+  uv run python experiments/drawn_days.py build MIDAS
+  uv run python experiments/drawn_days.py cosmos MIDAS
+  uv run python experiments/drawn_days.py snow BUILD
+  uv run python experiments/drawn_days.py fit MIDAS
+cost: here, 1 core, 24 s, 50 s, 2.3 min, 2 min; 3 seeds
+data: >
+  MIDAS Open v202607, build stations only (swarm 45), 44 with 60 whole months of daily rain, 15,324 pairs of months, 1971 to 2025, all over 300 m. COSMOS-UK, 42 stations,
+  3,777 pairs, 2013 to 2025, from its open interface on 2 January 2027, supplied by UK Centre for Ecology & Hydrology. Left unread there, as shut for something else or in Ireland: Plynlimon,
+  Moor House, Wytham, Tadham Moor and the three in Northern Ireland. Three of these, Tadham Moor, Fivemiletown and Glenwherry, came down with the first fetch and were dropped before a value was looked at
+numbers:
+  found by: "the sum of five misses, each over a size of its own, least on every other MIDAS station, seeds 0 and 1, then rounded. COSMOS-UK set none of them, though its table above was seen beside MIDAS's before the rule was made"
+  kept: {memory: [0.42, 0.87], settled: 0.19, power: 1.9, days: [0.50, 0.61]}
+  found again with the last tie to warmth: {memory: [0.33, 0.86], settled: 0.33, power: 1.88, days: [0.52, 0.57]}
+  days with none over the level: >
+    The first search spread such a month's rain evenly, where the engine gives it all to the wettest day. The search now lays days by the engine's own function, and the line above is from it.
+    It is rare: 19 of 47,562 drawn months on hills and 55 of 12,807 on low ground, none with over 12 mm
+  misses, seeds 0, 1, 2:
+    kept: {stations used: [0.860, 0.856, 0.846], the rest: [1.011, 1.078, 1.037]}
+    found again: {stations used: [0.841, 0.825, 0.853], the rest: [1.001, 1.046, 1.053]}
+  so: "the two sets miss alike: apart by 0.03 at most, and not the same way in every seed. So the kept numbers stay. How much is settled spells is not well told"
+  warmth: "set by hand on the winter months of the 19 stations with both, so that a wet day is as much likelier for each degC as it is there. Four ties were tried. A stronger one gave the snow that fell more nearly, and too strong a tie to wet days"
+errors:
+  measure: "two months that follow each other, runs counted across the join. Each station's values are sorted, gaps between ranks averaged, then stations. Seeds 0, 1, 2"
+  columns: [longest wet run in days, longest dry run in days, wettest day in mm, days with 1 mm, wettest 5 days in mm]
+  between seeds: "one seed of the new rule scored on the next: how far two draws differ. Not a bound on the miss against gauges"
+  borrowed: "the plain rival. Real days of another open hill station's month of the same name, one of the ten nearest in rain, scaled"
+  hills, fitted on:
+    even: [48.91, 9.41, 26.96, 28.19, 41.95]
+    drifts_joined: [[1.44, 1.49, 6.03, 2.70, 8.18], [1.53, 1.63, 5.30, 2.56, 6.44], [1.56, 1.58, 5.34, 2.43, 6.33]]
+    drifts_drawn: [[0.66, 1.39, 3.13, 2.00, 5.06], [0.69, 1.44, 3.25, 2.05, 5.20], [0.71, 1.37, 3.38, 1.95, 4.83]]
+    borrowed: [[0.71, 1.23, 2.96, 1.89, 5.02], [0.70, 1.25, 2.99, 1.67, 4.29], [0.74, 1.25, 3.05, 1.80, 4.92]]
+    between seeds: [[0.48, 0.56, 1.82, 0.79, 3.22], [0.66, 0.52, 2.10, 0.82, 3.39], [0.52, 0.60, 1.68, 0.76, 2.71]]
+    drawn less joined: [-0.82, -0.16, -2.30, -0.56, -1.95]
+    leaving out each 200 km of northing: [[-0.88, -0.28, -2.79, -0.78, -2.43], [-0.76, -0.09, -1.58, -0.44, -1.49]]
+    nearer at, share of stations: [0.89, 0.66, 0.84, 0.66, 0.75]
+    drawn less borrowed: [-0.03, 0.16, 0.25, 0.21, 0.29]
+  low ground, fitted to nothing:
+    even: [43.72, 11.44, 20.17, 28.64, 28.66]
+    drifts_joined: [[1.10, 2.62, 4.99, 3.22, 5.77], [1.07, 2.54, 4.12, 3.23, 5.85], [1.06, 2.36, 5.12, 3.24, 5.76]]
+    drifts_drawn: [[0.92, 1.55, 3.56, 1.83, 3.87], [0.84, 1.26, 3.00, 1.66, 4.41], [1.21, 1.55, 3.23, 1.60, 4.51]]
+    borrowed: [[0.83, 1.31, 2.80, 1.61, 4.43], [0.85, 1.38, 3.04, 1.50, 4.17], [0.83, 1.33, 2.81, 1.44, 4.53]]
+    between seeds: [[0.53, 1.19, 2.08, 1.43, 3.46], [0.70, 1.00, 1.97, 1.06, 3.23], [0.61, 1.08, 1.79, 0.96, 3.49]]
+    drawn less joined: [-0.09, -1.05, -1.48, -1.53, -1.53]
+    leaving out each 2 degrees of latitude: [[-0.13, -1.22, -1.78, -1.88, -1.81], [-0.02, -0.88, -1.20, -1.17, -1.10]]
+    nearer at, share of stations: [0.67, 0.90, 0.83, 0.83, 0.81]
+    drawn less borrowed: [0.15, 0.11, 0.38, 0.18, -0.11]
+  cold:  # longest run under 0 degC, December to March. The draw of warmth is the old one, unchanged
+    hills, 15 stations: {month's mean: 5.31, drawn: [1.01, 1.04, 1.00], mean of seeds: 1.02, leans: [-0.40, -0.47, -0.17]}
+    low ground, 39 stations: {month's mean: 2.04, drawn: [0.86, 0.86, 0.86], mean of seeds: 0.86, leans: [-0.78, -0.71, -0.63]}
+  months with no rain: "scored like any other, as dry from end to end. The first runs left them out. Neither open set has a whole month without rain, so no number here moved"
+  month: "rain to 1e-9 mm and mean warmth as they were"
+  still wrong: "the wettest day is 2.2 to 2.6 mm too small on hills and 1.7 to 3.0 on low ground. Borrowed real days are a little nearer in most measures"
+snow:  # the open stations of snow_build.yaml, days lying a year, seeds 0, 1, 2, share moved 0.6
+  falls: "over the snow that fell on the same stations' days, drifts_joined 1.22, 1.23, 1.17; drawn 1.13, 1.21, 1.15 (hills)"
+  uplands, 16: {seen: 19.11, drifts_joined: [14.73, 16.43, 14.23], drifts_drawn: [12.11, 12.34, 12.66]}
+  highland glens, 7: {seen: 14.55, drifts_joined: [16.57, 14.40, 15.97], drifts_drawn: [13.84, 14.28, 15.29]}
+  lowland south, 14: {seen: 5.18, drifts_joined: [4.45, 3.96, 4.50], drifts_drawn: [2.24, 2.31, 2.57]}
+  so: "WORSE for lying snow on uplands and in the south, by 2 to 4 days and by 2, though the rain is nearer the gauges. Not for snow's default (#12)"
+  which part of the change does it:  # medians of stations, days a year, seeds 0, 1, 2. The older rule turned into the new one a step at a time
+    steps: >
+      order: the older rule's daily amounts, laid by the new hidden run of wetness, the largest on the wettest day, with a tie to warmth as strong as the older rule's (OLD_TIE).
+      tie: the new tie to warmth. amounts: how many days are wet, and how much falls on each, by the station's own month
+    uplands: {older rule: [14.73, 16.43, 14.23], order: [13.84, 14.66, 14.66], order and tie: [11.82, 12.84, 13.32], order and amounts: [14.22, 15.43, 14.95], all three: [12.11, 12.34, 12.66]}
+    highland glens: {older rule: [16.57, 14.40, 15.97], order: [16.61, 16.78, 17.58], order and tie: [14.08, 14.97, 14.80], order and amounts: [16.29, 17.14, 18.55], all three: [13.84, 14.28, 15.29]}
+    lowland south: {older rule: [4.45, 3.96, 4.50], order: [3.71, 3.84, 4.50], order and tie: [3.07, 2.86, 3.66], order and amounts: [3.38, 2.88, 3.64], all three: [2.24, 2.31, 2.57]}
+    found: >
+      On uplands the tie to warmth does it: it takes 1.3 to 3.1 days in every seed, with the older amounts or the new. The new amounts take or give under a day. In the south the tie takes 0.6 to 1.1
+      and the amounts 0.3 to 1.1, in every seed. The first account here, that the older rule's days came from rain on too many days, was wrong for the uplands and half the story in the south
+  with the stations' own days, on matched months:
+    scored: >
+      only months from October to April with every day read for warmth, rain and snow, and with every day of warmth and rain since that October, so that the snow carried in fell on measured days too.
+      All arms on the same months, 30 or more at a station. No southern station has them. Means of stations, days a year. The month's rain is the grid's in every arm; the gauge gives each day's share
+    uplands, 10 stations, 37 to 320 months:
+      seen: 15.55
+      older rule: [13.55, 15.06, 14.16]
+      new rule: [12.12, 13.97, 13.30]
+      own warmth and drawn rain: [11.73, 13.51, 12.77]
+      own warmth and own rain: 10.64  # no seed in it
+      less seen, and its standard error over stations: {new rule: [-2.42, 1.41], own warmth and drawn rain: [-2.88, 1.68], own warmth and own rain: [-4.91, 1.75]}
+      own warmth and own rain less seen, by station: [-5.1, -10.5, -4.5, -3.8, -17.4, -4.0, 0.8, -3.6, 2.0, -3.1]
+    highland glens, 2 stations, 155 and 132 months:
+      seen: 44.78
+      older rule: [33.69, 32.43, 29.60]
+      new rule: [31.40, 33.93, 29.73]
+      own warmth and drawn rain: [24.10, 26.02, 23.97]
+      own warmth and own rain: 26.60
+      own warmth and own rain less seen, by station: [-11.4, -24.9]
+    found: >
+      On the same months, measured days do not bring the missing snow back. They leave less than drawn days do, and fall short at 8 of 10 upland stations and at both in the Highlands
+    not told: >
+      What makes the shortfall. The melt, the least snow that counts as lying, the month's rain and the share moved are all in play. So is the catch: gauges miss falling snow, which takes rain from
+      cold days in the last arm and makes it lean low. The arm with drawn rain is free of that, and on uplands its shortfall is under twice its standard error. Nothing is told of the south
+    first tried: >
+      Stations with half of their winter months whole, drawn days in the other months, and every month with snow scored. That mixed the two, and could not carry the conclusion drawn from it
+held back, frozen on 2 January 2027 before any is read:
+  amended, before any is read: >
+    After review, on the same day: cold spells are scored on all three seeds, as the marks always said, and months without rain are kept. No open number that the forecast rests on moved, so marks and forecast stand
+  stations: "MIDAS build's other half, `part` test in checks/data/midas_split.csv, that scripts/fetch_midas.py took daily rain for, with 60 whole months and 20 pairs. Daily rain and daily temperature alone; snow depth, wind and the sealed part stay shut"
+  run: "uv run python experiments/drawn_days.py test MIDAS, once, where MIDAS holds the build and test stations"
+  marks, each on the mean of three seeds and of stations:
+    rain: "all five misses under drifts_joined's, and none over 1.25 times borrowed days'"
+    cold: "the longest run under 0 degC misses by less than half of what the month's mean does"
+    month: "rain of each month within 1e-9 mm, which the script asserts"
+  forecast: {drifts_drawn: [0.7, 1.4, 3.3, 2.0, 5.0], over borrowed: [1.0, 1.13, 1.08, 1.12, 1.06], cold: "1.0 day against 5", verdict: "passes all. The dry run is the doubtful one, with 0.16 day in hand over drifts_joined"}
+limits:
+  - "all places share one run of weather, so a front crosses Britain in no time, and floods over a wide basin would be too much alike"
+  - "no spell knows of the month before but by the hidden run. Nothing here goes beyond the record: a month is never wetter than one dealt"
+  - "soil and rivers still step by the month; only snow reads the days"

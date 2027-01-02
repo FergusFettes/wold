@@ -11,9 +11,10 @@ from typing import NamedTuple
 import numba as nb
 import numpy as np
 
+from .days import all_shares, shares, wet_level, wetness
 from .params import DAYS, VALUE
 
-_COMPILED_WITH = "9562fff00604"  # scripts/compiled_with.py
+_COMPILED_WITH = "35d18e6e406c"  # scripts/compiled_with.py
 
 CW, T_SNOW, T_RAIN, DAY_SPREAD = (VALUE[k] for k in ("supply_max_mm", "snow_t", "rain_t", "day_spread"))
 EASY = VALUE["easy_share"]
@@ -75,7 +76,7 @@ def thaw(t, canopy, rule: str = "degree_days"):
 
 
 SNOW_RULES = ("drawn_days", "month_mean")
-DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined")
+DAILY_SNOW_RULES = ("drifts", "drifts_wet", "drifts_bursts", "drifts_spells", "drifts_joined", "drifts_drawn")
 
 # Measured winter daily rain/warmth and persistence at MIDAS build stations (experiments/day_spread.py, experiments/day_rain.py).
 SNOW_OFF = np.array([-5.5, -3.75, -2.25, -0.75, 0.75, 2.25, 3.75, 5.5])
@@ -410,6 +411,8 @@ def _ar_within_sd(n: int, r: float) -> float:
 
 def drift_weather(rule, months, seed, start_month=0, ar_prev=0.0):
     """Use the same daily draws in the engine and build comparisons."""
+    if rule == "drifts_drawn":
+        raise ValueError("drifts_drawn lays rain on days by each place's own month: use drawn_days or hidden_days")
     if rule not in DAILY_SNOW_RULES:
         raise ValueError(f"expected daily snow rule, got {rule!r}")
     spells = rule in ("drifts_spells", "drifts_joined")
@@ -422,10 +425,15 @@ def drift_weather(rule, months, seed, start_month=0, ar_prev=0.0):
     )
 
 
+def _days_in(idx):
+    """Days of a model month. Year 0 is a leap year."""
+    m = idx % 12
+    return 29 if m == 1 and (idx // 12) % 4 == 0 else _MONTH_DAYS[m]
+
+
 def _snow_draw(seed, idx):
     """Replayable monthly stream. Temperature innovations come before wetness."""
-    m = idx % 12
-    n = 29 if m == 1 and (idx // 12) % 4 == 0 else _MONTH_DAYS[m]
+    n = _days_in(idx)
     rng = np.random.default_rng([seed, idx])
     return rng, rng.normal(size=n)
 
@@ -501,8 +509,43 @@ def snow_days_weather(n_months: int, seed: int = 0, start_month: int = 0, ar_pre
     return SnowDays(days, noise, rain), ar
 
 
+def hidden_days(n_months: int, seed: int = 0, start_month: int = 0, ar_prev: float = 0.0) -> tuple[SnowDays, float]:
+    """The same daily warmth as `snow_days_weather`, and in place of `rain` the hidden wetness that every place cuts by its own month's rain (days.py)."""
+    weather, ar = snow_days_weather(n_months, seed, start_month, ar_prev)
+    hidden = np.zeros_like(weather.rain)
+    for k, n in enumerate(weather.days):
+        month = start_month + k
+        hidden[k, :n] = wetness(seed, month, [_days_in(month - i) for i in (3, 2, 1, 0)], weather.noise[k, :n])
+    return weather._replace(rain=hidden), ar
+
+
+class Days(NamedTuple):
+    """Drawn days: how many each month has; the temperature, degC, and rain, mm, of each, (..., months, 31) and nan after a month's last day; and the
+    warmth to hand to the next call."""
+
+    days: np.ndarray
+    tas: np.ndarray
+    pr: np.ndarray
+    carry: float
+
+
+def drawn_days(tas: np.ndarray, pr: np.ndarray, seed: int = 0, start_month: int = 0, carry: float = 0.0) -> Days:
+    """Days drawn within known months, from their mean temperature (degC) and rain (mm), both (..., months). Each month keeps both.
+
+    Places share one run of weather, so they are wet on the same days, and on more of them where more falls. Month 0 is January of a leap year. To go on
+    from an earlier call give its `carry` and the month it stopped at."""
+    tas, pr = np.broadcast_arrays(np.asarray(tas, float), np.asarray(pr, float))
+    if not np.isfinite(pr).all() or (pr < 0).any():
+        raise ValueError("drawn_days needs rain of nought or more in every month")
+    (days, noise, hidden), carry = hidden_days(tas.shape[-1], seed, start_month, carry)
+    level = np.ascontiguousarray(wet_level(pr, days)).reshape(-1, len(days))
+    rain = all_shares(hidden, level, days).reshape(*pr.shape, hidden.shape[1]) * pr[..., None]
+    over = np.arange(hidden.shape[1]) >= days[:, None]
+    return Days(days, np.where(over, np.nan, tas[..., None] + DAY_SPREAD * noise), np.where(over, np.nan, rain), carry)
+
+
 @nb.njit(parallel=True, cache=True)
-def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0, spare_thaw=False, thaw_scale=None, rain_heat=False):
+def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weather: SnowDays, taper=False, retention=0.0, held=None, drift_melt=1.0, spare_thaw=False, thaw_scale=None, rain_heat=False, level=None):
     """Stateful habitat-level daily two-patch snow step for the engine.
 
     `tas` is (runs, places, months); `p_net` is (runs, places, habitats, months); `melt_rate`, `transfer`, `bare`, `drift`
@@ -512,6 +555,7 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
     hollows separately. Only melt can fill it. Rain passes straight through.
     Spare thaw counts all open melt against ordinary thaw first and
     never transfers unused rain heat.
+    With `level` (runs, places, months), weather.rain is hidden wetness and each place lays its rain on days by it (`hidden_days`, `wet_level`).
     """
     if retention and held is None:
         raise ValueError("snow retention requires liquid stores")
@@ -528,6 +572,11 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
     for rp in nb.prange(R * P):
         r = rp // P
         j = rp % P
+        share = rain
+        if level is not None:
+            share = np.zeros_like(rain)
+            for m in range(M):
+                shares(rain[m], level[r, j, m], days[m], share[m])
         if not active[r]:
             for h in range(H):
                 for m in range(M):
@@ -548,7 +597,7 @@ def snow_step(tas, p_net, melt_rate, transfer, relief, bare, drift, active, weat
                 rate = mr if thaw_scale is None else mr * thaw_scale[j, m % 12]
                 for d in range(n):
                     temp = tm + spread * noise[m, d]
-                    wet = pm * rain[m, d]
+                    wet = pm * share[m, d]
                     fall = wet * min(1.0, max(0.0, (T_RAIN - temp) / (T_RAIN - T_SNOW)))
                     loose = min(1.0, max(0.0, (T_RAIN - temp) / T_RAIN)) if taper else 1.0
                     moved = min(fall * tr * loose, shelter * max(0.0, relief - (dr - b)))

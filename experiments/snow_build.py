@@ -162,7 +162,8 @@ def persistence(folder):
     print("wet after wet", len(stations), np.mean(stations, axis=0))
 
 
-def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False, terrain=None, excess_wind=False):
+def stations(folder, tapered_transfer=None, *, draws=None, hidden=False, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False, terrain=None, excess_wind=False, only=None):
+    """Snow lying at the open stations. `only` takes a station and its number of snow readings in each month, and says which months to score."""
     arms = (
         [(tapered_transfer, False), (tapered_transfer, True)]
         if tapered_transfer is not None
@@ -216,6 +217,8 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare
                 & np.isfinite(t)
                 & np.isfinite(p)
             )
+            if only is not None:
+                ok &= only(key, np.array([len(v) for v in have]))
             if ok.sum() < LEAST_MONTHS:
                 continue
             t = np.where(
@@ -235,7 +238,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare
                         len(t), seed, persistence=w.SNOW_WET_PERSIST
                     )
                 else:
-                    weather = draws[seed]
+                    weather = draws(key, seed) if callable(draws) else draws[seed]
                 seen = 7 * np.mean(
                     [
                         weather.days[k] * np.mean(np.array(have[k]) >= 1)
@@ -258,6 +261,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare
                         taper,
                         drift_melt=drift_melt, spare_thaw=spare_thaw,
                         thaw_scale=scale, rain_heat=rain_heat,
+                        level=w.wet_level(np.nan_to_num(p), weather.days)[None, None] if hidden else None,
                     )
                     counts = cover.ravel()[ok]
                     cm = np.average(depth.ravel()[ok], weights=counts) * 100 / DENSITY
@@ -269,6 +273,7 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare
                     print("station change in days and cm", key, seed, np.diff(pair, axis=0).round(3))
     for label, rows in results.items():
         print(label, len(rows), np.round(np.median(rows, axis=0), 2))
+    return results
 
 
 if __name__ == "__main__":

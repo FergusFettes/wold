@@ -12,6 +12,8 @@ Temperature uses the first formula and rain the second; evaporation is treated i
 
 **Rain varies from year to year as much as gauges show.** At seven British stations kept back for testing, the spread between years in the grid's half-year rain is 0.97 to 0.99 of the gauge's. For TerraClimate, another data set, it is 0.80 to 0.87 (`experiments/rain_grid.py`). These gauges are probably among those that the grid is made from.
 
+**Days within a month are an option.** `wold.drawn_days` draws the temperature and rain of each day and keeps each month's mean and total. A hidden run of wetness is cut at a level set by the month's rain. So wetter months have more wet days, as gauges show on hills and low ground alike, and the heaviest rain falls within wet spells. Scored on 42 stations of mostly low ground that set none of its numbers, it misses the longest dry spell in two months by 1.3 to 1.6 days, where the earlier rule missed by 2.4 to 2.6, and the wettest day by 3.0 to 3.6 mm, where that missed by 4.1 to 5.1. Real days borrowed from another station are a little nearer in most measures. Stations held back have not been read (`experiments/drawn_days.yaml`).
+
 *What this leaves out:* there are never years worse than those on record, and dry years do not come in groups more than chance would give (`GAP 16`). The departures of evaporation are of the Penman-Monteith kind, so a run that asks for Thornthwaite's mean, and peat grown through time, mix two kinds (`GAP 12`).
 
 ### 6.2 The year's strongest gust

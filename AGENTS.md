@@ -11,7 +11,7 @@ Read these before changing models, parameters, or tests:
 uv run pytest
 uv run ruff check
 uv run ty check src/wold/__init__.py tests/typed_use.py
-uv run python scripts/compiled_with.py   # required after editing engine/params.py or engine/water.py
+uv run python scripts/compiled_with.py   # required after editing engine/params.py, engine/days.py or engine/water.py
 uv run wold provenance paper/tables      # regenerates paper/tables/
 uv run python scripts/paper.py           # rebuilds paper/methods.md from paper/chapters/
 ```
