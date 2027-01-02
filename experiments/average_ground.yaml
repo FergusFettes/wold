@@ -1,0 +1,39 @@
+status: building
+code: wold 4aca6ea, weald a926eb3
+question: Does the checked average year reach mapped water and weald together without changing the control?
+run: >-
+  PYTHONPATH=tests uv run --with-editable WEALD python -m pytest -p conftest -qs
+  experiments/average_ground.py experiments/monthly_warming.py
+design: >
+  The made-up store in tests/conftest.py, 132 cells. Two identical years of
+  weather, no crown feedback or shore. Deterministic, no seeds. Change from
+  ordinary MapGround with the store's FAO-56 demand. Keep relative humidity
+  fixed. Measure demand in mm/year and year two June to August mean depth
+  below ground in mm, weighted by site fraction over finite depths.
+  Positive depth change means a lower water table. Run weald's ForClim
+  bucket on the two years handed to trees. Average shortage and the hard
+  drought penalties by site fraction then cell, in percentage points.
+control: >
+  Zero degrees and unchanged rain reproduced both years of temperature,
+  rain, demand, site fractions, soil depth, water depth and water balance
+  index exactly. Annual demand was 646.64 mm and shortage 0.169 points.
+  Mean summer depth was 55.42 m on this artificial terrain. The comparison
+  checks the calculations only. It cannot establish a plausible local depth.
+changes: |
+  degrees rain  demand   depth  shortage    oak   beech   pine
+    0     0.8     0.00   42.24    0.255   0.313   0.571  0.377
+    0     1.0     0.00    0.00    0.000   0.000   0.000  0.000
+    0     1.2     0.00  -64.66   -0.169  -0.208  -0.454 -0.251
+    1     0.8    24.80   48.70    1.567   1.927   4.072  2.319
+    1     1.0    24.80    6.37    0.022   0.027   0.059  0.033
+    1     1.2    24.80  -49.44   -0.142  -0.175  -0.381 -0.211
+    2     0.8    49.97   57.18    4.163   5.121  11.017  6.161
+    2     1.0    49.97   12.49    0.061   0.075   0.163  0.090
+    2     1.2    49.97  -37.80   -0.137  -0.169  -0.368 -0.203
+    4     0.8   101.37   75.98    9.132  11.233  24.305 13.516
+    4     1.0   101.37   27.94    0.354   0.436   0.909  0.524
+    4     1.2   101.37  -17.06   -0.044  -0.054  -0.119 -0.065
+limits: >
+  No stands grew. No recorded years or palimpsest run. For the inland
+  box requested in FergusFettes/swarm#69 use
+  uv run --with-editable WEALD python experiments/average_ground.py STORE WEST SOUTH EAST NORTH.
