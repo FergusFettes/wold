@@ -14,17 +14,41 @@ run: |
 inputs: >
   LINES britain-recorded-3f8ee24f.npz. STORE gb-v1/natural, whole, from the public data set, evaporation by warmth.
   Build and spent gauges only (checks/data/flood_days.csv). weald at 1f77e15.
-cost: "local CPU, 13 s and 23 s, 2 GB"
+cost: "local CPU, ~17 s and 23 s, 2 GB"
 gauges:
   method: >
     The number on the floodplain of the square each gauge stands in, as MapGround hands it over, against the days
-    counted at the gauge. The largest river of the square is not always the gauged one, so this scores worse
-    than the rule on matched basins (spent 0.75). On build both rules are in sample. 90% from 2000 area
-    bootstraps for each of seeds 1, 2, 3.
+    counted at the gauge. On build both rules are in sample. 90% from 2000 area bootstraps for each of seeds 1, 2, 3.
+    MapGround differs from river_width_floods.yaml in both river selection (largest river in the square vs basin
+    matched to gauge area) and runoff source (modelled vs gauged); the 2x2 table below separates those two changes.
   columns: [part, gauges, told, one_factor, river_factor, one_within_2, river_within_2, median_log_error_ratio, low90, high90, mean_log_error_ratio, mean_low90, mean_high90]
   rows:
     - [build, 139, 139, 1.435, 1.301, 0.755, 0.849, 0.73, 0.61, 1.00, 0.73, 0.59, 0.88]
     - [spent, 89, 87, 1.483, 1.376, 0.764, 0.742, 0.81, 0.56, 1.22, 0.84, 0.67, 0.99]
+  selection_and_runoff:
+    method: >
+      River selection (matched to gauge area vs largest river in the square) crossed with runoff source (gauged from
+      flood_basins.csv vs modelled from the river lines), all under the same 10 km2 and 90% known-ground gate
+      (two spent gauges, 38014 and 38022, map to rivers under 10 km2 and keep 2.2 days; dropping that gate leaves
+      all four spent median ratios unchanged at 0.75, 0.76, 0.84 and 0.81, and ungated matched+gauged reproduces
+      river_width_floods.yaml at 1.345x, median 0.75, mean 0.80).
+    columns: [part, selection, runoff, told, river_factor, river_within_2, median_log_error_ratio, low90, high90, mean_log_error_ratio, mean_low90, mean_high90]
+    rows:
+      - [build, matched, gauged,   139, 1.295, 0.849, 0.72, 0.59, 0.98, 0.73, 0.59, 0.88]
+      - [build, matched, modelled, 139, 1.293, 0.842, 0.71, 0.60, 0.98, 0.73, 0.59, 0.88]
+      - [build, largest, gauged,   139, 1.298, 0.849, 0.72, 0.60, 0.99, 0.73, 0.59, 0.88]
+      - [build, largest, modelled, 139, 1.301, 0.849, 0.73, 0.61, 1.00, 0.73, 0.59, 0.88]
+      - [spent, matched, gauged,    87, 1.345, 0.753, 0.75, 0.57, 1.08, 0.79, 0.63, 0.95]
+      - [spent, matched, modelled,  87, 1.352, 0.764, 0.76, 0.55, 1.06, 0.79, 0.62, 0.95]
+      - [spent, largest, gauged,    87, 1.392, 0.742, 0.84, 0.57, 1.22, 0.84, 0.68, 0.99]
+      - [spent, largest, modelled,  87, 1.376, 0.742, 0.81, 0.56, 1.22, 0.84, 0.67, 0.99]
+    reading: >
+      Holding runoff fixed, choosing the largest river in the square instead of matching the gauge's basin raises
+      the spent median log-error ratio from 0.76 to 0.81 (modelled runoff) and from 0.75 to 0.84 (gauged runoff),
+      and the mean ratio from 0.79 to 0.84 under both. Holding river selection fixed, using modelled runoff in place
+      of gauged shifts the spent median ratio by +0.01 on matched basins (0.75 to 0.76) and -0.03 on the largest
+      river (0.84 to 0.81), leaving mean ratios unchanged. River selection accounts for the poorer spent score, not
+      modelled runoff.
   over_10_days_a_year: {build: "seen at 5, told at 3, both 3", spent: "seen at 7, told at 9, both 5"}
 country:
   squares: {land: 239521, told: 61057}

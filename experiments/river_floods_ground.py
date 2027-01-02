@@ -11,12 +11,15 @@ from pathlib import Path
 
 import numpy as np
 
-from wold import MapGround
+from wold import MapGround, rivers
+from wold.grid import YEAR_S
 from wold.habitat import GAUGED_FLOOD_DAYS
+from wold.rivernet import ACROSS, FLOOD_KM2, KNOWN, NORTH, PIXEL_M, _down_all, square_floods
+from wold.sources.ground import bare_chalk
 from wold.store import fetch
 
 DATA = Path(__file__).parents[1] / "checks/data"
-TOP = 1_230_000
+TOP = NORTH
 
 
 def read(name):
@@ -25,6 +28,17 @@ def read(name):
 
 def ground(store, lines, squares):
     return MapGround(store, (0, 0, 660_000, TOP), rivers=lines, squares=squares, square_m=1000.0, river_floods=True, shore=False, bog_water=False, evaporation="warmth")
+
+
+def boot(new, old, area, mask):
+    ratios = []
+    for seed in (1, 2, 3):
+        rng, names = np.random.default_rng(seed), np.unique(area[mask])
+        for _ in range(2000):
+            i = np.concatenate([np.flatnonzero(mask & (area == a)) for a in rng.choice(names, len(names))])
+            ratios.append((np.median(new[i]) / np.median(old[i]), new[i].mean() / old[i].mean()))
+    lo, hi = np.quantile(ratios, [0.05, 0.95], 0)
+    return np.median(new[mask]) / np.median(old[mask]), lo[0], hi[0], new[mask].mean() / old[mask].mean(), lo[1], hi[1]
 
 
 def gauges(store, lines):
@@ -41,33 +55,78 @@ def gauges(store, lines):
     new, old = off(plain), off(np.full(len(ids), GAUGED_FLOOD_DAYS))
     for p in ("build", "test"):
         m = part == p
-        ratios = []
-        for seed in (1, 2, 3):
-            rng, names = np.random.default_rng(seed), np.unique(area[m])
-            for _ in range(2000):
-                i = np.concatenate([np.flatnonzero(m & (area == a)) for a in rng.choice(names, len(names))])
-                ratios.append((np.median(new[i]) / np.median(old[i]), new[i].mean() / old[i].mean()))
-        lo, hi = np.quantile(ratios, [0.05, 0.95], 0)
+        med, mlo, mhi, mean, alo, ahi = boot(new, old, area, m)
         print(f"{p}: {m.sum()} gauges, {(plain[m] != np.float32(GAUGED_FLOOD_DAYS)).sum()} told")
         for name, e in (("one number", old), ("by river", new)):
             print(f"  {name:10s} median factor {np.exp(np.median(e[m])):.3f}  mean log error {e[m].mean():.3f}  within 2x {(e[m] < np.log(2)).mean():.1%}")
-        print(f"  by river over one number: median {np.median(new[m]) / np.median(old[m]):.2f} [{lo[0]:.2f}, {hi[0]:.2f}], mean {new[m].mean() / old[m].mean():.2f} [{lo[1]:.2f}, {hi[1]:.2f}]")
+        print(f"  by river over one number: median {med:.2f} [{mlo:.2f}, {mhi:.2f}], mean {mean:.2f} [{alo:.2f}, {ahi:.2f}]")
         long = m & (seen > 10)
         print(f"  over 10 days a year: seen at {long.sum()}, of which told over 10 {(plain[long] > 10).sum()}; told over 10 in all {(plain[m] > 10).sum()}; chalk rocks over half {(m & (chalk > 0.5)).sum()}")
+    return ids, days, where, basin, plain
+
+
+def selections(store, lines, ids, days, where, basin, handed):
+    """Compare river selection (matched to gauge area vs largest in square) against runoff source (gauged vs modelled)."""
+    f = fetch((0, 0, 660_000, TOP), "open", store, groups=("static", "habitat")).fields
+    chalk = np.where(np.isfinite(f["bedrock_class"]), bare_chalk({k: np.nan_to_num(f[k]).astype(int) for k in ("bedrock_class", "superficial_class")}), np.nan)
+    plain_map = f["site_fraction[class]"][..., 2]
+    with np.load(lines) as z:
+        cell, down, km2, flow = z["cell"], z["down"], z["area_km2"].astype(float), z["flow"].mean(1)
+    per, wide = 1000 // PIXEL_M, ACROSS // (1000 // PIXEL_M)
+    r, c = cell // ACROSS // per, cell % ACROSS // per
+    above = np.zeros(len(cell))
+    np.add.at(above, down[down >= 0], km2[down >= 0])
+    own = np.maximum(km2 - above, 0.0)
+    ny, nx = chalk.shape
+    on = (r < ny) & (c < nx)
+    ch, lo = (np.where(on, v[np.minimum(r, ny - 1), np.minimum(c, nx - 1)], np.nan) for v in (chalk, plain_map))
+    known = np.isfinite(ch) & np.isfinite(lo)
+    of = np.stack([own, own * known, own * np.where(known, ch, 0.0), own * np.where(known, lo, 0.0)], 1)
+    _down_all(down, of)
+    sq = r * wide + c
+    order = np.argsort(sq)
+    starts = np.searchsorted(sq[order], np.arange(TOP // 1000 * wide))
+    ends = np.searchsorted(sq[order], np.arange(TOP // 1000 * wide), side="right")
+    seen = np.array([float(days[i]["days"]) for i in ids])
+    part, area = np.array([days[i]["part"] for i in ids]), np.array([int(i) // 1000 for i in ids])
+    off = lambda v: np.abs(np.log(np.maximum(v, 0.03) / np.maximum(seen, 0.03)))  # noqa: E731
+    old = off(np.full(len(ids), GAUGED_FLOOD_DAYS))
+    print("selection x runoff (same 10 km2 and 90% ground gate; ungated spent median ratio in brackets):")
+    for pick in ("matched", "largest"):
+        for runoff_from in ("gauged", "modelled"):
+            gated, ungated = np.full(len(ids), GAUGED_FLOOD_DAYS), np.full(len(ids), GAUGED_FLOOD_DAYS)
+            told = np.zeros(len(ids), bool)
+            for k, i in enumerate(ids):
+                s = int((TOP - float(where[i]["northing"])) // 1000) * wide + int(float(where[i]["easting"]) // 1000)
+                here = order[starts[s] : ends[s]]
+                g_km2 = float(basin[i]["km2"])
+                p = here[np.abs(np.log(np.maximum(km2[here], 1e-6) / g_km2)).argmin()] if pick == "matched" else here[km2[here].argmax()]
+                bc, fp = np.clip(of[p, 2] / of[p, 1], 0, 1), np.clip(of[p, 3] / of[p, 1], 0, 1)
+                rn = float(basin[i]["mean_flow"]) * YEAR_S / (g_km2 * 1000) if runoff_from == "gauged" else flow[p] * YEAR_S / (km2[p] * 1000)
+                val = float(rivers.flood_days(bc, rn, fp)["days"])
+                ungated[k] = val
+                if km2[p] >= FLOOD_KM2 and of[p, 1] >= KNOWN * of[p, 0] and flow[p] > 0:
+                    gated[k], told[k] = val, True
+            if pick == "largest" and runoff_from == "modelled":
+                np.testing.assert_allclose(gated.astype("f4"), handed, rtol=1e-6)
+            err, err_u = off(gated), off(ungated)
+            for p in ("build", "test"):
+                m = part == p
+                med, mlo, mhi, mean, alo, ahi = boot(err, old, area, m)
+                extra = f" (ungated med {np.median(err_u[m]) / np.median(old[m]):.2f}, mean {err_u[m].mean() / old[m].mean():.2f})" if p == "test" else ""
+                print(f"  {p:5s} {pick:7s} {runoff_from:8s}: told {told[m].sum():3d}/{m.sum()}  factor {np.exp(np.median(err[m])):.3f}  in2 {(err[m] < np.log(2)).mean():.1%}  "
+                      f"median {med:.2f} [{mlo:.2f}, {mhi:.2f}]  mean {mean:.2f} [{alo:.2f}, {ahi:.2f}]{extra}")
 
 
 def country(store, lines):
     f = fetch((0, 0, 660_000, TOP), "open", store).fields
     share = np.nan_to_num(f["site_fraction[class]"])
     at = np.argwhere((share[..., 1:].sum(-1) > 0) & np.isfinite(f["pr"]).all(-1))
-    from wold.rivernet import square_floods
-    from wold.sources.ground import bare_chalk
-
     chalk = np.where(np.isfinite(f["bedrock_class"]), bare_chalk({k: np.nan_to_num(f[k]).astype(int) for k in ("bedrock_class", "superficial_class")}), np.nan)
     with np.load(lines) as z:
-        rivers = {k: z[k] for k in ("cell", "down", "area_km2", "flow")}
+        net = {k: z[k] for k in ("cell", "down", "area_km2", "flow")}
     t = time.time()
-    d = square_floods(rivers, *at.T, chalk, f["site_fraction[class]"][..., 2])
+    d = square_floods(net, *at.T, chalk, f["site_fraction[class]"][..., 2])
     low = share[at[:, 0], at[:, 1]][:, 1:3].sum(1)  # bank and plain, km2
     told = np.isfinite(d)
     print(f"country: {len(at)} squares in {time.time() - t:.1f} s, {told.sum()} told; of {low.sum():.0f} km2 of bank and plain {low[told].sum() / low.sum():.1%} told")
@@ -82,5 +141,6 @@ def country(store, lines):
 
 
 if __name__ == "__main__":
-    gauges(sys.argv[2], sys.argv[1])
+    info = gauges(sys.argv[2], sys.argv[1])
+    selections(sys.argv[2], sys.argv[1], *info)
     country(sys.argv[2], sys.argv[1])
