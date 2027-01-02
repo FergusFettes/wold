@@ -89,7 +89,7 @@ def main():
             share[down[k]] += share[k]
     clim, _ = climate_fields(raw, cells, plan_sources(cells, None, {"climate": ["hadukgrid"]})[1])
     rock = bgs625k(raw, cells)
-    np.savez_compressed(sys.argv[1], id=ids, km2=share[first], **{k: clim[k].reshape(-1, 12)[here] for k in ("tas", "pr", "pet")},
+    np.savez_compressed(sys.argv[1], id=ids, here=here, km2=share[first], **{k: clim[k].reshape(-1, 12)[here] for k in ("tas", "pr", "pet")},
                         **{k: rock[k].ravel()[here] for k in ("bedrock_class", "superficial_class")})
     print(ids.size, "gauges;", here.size, "cells; area over the network's, 5 to 95 %:", np.percentile(share[first].sum(1) / n.area_km2[at], [5, 50, 95]).round(3))
 

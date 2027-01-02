@@ -231,7 +231,7 @@ def basins(path, folder, mode=None):
     compare(np.tile(t.T, (11, 1)), np.tile(p.T, (11, 1)), z, range(2000, 2011), score, mode)
 
 
-def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, hill_lift=None, snow_transfer=SNOW_TRANSFER, taper=False, retention=0.0, drift_melt=1.0, spare_thaw=False, latitude=None):
+def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, hill_lift=None, snow_transfer=SNOW_TRANSFER, taper=False, retention=0.0, drift_melt=1.0, spare_thaw=False, rain_heat=False, latitude=None):
     """One settling year, then ten scored. Zero heights explicitly switch off exposure."""
     from wold.engine import Engine, Places
 
@@ -240,7 +240,7 @@ def snow_run(clim, elevation, cover, snow, seed, relief, table, uniform=False, h
     heights = np.zeros_like(elevation) if uniform else elevation
     lift = None if (uniform or hill_lift is None) else hill_lift
     p = Places(["c"] * n, ["lower_slope"], one, one, 1000 * one, 0 * one, np.full((n, 1), "silt_loam"), elevation=heights, hill_lift=lift, latitude=latitude)
-    e = Engine(p, ["fine"], [table], ["off"], cover=cover, snow=snow, snow_seed=seed, snow_relief=relief, snow_transfer=snow_transfer, snow_taper=taper, snow_retention=retention, snow_drift_melt=drift_melt, snow_spare_thaw=spare_thaw, snow_daylight=latitude is not None)
+    e = Engine(p, ["fine"], [table], ["off"], cover=cover, snow=snow, snow_seed=seed, snow_relief=relief, snow_transfer=snow_transfer, snow_taper=taper, snow_retention=retention, snow_drift_melt=drift_melt, snow_spare_thaw=spare_thaw, snow_rain_heat=rain_heat, snow_daylight=latitude is not None)
     e.year(clim)
     q = np.zeros((n, 12))
     days, depth = np.zeros(n), np.zeros(n)
@@ -364,6 +364,7 @@ def build_basins(out_path, store, network_path=None, mode=None):
         out_path,
         id=np.array([int(i) for i in g_id], dtype=np.int32),
         km2=km2,
+        here=here,
         real_m=real_m,
         tas=f["tas"][rr, cc].astype(np.float32),
         pr=f["pr"][rr, cc].astype(np.float32),
@@ -469,7 +470,7 @@ def normals(store, mode=None):
                 print(cover, label, seed, np.round(days, 2), np.round(cm, 2), flush=True)
 
 
-def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True, taper=False, retention=0.0, drift_melt=1.0, spare_thaw=False, daylight=False):
+def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True, taper=False, retention=0.0, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False):
     """Score Engine(snow='drifts' | 'drifts_wet') directly on the 195 build gauges."""
 
     rows = {r["id"] for r in csv.DictReader(open(ROOT / "checks/data/river_gauges.csv")) if r["part"] == "build"}
@@ -533,7 +534,7 @@ def engine_basins(path, mode=None, *, seasonal=None, trials=None, controls=True,
             q, days_yr, bare_cm = snow_run(
                 clim, z, "grass", snow, seed, relief, tbl, uniform=not use_elev,
                 hill_lift=hl if use_lift else None, snow_transfer=transfer, taper=taper,
-                latitude=latitude if wet else None, spare_thaw=spare_thaw and wet,
+                latitude=latitude if wet else None, spare_thaw=spare_thaw and wet, rain_heat=rain_heat and wet,
                 drift_melt=drift_melt if wet else 1.0, retention=retention if wet else 0.0,
             )
             qs[tbl] = rivers.to_year(q, yr_runoff)
