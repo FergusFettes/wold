@@ -143,10 +143,19 @@ def test_even_shake_adds_the_same_turbulence_in_every_region():
     gust = storm.fifty_year_gust(x, y, lift, rise=1.0, shelter=0.15, shake_wind=24.0)
     mean = wind * (1 + np.array([0.2, -0.15, 0.0]))
     assert gust == pytest.approx(1.52 / (1 + shake) * (mean + shake * 24.0))
+    # With shake_wind set, coastal exposure scales only the mean-wind part, leaving fixed turbulence unchanged.
     near = storm.fifty_year_gust(x, y, lift, rise=1.0, shelter=0.15, coast_km=1.0, shake_wind=24.0)
-    assert near == pytest.approx(gust * 1.78 / 1.62)
-    # Where the map has that very wind the two rules are one.
+    assert near == pytest.approx(1.52 / (1 + shake) * (mean * (1.78 / 1.62) + shake * 24.0))
+    # Inland (>=100 km) adds no coastal exposure, so both match.
+    assert storm.fifty_year_gust(x, y, lift, rise=1.0, shelter=0.15, coast_km=120.0, shake_wind=24.0) == pytest.approx(gust)
+    # Where the map has that very wind (without coast) the two rules are one.
     assert storm.fifty_year_gust(x[0], y[0], 0.1, shake_wind=wind[0]) == pytest.approx(storm.fifty_year_gust(x[0], y[0], 0.1))
+
+
+@pytest.mark.parametrize("bad", [-0.1, 1.1, np.nan])
+def test_invalid_shelter_with_shake_wind(bad):
+    with pytest.raises(ValueError, match="shelter"):
+        storm.fifty_year_gust(400000, 300000, 0, shelter=bad, shake_wind=24.0)
 
 
 @pytest.mark.parametrize("bad", [0.0, -1.0, np.nan, np.inf])

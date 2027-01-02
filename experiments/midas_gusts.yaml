@@ -315,9 +315,10 @@ distance_weights:
     outer limits -0.01325 to +0.00110. The script prints each site's changes.
   decision: >
     Keep station weighting optional for periods with reference observations.
-    Nine stations still miss at least one mark. Sharing storms can help
-    reconstruct those years without improving forecasts for other years.
-    The release default and frozen forecast stay unchanged pending swarm#59.
+    Nine stations of the 66-station whole-record panel still miss at least one
+    mark. Sharing storms can help reconstruct those years without improving
+    forecasts for other years. The release default and frozen forecast stay
+    unchanged pending swarm#59.
 
 even_shake:
   status: building, 2027-01-02
@@ -375,7 +376,9 @@ even_shake:
     0.0643 on climate_25 and 0.0788 to 0.0745 on whole_20. Joint passes go 19 to 18 and 57 to 57.
   worse: >
     Wisley in Surrey stays the worst miss on whole_20 and modern. The candidate was 24.7% too strong there
-    and the new rule is 29.4%, since it raises gusts where the map is calm. Against the old curves of check 5.4 (read by eye, spent) at rise 1.10 and shelter 0.15 the
+    and the new rule is 29.4%, since it raises gusts where the map is calm. On 1999-2024 the release default
+    is still better than both (RMS50 0.084 and 36 of 48 passing, against 0.097 and 33 for even_shake at rise 1.10).
+    Against the old curves of check 5.4 (read by eye, spent) at rise 1.10 and shelter 0.15 the
     worst 50-year miss goes from 13.0 to 13.7% at Eskdalemuir, Larkhill from 7.0 to 3.7% low and Tiree from 4.9 to 10.5% low.
     With the default rise of 1.04 Tiree falls to 15.4% low, so at that rise it should not be used for that check.
   other_masts: >
@@ -403,4 +406,69 @@ shake_forecast: # written 2027-01-02, before any MIDAS test station was delivere
     - mark panel (climate, 25 years or more, or 20 if under ten stations hold 25), root mean square log error at 50 years at most 0.10 and below the first candidate's
     - whole record, 20 years or more, at most 0.11 and below the first candidate's
   expected: both marks met, 0.065 to 0.085 on the mark panel, 65 to 85% of stations within 10% at both periods, not every station
+  if_both_pass: >
+    Since shake_forecast requires RMS50 strictly below the first candidate on both the mark panel
+    and whole_20, if both rules meet their marks then even_shake (rise 1.10, shelter 0.15,
+    shake_wind 24.0) is preferred over the first candidate for the 1981-2010 storm climate.
+    The release default still changes only after Fergus's era decision in swarm#59 and authorisation.
   if_it_fails: the option stays off and the first candidate is judged by its own marks alone
+
+coast_and_contrast:
+  status: building, 2027-01-02
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  cost: CPU, 12 s with both caches
+  inputs: Same MIDAS Open build delivery a21a57cdfc29 and terrain as even_shake. No test or sealed records read.
+  question: >
+    Does the even_shake gust/mean split reflect constant turbulence across regions, or coastal
+    smoothness confounding? And once shake_wind=24 flattens the wind map, does adding coastal
+    exposure (scaling only the mean wind vs the full gust) or fitting a map power improve on it?
+  coastal_slopes: # gust, 50-year hourly mean, gust over mean on coastal (<5 km) stations alone
+    climate_25: [13, "+0.52", "+0.88", "-0.36"]
+    whole_30: [17, "+0.48", "+0.58", "-0.11"]
+    whole_20: [31, "+0.53", "+0.53", "-0.00"]
+    modern_1999_2024: [23, "+0.47", "+0.47", "+0.00"]
+  gust_factor_corr: # correlation of station median gust-to-mean ratio (>=20 kt) with log10(dsea), log(map), partial | log10(dsea)
+    climate_25: [+0.64, -0.38, -0.13]
+    whole_30: [+0.63, -0.35, -0.04]
+    whole_20: [+0.61, -0.30, -0.05]
+    modern_1999_2024: [+0.68, -0.28, -0.07]
+  correction: >
+    The earlier even_shake reading that turbulence speed is constant across regions was confounded
+    by coastal exposure. On coastal stations alone (<5 km to the sea, spanning the full 21.8 to
+    30.2 m/s map range), 50-year gusts and 50-year hourly means rise at the same rate against the
+    wind map (+0.53 and +0.53 on whole_20; +0.47 and +0.47 on modern), with zero gust-over-mean
+    slope. Controlling for distance to the sea removes the gust-factor trend with map wind
+    (partial correlation -0.04 to -0.13). Northern stations are mostly coastal (smoother fetch,
+    higher mean wind, lower gust factor) while southern stations are mostly inland, which created
+    the apparent 1.04 hourly-mean slope and -0.37 gust/mean split when pooled. The real underlying
+    pattern is that the wind map itself overstates the regional contrast of both mean winds and
+    gusts once coastal exposure is separated, so shake_wind=24 works empirically as regional
+    contrast damping rather than constant-speed turbulence.
+  model_change: >
+    In storm.fifty_year_gust, when both coast_km and shake_wind are given, near_sea(coast_km) now
+    scales only the mean-wind part wind * (1 + hill) and leaves the fixed shake * shake_wind term
+    unchanged (default and single-option paths are bit-identical). This aligns storm.py with
+    records.yaml and beats multiplying the full gust by near_sea on 5 of 6 panels for nearest
+    coast and 6 of 6 panels for 6-bearing upwind coast under leave-one-northing-band-out rise fits.
+  # Leave-one-northing-band-out rise fit: RMS50 for even, even+near(mean), even+near(full),
+  # even+up6(mean), even+up6(full), nested fitted map power, nested power + up6.
+  regional_fit_rms50:
+    climate_25: [0.0673, 0.0703, 0.0733, 0.0672, 0.0702, 0.0757, 0.0725]
+    climate_20: [0.0643, 0.0689, 0.0726, 0.0676, 0.0723, 0.0691, 0.0696]
+    whole_30: [0.0697, 0.0711, 0.0734, 0.0695, 0.0725, 0.0727, 0.0729]
+    whole_20: [0.0879, 0.0872, 0.0882, 0.0853, 0.0861, 0.0912, 0.0869]
+    modern_1999_2024: [0.0744, 0.0701, 0.0695, 0.0720, 0.0733, 0.0773, 0.0785]
+    winters_1999_2012: [0.0927, 0.0910, 0.0913, 0.0946, 0.0975, 0.0972, 0.1030]
+  paired: >
+    Against even_shake alone, every 90% paired station bootstrap interval (seeds 42, 43, 44) for
+    even + near (mean) and even + up6 (mean) includes zero on all six panels; even + up6 (mean)
+    cuts the worst miss on all six panels (climate_25 19.5% to 16.5%, whole_20 27.3% to 24.7%,
+    modern 22.4% to 19.9%) but worsens climate_20 (+0.0034) and winters (+0.0018) and loses five
+    joint passes on whole_20 (50 to 45). Fitting a separate map power outside each held-out band
+    is worse than even_shake on all six panels.
+  decision: >
+    Keep the mean-wind coast x shake_wind fix in storm.py, do not add a third rule or coastal grid
+    to MapGround/FineGround, and keep both frozen forecasts (candidate and even_shake) ready for
+    the one Tier-2 test look. Remaining build-panel scatter under even_shake (0.064 to 0.072 on
+    the climate and 30-year panels) is close to 30-year Gumbel sampling noise (~0.046) plus local
+    site roughness, so park issue #32 on build panels until swarm#59 is decided and test data arrive.
