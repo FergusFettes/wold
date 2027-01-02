@@ -1,0 +1,236 @@
+issue: 18
+status: building
+question: >
+  Two questions left open by stream_mound.yaml:
+  (1) Wales at 200 to 400 m: do matched English and Scottish squares of like rain,
+  slope and warmth carry mapped peat (and what does the uniform LandIS soil survey
+  find in Wales vs England), or is older hard rock leaking too little?
+  (2) Straight-line nearest-stream lookup in stream_mound.py gave high <= 0 on
+  24.8% of E&W hill 50 m pixels (11.5% negative, looking uphill or across ridges,
+  and 13.3% zero on narrow upland burns), turning 22.0% of Welsh hill cuts (27.3%
+  on the steepest fifth) into fall == 0 (automatically tight). Does routing height
+  and distance downhill along D8 flow paths (`wold.habitat.routed_mound`) with the
+  exact x -> 0 limit `slope / L` on burn pixels (`wold.habitat.mound_fall`) mend
+  that artifact, improve independent soil-boring prediction, and improve peat
+  placement without inflating Wales?
+change: >
+  Add `routed_mound` and `mound_fall` to `src/wold/habitat.py`. For every 50 m
+  pixel, trace downhill along D8 flow directions to the undug stream network to
+  get routed HAND (>= 0), D8 flow-path distance, and chord distance to that same
+  routed outlet pixel. On burn pixels (`on_drain`), use the exact x -> 0 Dupuit
+  limit `slope / (2 * way)` instead of 0; keep `fall == 0` on genuinely flat
+  off-stream valley floors. Leave release rules and defaults unchanged.
+cheaper_checks:
+  unit_tests: >
+    tests/test_routed_mound.py verifies exact Dupuit agreement on a planar slope,
+    no cross-ridge negative heights on twin valleys (where straight-line gave -30 m),
+    slope / L limit on stream pixels, and fall == 0 preserved on flat off-stream floors.
+  straight_line_zero_ablation: >
+    On stream_mound's existing ground.npz (7,971 build squares, 3 seeds), replacing
+    only fall == 0 cuts with slope / (2 * way) dropped tight E&W hills from 40.6%
+    back to 24.7% (Wales hills 36.8% to 18.0%), dropped Britain cover from 15.47-15.77%
+    to 14.37-14.63% (within 0.04 pts of slope underfoot), dropped Wales deep from
+    6.60-6.82% to 5.42-5.60% (Wales 200-400 m from 9.49-10.02% to 7.13-7.49%), raised
+    Britain wettest lead from +8.93..+9.07 to +10.25..+10.60, and raised England deep
+    lead over wettest by +4.4 pts (+13.76..+14.07 to +18.15..+18.44).
+    On the 5,041 build borings, 46.9% of straight-line tight borings (55.8% of NSI
+    tight pits) had h <= 0; restricted to h > 0, mound tight still beat non-tight on
+    like slopes by +0.076 [0.011, 0.160].
+expected_before_compute_run:
+  routed_geometry: >
+    Eliminates all negative heights (0% vs 11.5% in stream_mound) and eliminates
+    burn-pixel fall == 0 on steep hill fifths (steepest Welsh fifth fall == 0 drops
+    from 27.3% to under 3%). Window exits inside PAD=30 (1.5 km) stay under 2% on
+    hills.
+  borings_5041: >
+    Routed mound (both path and chord) beats tight-by-slope on Brier score and keeps
+    a positive like-slope held-soil lead (+4 to +10 points) without relying on h <= 0.
+    Continuous log(rain / routed_fall) stays competitive when floored at 1 m.
+  britain_map_3_seeds: >
+    Tight E&W hills drops from 40.6% (straight-line) to 20-28% (Wales hills 14-21%).
+    Britain 10 cm cover lands near 14.2-14.9% (below 15.2% with perch 0.2 on pits'
+    share; 15.0-15.6% with shut on pits' share), with Britain wettest lead +10.0 to
+    +10.9 and drained lead +3.8 to +4.8 (beating straight-line mound across 50 km
+    blocks). Scotland stays near 36-37% (hills 40-42%). England deep lead rises above
+    slope underfoot (+15 to +19 over wettest). Wales deep drops from 6.6-6.8% back to
+    5.0-5.8% (200-400 m back to 6.5-7.8%, in line with LandIS NSI's 7.38%).
+run: |
+  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/routed_mound.py ground ~/data/wold/natural ~/data/wold/britain-recorded-3f8ee24f.npz ~/data/wold/pieces.npz ~/data/wold/routed_ground.npz 20
+  NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/routed_mound.py field ~/data/wold/natural ~/data/wold/britain-recorded-3f8ee24f.npz ~/data/wold/pieces.npz ~/data/wold/routed_ground.npz $SWARM_JOB_SUMMARY/routed_field.npz 16
+  uv run python experiments/routed_mound.py wales IN STORE WAYS COUNTRIES OLD_GROUND TILL HD WARM SEEDS LANDIS
+  uv run python experiments/routed_mound.py pits IN STORE routed_field.npz LANDIS old_field.npz
+  uv run python experiments/routed_mound.py score IN STORE WAYS COUNTRIES routed_ground.npz OLD_GROUND TILL HD WARM SEEDS LANDIS
+job: 20270102T145209Z-599c-routed-mound
+inputs: >
+  Code commit 707e8b5 (forecast committed at 75286ac). Same British build inputs
+  and growth archives as stream_mound.yaml and rock_capacity.yaml. Outputs:
+  routed_ground.npz sha256 1b946d8365953dcb, routed_field.npz sha256 ad71aace330f6142.
+  Only part 1 of peat_map.npz and *.build.jsonl LandIS files are read; no held data
+  or Norwegian map opened.
+Cost: "compute box, 20/16 processes, 98 s wall, 12.2 GB peak (routed_ground + routed_field); local scoring 54 s total (wales 16 s, pits 5 s, score 33 s), 3 seeds, nothing grown"
+decision: >
+  Keep the release rules and keep `routed_mound` / `mound_fall` in `wold.habitat`
+  as a tested geometry utility rather than replacing `slope underfoot` as the
+  tight-ground rule. Two open questions from stream_mound.yaml are settled:
+  (1) Wales 200 to 400 m is NOT evidence that older hard rock leaks too little.
+  Matched English and Scottish squares of like rain, slope and warmth carry 25 to
+  35% mapped deep peat (60 to 67% peaty in England), and uniform LandIS field
+  surveys (Group 10 >= 40 cm peat) find almost identical deep-peat shares in
+  Wales and England on cool hills (AUGER part 1 cool 200 to 400 m: 6.46% Wales vs
+  6.76% England; >= 400 m: 23.60% vs 22.91%; NSI 5 km build grid: Wales 7.38% at
+  200 to 400 m and 6.25% overall). The apparent Welsh excess and opposite English
+  shortfall come largely from the two maps' different constructions (Peatlands of
+  Wales 2022 maps 2.66% on part-1 cool 200-400 m AUGER sites and 1.97% across all
+  200-400 m, while England Peat Map >= 0.4 m maps 33.7% on sample cool 200-400 m
+  boring squares where AUGER finds 9.4%). Do not add a leak to older hard rock.
+  (2) Straight-line mound's Britain cover gain (15.5-15.8%) and borings lead
+  (+7.8 pts) in stream_mound.yaml came from its high <= 0 artifact (24.8% of E&W
+  hill pixels, 22.0% of Welsh hill cuts, and 9.3% on_drain burn pixels where
+  soils are wet streamside flushes: on_drain alone beats slope in 93/100 draws,
+  +11.1 [+7.2, +15.8] pts on like slopes). Once fixed by downhill routing, routed
+  mound eliminates negative heights and burn-pixel zeros (0.0% Welsh hill fall == 0)
+  and strictly beats straight-line mound across 50 km blocks on Britain and Scotland
+  in all 3 seeds, cutting Wales deep peat to 4.6-4.8% (6.0-6.3% at 200-400 m, right
+  beside LandIS). However, routed mound does not beat slope underfoot on either the
+  5,041 borings or the British peat map, and leaves Britain at 14.15-14.41%, still
+  below the 15.2% floor.
+wales_crosscheck:
+  matched_wales_200_400m_n69:
+    vs_England_all_5nn: "67/69 matched; Wales map40 4.6% (grown-wtd 7.0%), grown 30.8% | England 5-NN map40 29.5% (wtd 35.0%), mapAny 61.5%, grown 27.6%"
+    vs_England_bare_5nn: "67/69 matched; England bare 5-NN map40 24.8% (wtd 28.6%), mapAny 60.3%, grown 24.0%"
+    vs_Scotland_all_5nn: "69/69 matched; Wales map40 5.3% (wtd 8.5%), grown 31.1% | Scotland 5-NN map 28.2% (wtd 33.3%), grown 35.1%"
+  same_rock_older_hard_rock_cool_200_400m:
+    Wales: "n=75, bare 96%, S=1233 mm, slope 10.4 deg, grown40 19.5%, map40 3.9%"
+    England: "n=16, bare 62%, S=1515 mm, slope 11.2 deg, grown40 28.3%, map40 34.0%, mapAny 65.3%"
+    Scotland: "n=128, bare 38%, S=1113 mm, slope 8.7 deg, grown40 36.9%, map 31.8%"
+  landis_nsi_build_group10_ge40cm:
+    Wales_all_build: "n=384: ALL 6.25%, <200m 0.97% (206), 200-400m 7.38% (122; cool 12.82% of 39), >=400m 23.21% (56)"
+    England_all_build: "n=2353: ALL 3.53%, <200m 1.33% (2028), 200-400m 10.24% (254; cool 18.64% of 118), >=400m 42.25% (71)"
+  landis_auger_build_part1_group10_ge40cm:
+    Wales: "n=1990: ALL 5.98% (peat_map 3.78%), 200-400m 4.94% (map 2.69%), 200-400m cool 6.46% (map 2.66%), >=400m 23.60% (map 20.21%)"
+    England: "n=26965: ALL 2.27% (mapAny 6.97%), 200-400m 3.94% (mapAny 37.04%), 200-400m cool 6.76% (mapAny 59.48%), >=400m 22.91% (mapAny 68.82%)"
+  landis_auger_in_7971_sample_cool_200_400m:
+    Wales: "n=35 (7 sq): Group 10 8.6%, 7.2 peaty gley 37.1%, map40 2.3%"
+    England: "n=128 (32 sq): Group 10 9.4%, 7.2 peaty gley 14.1%, map40 33.7%, mapAny 70.7%"
+routed_geometry:
+  field_ew_hills_36555_sq: "on_drain 13.2%, off-stream hand==0 0.4%, negative 0.0%, exited 0.02%"
+  ground_7877_sq:
+    All: "on_drain 4.5%, exited 5.31%, fall_path==0 1.1% (fifths [3.0, 1.2, 0.6, 0.4, 0.4])"
+    EW_hills: "on_drain 10.1%, exited 0.63%, fall_path==0 0.1% (fifths [0.3, 0.0, 0.0, 0.0, 0.2])"
+    Wales_hills: "on_drain 12.0%, exited 0.03%, fall_path==0 0.0% (fifths [0.1, 0.0, 0.0, 0.0, 0.1])"
+    Scot_hills: "on_drain 11.3%, exited 0.07%, fall_path==0 0.2% (fifths [1.1, 0.1, 0.0, 0.0, 0.0])"
+  tight_percent_of_fifths:  # [all, E&W hills, Wales hills, Scot hills]
+    slope_underfoot: [41.2, 23.0, 13.5, 74.1]
+    straight_line_mound: [47.3, 40.6, 36.8, 80.2]
+    routed_mound_path: [42.3, 19.4, 11.6, 72.9]
+    routed_mound_chord: [40.4, 17.9, 10.2, 71.7]
+    wales_hill_fifths_0_to_4:
+      slope_underfoot: [27.1, 15.2, 10.9, 8.3, 6.3]
+      straight_line_mound: [40.7, 35.4, 35.2, 36.5, 36.2]
+      routed_mound_path: [19.9, 12.3, 9.9, 8.3, 7.7]
+      routed_mound_chord: [17.0, 10.2, 8.8, 7.6, 7.3]
+pits_5041_borings:
+  diagnostics: "NSIsite (n=326) on_drain 15.3%, off-stream hand==0 0.3%, exited 0.00%; AUGERsite (n=5041) on_drain 9.3%, off-stream hand==0 0.2%, exited 0.08%"
+  brier_and_beats_slope_of_100:
+    one_share: [0.2543, 0]
+    slope: [0.2441, 0]
+    tight_by_slope: [0.2457, 2]
+    tight_by_routed_path: [0.2477, 12]
+    tight_by_routed_chord: [0.2460, 25]
+    tight_by_routed_path_dem_on_drain: [0.2456, 26]
+    on_drain_upland_burn: [0.2432, 93]
+    log_rain_over_routed_path: [0.2445, 44]
+    log_rain_over_routed_chord: [0.2441, 52]
+    log_rain_over_routed_path_ge1m: [0.2441, 52]
+    tight_by_straight_line_mound: [0.2434, 84]
+  held_more_on_like_slopes_5_50_95:
+    tight_by_slope: [-0.095, 0.008, 0.136]
+    tight_by_routed_path: [-0.030, 0.042, 0.135]
+    tight_by_routed_chord: [-0.011, 0.062, 0.150]
+    tight_by_routed_path_dem_on_drain: [-0.006, 0.061, 0.145]
+    on_drain_upland_burn: [0.072, 0.111, 0.158]
+    tight_by_straight_line_mound: [0.041, 0.078, 0.123]
+# Seeds 0, 1, 2: [grown %, half-sq lead wettest, half-sq lead drained, ground-area lead wettest, r]
+scores:
+  slope_underfoot:
+    Britain: [[14.34, 14.49, 14.59], [10.75, 10.56, 10.44], [4.83, 4.50, 4.25], [9.62, 9.46, 9.34], [0.687, 0.686, 0.686]]
+    Scotland: [[36.01, 36.36, 36.77], [8.56, 8.35, 8.23], [2.40, 2.39, 2.55], [7.27, 6.98, 6.86], [0.638, 0.636, 0.638]]
+    Scottish_hills: [[40.78, 41.48, 41.92], [6.20, 5.28, 5.05], [-0.85, -0.84, -1.00], [5.49, 4.75, 4.42], [0.577, 0.574, 0.572]]
+    Scottish_lowlands: [[32.37, 32.44, 32.84], [8.34, 8.27, 7.94], [4.64, 4.48, 4.54], [7.03, 6.99, 6.68], [0.669, 0.667, 0.671]]
+    England_deep: [[1.36, 1.36, 1.36], [13.91, 13.76, 14.07], [3.95, 3.79, 4.13], [7.72, 7.56, 7.70], [0.443, 0.441, 0.441]]
+    Wales_deep: [[5.28, 5.36, 5.48], [2.30, 1.34, 1.57], [-6.02, -5.93, -5.55], [4.79, 4.24, 4.15], [0.358, 0.359, 0.355]]
+    Wales_200_400m_deep: [[6.82, 6.92, 7.29], [-4.51, -4.44, -4.22], [-4.51, -4.44, -4.22], [1.97, 1.90, 1.77], [0.392, 0.395, 0.381]]
+    south_deep: [[1.94, 1.95, 1.97], [9.94, 9.70, 9.91], [0.93, 0.41, -0.33], [7.58, 7.41, 7.48], [0.400, 0.399, 0.398]]
+  straight_line_mound:
+    Britain: [[15.47, 15.62, 15.77], [8.93, 9.00, 9.07], [2.71, 2.59, 2.72], [7.91, 7.96, 7.99], [0.689, 0.689, 0.689]]
+    Scotland: [[38.10, 38.46, 38.98], [6.69, 6.55, 6.43], [1.18, 1.10, 0.94], [5.25, 5.10, 5.08], [0.632, 0.630, 0.632]]
+    Scottish_hills: [[41.66, 42.38, 42.91], [4.78, 4.68, 4.51], [-1.31, -1.31, -1.57], [4.37, 4.18, 4.02], [0.576, 0.573, 0.572]]
+    Scottish_lowlands: [[35.37, 35.46, 35.98], [4.33, 4.21, 4.02], [2.47, 2.21, 2.58], [3.35, 3.17, 3.09], [0.663, 0.661, 0.665]]
+    England_deep: [[1.51, 1.51, 1.50], [14.42, 14.24, 14.85], [6.96, 6.80, 6.98], [6.44, 6.42, 6.64], [0.483, 0.480, 0.479]]
+    Wales_deep: [[6.60, 6.69, 6.82], [0.57, 0.87, 0.79], [-5.34, -4.95, -4.93], [4.50, 4.27, 3.77], [0.398, 0.402, 0.398]]
+    Wales_200_400m_deep: [[9.49, 9.67, 10.02], [-1.31, -1.28, -1.24], [-1.31, -1.28, -1.24], [2.63, 2.61, 2.64], [0.541, 0.554, 0.549]]
+    south_deep: [[2.26, 2.28, 2.29], [11.00, 10.97, 10.97], [1.67, 1.71, 1.74], [7.65, 7.54, 7.36], [0.431, 0.430, 0.427]]
+  routed_mound_path:
+    Britain: [[14.15, 14.29, 14.41], [10.46, 10.14, 10.05], [4.44, 4.26, 3.96], [9.34, 9.15, 9.00], [0.685, 0.684, 0.684]]
+    Scotland: [[36.03, 36.36, 36.79], [7.95, 7.74, 7.67], [1.83, 1.80, 1.99], [6.75, 6.46, 6.37], [0.635, 0.633, 0.635]]
+    Scottish_hills: [[40.08, 40.77, 41.22], [5.88, 5.98, 5.56], [-0.51, -1.05, -0.80], [5.16, 5.39, 4.99], [0.581, 0.577, 0.576]]
+    Scottish_lowlands: [[32.93, 33.00, 33.41], [6.73, 6.44, 6.24], [3.59, 3.33, 3.72], [5.62, 5.36, 5.16], [0.665, 0.662, 0.666]]
+    England_deep: [[1.21, 1.22, 1.22], [18.19, 18.10, 18.13], [3.33, 3.28, 3.34], [9.10, 9.04, 8.96], [0.424, 0.424, 0.423]]
+    Wales_deep: [[4.62, 4.72, 4.80], [2.64, 2.59, 2.84], [-8.61, -8.43, -8.00], [5.83, 5.61, 5.21], [0.364, 0.366, 0.365]]
+    Wales_200_400m_deep: [[5.99, 6.13, 6.32], [-4.75, -4.65, -4.51], [-4.75, -4.65, -4.51], [3.11, 3.19, 3.10], [0.473, 0.477, 0.471]]
+    south_deep: [[1.72, 1.73, 1.75], [12.00, 11.58, 10.96], [0.82, 0.78, 1.05], [7.91, 7.49, 6.88], [0.390, 0.390, 0.389]]
+  routed_mound_chord:
+    Britain: [[13.88, 14.02, 14.14], [10.78, 10.75, 10.61], [5.02, 4.69, 4.66], [9.66, 9.59, 9.49], [0.687, 0.686, 0.686]]
+    Scotland: [[35.50, 35.83, 36.24], [8.26, 8.17, 8.05], [2.37, 2.13, 2.16], [7.00, 6.97, 6.79], [0.641, 0.639, 0.641]]
+    Scottish_hills: [[39.76, 40.45, 40.88], [6.14, 5.65, 5.85], [-0.46, -0.86, -0.98], [5.41, 5.12, 5.29], [0.583, 0.579, 0.578]]
+    Scottish_lowlands: [[32.24, 32.30, 32.70], [7.85, 7.59, 7.59], [4.24, 3.99, 3.74], [6.64, 6.42, 6.41], [0.671, 0.669, 0.673]]
+    England_deep: [[1.18, 1.18, 1.18], [18.15, 17.97, 18.22], [2.83, 2.67, 2.96], [8.91, 8.80, 8.92], [0.420, 0.420, 0.419]]
+    Wales_deep: [[4.30, 4.40, 4.48], [2.27, 2.22, 2.50], [-9.82, -9.61, -9.12], [6.07, 5.48, 5.29], [0.354, 0.355, 0.355]]
+    Wales_200_400m_deep: [[5.60, 5.73, 5.93], [-5.09, -4.97, -4.80], [-5.09, -4.97, -4.80], [3.10, 2.92, 2.87], [0.465, 0.469, 0.465]]
+    south_deep: [[1.64, 1.65, 1.67], [13.16, 12.95, 13.14], [1.44, 1.23, 0.64], [8.09, 8.01, 8.01], [0.388, 0.387, 0.386]]
+  routed_mound_path_shut_on_pits:
+    Britain: [[14.96, 15.11, 15.28], [8.98, 8.85, 8.72], [2.94, 2.76, 2.56], [8.11, 7.89, 7.74], [0.691, 0.689, 0.690]]
+    Scotland: [[37.14, 37.50, 38.02], [6.74, 6.31, 6.28], [1.11, 0.93, 0.69], [5.44, 5.07, 4.87], [0.624, 0.622, 0.624]]
+    Scottish_hills: [[40.59, 41.30, 41.84], [5.34, 4.86, 4.37], [-1.33, -1.46, -1.70], [4.78, 4.39, 3.82], [0.570, 0.567, 0.565]]
+    England_deep: [[1.53, 1.53, 1.52], [16.30, 15.72, 16.17], [8.92, 8.35, 8.76], [8.09, 7.79, 7.83], [0.508, 0.502, 0.502]]
+    Wales_deep: [[6.24, 6.30, 6.45], [-0.60, -0.19, -0.37], [-6.81, -6.39, -6.42], [3.83, 4.04, 3.90], [0.401, 0.408, 0.399]]
+    south_deep: [[2.22, 2.23, 2.25], [12.07, 11.68, 11.73], [3.44, 2.82, 2.33], [8.63, 8.38, 8.21], [0.457, 0.454, 0.450]]
+paired_blocks_routed_path:  # 5th to 95th percentiles over 1,000 draws of 50 km blocks, seeds 0, 1, 2
+  vs_straight_line_mound:
+    Britain_d_wet: [[0.07, 2.51], [0.16, 2.54], [0.18, 2.56]]
+    Britain_d_dr: [[-0.02, 2.59], [-0.04, 2.54], [-0.01, 2.57]]
+    Scotland_d_wet: [[0.20, 2.20], [0.16, 2.15], [0.26, 2.24]]
+    Scotland_d_dr: [[0.05, 2.07], [-0.05, 2.02], [0.06, 2.13]]
+  vs_slope_underfoot:
+    Britain_d_wet: [[-0.98, 0.15], [-0.97, 0.18], [-0.94, 0.16]]
+    Scotland_d_wet: [[-1.08, -0.20], [-1.05, -0.21], [-1.02, -0.17]]
+    Scottish_hills_d_wet: [[-0.52, 1.04], [-0.57, 1.11], [-0.56, 1.05]]
+    England_deep_d_wet: [[-3.75, 6.38], [-3.83, 6.25], [-3.87, 6.15]]
+    Wales_deep_d_wet: [[-3.65, 2.86], [-3.65, 2.85], [-3.50, 3.06]]
+    south_deep_d_wet: [[-2.50, 4.23], [-2.43, 4.12], [-2.62, 4.25]]
+against_the_forecast: >
+  Geometry matched the forecast closely (0.0% negative heights, 0.0% Welsh hill
+  fall == 0, 0.03-0.63% hill exits). Britain and Wales cover landed slightly lower
+  than foretold (Britain 14.15-14.41% vs 14.2-14.9%, Wales 4.62-4.80% vs 5.0-5.8%,
+  Wales 200-400 m 5.99-6.32% vs 6.5-7.8%) because routing removed even more falsely
+  tight hilltop/cross-ridge pixels than the zero-ablation alone (tight E&W hills
+  19.4% vs 24.7%). Britain wettest lead (+10.05..+10.46) and England deep lead
+  (+18.10..+18.19) matched the forecast, and routed mound beat straight-line mound
+  strictly across 50 km blocks on Britain and Scotland. The borings forecast was
+  WRONG: removing the on_drain burn-pixel zeroing eliminated the binary mound's
+  Brier and like-slope advantage (12/100 path, 25/100 chord; intervals span zero),
+  showing that stream_mound's borings signal came from streamside flush pixels
+  (on_drain alone beats slope in 93/100 draws, +11.1 [+7.2, +15.8] pts).
+next: >
+  Park rock-tightness geometry tuning and do not add a leak to older hard rock.
+  With Scotland near mapped cover (36-38%) and Wales deep peat (4.6-5.5%) in line
+  with LandIS Group 10 field surveys, the remaining ~0.6-1.0 pt Britain 10 cm
+  shortfall below 15.2% comes from (a) scoring bogs() alone against a national
+  peat map that includes lowland fens (27-31 squares' worth on warm English
+  floodplains/lowlands where bogs() zeros floodplain area) and (b) drier cool
+  English hills (S < 900 mm). Next: add fens() on floodplains alongside the
+  till_6.0 cool blanket-bog rule on the 7,971 build squares (3 paired seeds) to
+  test whether bog + fen clears the 15.2-19.2% British band cleanly across all
+  nations before proposing a candidate default.
+credit: >
+  As stream_mound.yaml and till_side.yaml.

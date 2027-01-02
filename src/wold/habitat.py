@@ -181,6 +181,66 @@ def _carry(idxs_ds, seq, drain, value):
     return out
 
 
+@numba.njit
+def _routed_drain(idxs_ds, seq, drain, z, nx, res):
+    """Height above the downstream `drain` pixel (`hand`, m), D8 flow-path distance (`path`, m)
+    and chord distance (`chord`, m) to that same drain pixel. Pixels leaving the grid before
+    meeting a drain get `meets = -1` and NaN."""
+    n = z.size
+    meets = np.full(n, -1, np.int64)
+    path = np.full(n, np.nan)
+    hand = np.full(n, np.nan)
+    chord = np.full(n, np.nan)
+    diag = res * math.sqrt(2.0)
+    for i in seq:
+        if drain[i]:
+            meets[i] = i
+            path[i] = 0.0
+            hand[i] = 0.0
+            chord[i] = 0.0
+        else:
+            d = idxs_ds[i]
+            if d >= 0 and d != i and meets[d] >= 0:
+                m = meets[d]
+                meets[i] = m
+                step = diag if (i // nx != d // nx and i % nx != d % nx) else res
+                path[i] = path[d] + step
+                hand[i] = max(z[i] - z[m], 0.0)
+                dr = (i // nx) - (m // nx)
+                dc = (i % nx) - (m % nx)
+                chord[i] = res * math.hypot(dr, dc)
+    return meets, hand, path, chord
+
+
+def routed_mound(z: np.ndarray, drain: np.ndarray, res: float, flw=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Routed height above nearest `drain` pixel (m), D8 flow-path distance (m) and chord distance (m)
+    to that same drain pixel along downhill flow paths on terrain `z` (pixel size `res`, m).
+    Pixels that leave the grid before meeting `drain` are NaN. Pass an existing pyflwdir flow graph
+    `flw` to avoid rebuilding depressions."""
+    if flw is None:
+        flw = _flow(z, res)
+    zf = np.where(np.isfinite(z), z, 0.0).astype(np.float64)
+    _, hand, path, chord = _routed_drain(flw.idxs_ds, flw.idxs_seq, np.asarray(drain, bool).ravel(), zf.ravel(), z.shape[1], float(res))
+    land = np.isfinite(z)
+    return tuple(np.where(land, v.reshape(z.shape), np.nan) for v in (hand, path, chord))
+
+
+def mound_fall(hand: np.ndarray, dist: np.ndarray, half: np.ndarray, slope: np.ndarray | None = None, on_drain: np.ndarray | None = None) -> np.ndarray:
+    """Dupuit mound shape, 1/m: height above the stream over x * (L - x / 2), where `half` is the
+    stream-to-divide distance L (floored at `dist`). Times transmissivity T (m2/day), this is the
+    maximum steady recharge (m/day) the ground can shed before the water mound reaches the surface.
+    On `on_drain` pixels (dist == 0), reduces to the exact x -> 0 limit `slope / half` when `slope`
+    is given, rather than zeroing out a narrow stream's whole terrain pixel."""
+    h = np.maximum(np.asarray(hand, float), 0.0)
+    x = np.asarray(dist, float)
+    L = np.maximum(np.asarray(half, float), np.maximum(x, 0.0))
+    denom = x * (L - 0.5 * x)
+    out = np.where(x > 0, h / np.where(x > 0, denom, 1.0), np.where(np.isfinite(x), 0.0, np.nan))
+    if on_drain is not None and slope is not None:
+        out = np.where(on_drain, np.asarray(slope, float) / np.maximum(L, 1e-9), out)
+    return out
+
+
 # pyflwdir runs these two loops over every pixel in plain Python.
 _hand, _floodplains = numba.njit(dem.height_above_nearest_drain), numba.njit(dem.floodplains)
 

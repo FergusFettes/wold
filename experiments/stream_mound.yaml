@@ -13,10 +13,13 @@ change: >
   Read at five points of each terrain fifth, so part of a fifth can be tight.
   Crossed with pumped rock flow over 1, 3 and 10, as in rock_capacity.yaml.
 decision: >
-  Keep the release rules. The mound is the better test of which hill soils
-  are held wet and it puts Britain inside the 15.2 to 19.2% band with pumped
-  rock as it is. It does not place bogs better and adds to the excess in
-  Wales. Most of that excess lies at 200 to 400 m. Issue 18 stays open.
+  Keep the release rules. Looked at after seeing the data, the mound is the
+  better test of which hill soils are held wet, and it puts Britain inside the
+  15.2 to 19.2% band with pumped rock as it is. It does not place bogs better
+  and adds to the excess in Wales. Most of that excess lies at 200 to 400 m.
+  Issue 18 stays open. (Follow-up in routed_mound.yaml found that straight-line
+  nearest-stream lookup produced high <= 0 on 24.8% of E&W hill pixels and
+  fall == 0 on 22.0% of Welsh hill cuts, inflating tight ground and Wales cover.)
 run: |
   burns_old.py pieces, then stream_mound.py ground, check, field, pits, score, as its first lines say.
 inputs: >
@@ -56,6 +59,7 @@ pits: # 326 pits set the curves, 5,041 borings in 19 squares of 100 km judge the
     by mound: [0.041, 0.078, 0.123]
   brier: {one share: 0.2543, slope: 0.2441, and tight by slope: 0.2458, and tight by mound: 0.2434, and rain over the shape: 0.2429}
   better than slope alone, of 100 draws: {tight by slope: 2, tight by mound: 84, rain over the shape: 100}
+  fitted_log_odds_all_pits: [0.255, -3.935, 0.227]  # intercept, tan(slope), tight by mound (PITS in stream_mound.py)
   mark: >
     Not claimed as met. As a yes or no the mound wins 84 draws, under 95. The
     rain over the mound's shape wins 100, but by 0.0012, and only because

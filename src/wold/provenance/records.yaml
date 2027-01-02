@@ -59,6 +59,14 @@ rules:
     cite: 'height above nearest drainage: Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051'
     read: unread
     how: use the evened or raw channel level before clipping negative heights. Mapped water has no bank correction
+  routed Dupuit mound:
+    code: [habitat._routed_drain, habitat.routed_mound, habitat.mound_fall]
+    equation: 'fall = hand / (x * (max(L, x) - x / 2)), with hand and x traced downhill to the drain pixel reached along D8 flow directions, and slope / L on drain pixels themselves'
+    status: published
+    cite: Dupuit 1863
+    read: secondhand
+    how: standard Dupuit-Forchheimer steady water-table mound between a stream and a divide at L; routed downhill so ground never measures height against a stream upstream or across a ridge (experiments/routed_mound.yaml)
+    numbers: {1e-9: 'm; floor on L to avoid division by zero'}
   where channels begin:
     code: [habitat.channel_share]
     equation: 'channel where the sum upstream of area / threshold(ground) reaches 1'
