@@ -416,12 +416,14 @@ def period_rises(rows, references, *, fit_tail=False, power=0, rule=CANDIDATE):
 
 def map_slopes(got: dict, deal: dict, terrain: dict, panels: list) -> None:
     """Does a wind map twice as strong in the log mean a 50-year gust, and a 50-year hourly mean, twice as strong?
-    Least squares of each on the log of the map, the hill's share taken off, and 2,000 station resamples."""
+    Least squares of each on the log of the map, the hill's share taken off, and 2,000 station resamples.
+    Also splits coastal (<5 km) and inland (>=15 km) stations to separate coastal smoothness from regional contrast."""
     hourly = {s: {y: d | {"gust": d["mean"], "w_n": min(d["w_n"], d["w_mean_n"]), "s_n": min(d["s_n"], d["s_mean_n"])} for y, d in v.items()} for s, v in got.items()}
+    name_to_src = {deal[s]["name"]: s for s in terrain if s in deal}
     for label, rows, least, era in panels:
         mean = {r["name"]: r["g50"] for r in panel(hourly, deal, terrain, least, era)}
         rows = [r for r in rows if r["name"] in mean]
-        x, y, lift, g50 = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift", "g50"))
+        x, y, lift, g50, dsea = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift", "g50", "dsea"))
         wind = np.log(storm.region(x, y))
         gust = np.log(g50 / storm.on_hill(lift, shelter=CANDIDATE["shelter"]))
         flat = np.log([mean[r["name"]] for r in rows]) - np.log1p(np.clip(storm.VALUE["hill_shear"] * lift, -CANDIDATE["shelter"], storm.VALUE["hill_most"]))
@@ -432,6 +434,103 @@ def map_slopes(got: dict, deal: dict, terrain: dict, panels: list) -> None:
             w = w - w.mean(1, keepdims=True)
             slopes = (w * t).sum(1) / (w * w).sum(1)
             print(f"  {name:15s} {np.polyfit(wind, v, 1)[0]:+.2f} (90% of resamples {np.quantile(slopes, .05):+.2f} to {np.quantile(slopes, .95):+.2f})")
+        for sub, mask in (("coastal <5 km", dsea < 5.0), ("inland >=15 km", dsea >= 15.0)):
+            if mask.sum() >= 6:
+                wm, gm, fm = wind[mask], gust[mask], flat[mask]
+                sg, sm = np.polyfit(wm, gm, 1)[0], np.polyfit(wm, fm, 1)[0]
+                m_idx = np.random.default_rng(42).integers(len(wm), size=(2000, len(wm)))
+                ww = wm[m_idx]
+                ww = ww - ww.mean(1, keepdims=True)
+                sr = (ww * (gm - fm)[m_idx]).sum(1) / (ww * ww).sum(1)
+                print(f"  {sub:15s} (n={int(mask.sum()):2d}): gust {sg:+.2f}, hourly mean {sm:+.2f}, gust over mean {sg - sm:+.2f} (90% {np.quantile(sr, .05):+.2f} to {np.quantile(sr, .95):+.2f})")
+        ld = np.log10(np.maximum(dsea, 0.1))
+        X = np.column_stack([np.ones_like(ld), ld])
+        w_r = wind - X @ np.linalg.lstsq(X, wind, rcond=None)[0]
+        X2 = np.column_stack([np.ones_like(ld), wind, ld])
+        ratio = gust - flat
+        r_r = ratio - X @ np.linalg.lstsq(X, ratio, rcond=None)[0]
+        print(f"  50-yr ratio corr: with log10(dsea) {np.corrcoef(ratio, ld)[0, 1]:+.2f}, with log(map) {np.corrcoef(ratio, wind)[0, 1]:+.2f}, partial | log10(dsea) {np.corrcoef(r_r, w_r)[0, 1]:+.2f}")
+        for name, v in (("gust | dsea", gust), ("mean | dsea", flat), ("ratio | dsea", ratio)):
+            b = np.linalg.lstsq(X2, v, rcond=None)[0][1]
+            boots = [np.linalg.lstsq(X2[k], v[k], rcond=None)[0][1] for k in idx]
+            print(f"  {name:15s} {b:+.2f} (90% of resamples {np.quantile(boots, .05):+.2f} to {np.quantile(boots, .95):+.2f})")
+        gfs = np.array([
+            float(np.median([got[name_to_src[r["name"]]][str(yr)]["gf"] for yr in r["years"] if got[name_to_src[r["name"]]][str(yr)]["gf"] is not None]))
+            for r in rows
+        ])
+        gf_r = gfs - X @ np.linalg.lstsq(X, gfs, rcond=None)[0]
+        print(f"  hourly median gf corr: with log10(dsea) {np.corrcoef(gfs, ld)[0, 1]:+.2f}, with log(map) {np.corrcoef(gfs, wind)[0, 1]:+.2f}, partial | log10(dsea) {np.corrcoef(gf_r, w_r)[0, 1]:+.2f}")
+
+
+def coast_and_contrast(panels: list) -> None:
+    """Build-only test of coastal exposure combined with even_shake (scaling mean wind vs full gust, nearest vs
+    six storm bearings) and nested leave-one-band-out fitting of a wind-map power."""
+    land = british_land()
+    shake = storm.VALUE["gust_shake"]
+    cache = {}
+
+    def upwind_factor(x, y):
+        key = (round(x, 1), round(y, 1))
+        if key not in cache:
+            _, rays = coast_distances(land, x, y)
+            cache[key] = float(np.mean(storm.near_sea([0.0] * 6 if rays is None else rays)))
+        return cache[key]
+
+    print("\nCoast and map-contrast checks (building, leave-one-northing-band-out rise fit):")
+    for label, rows in panels:
+        if len(rows) < 10:
+            continue
+        x, y, lift, dsea, o50, o10 = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift", "dsea", "g50", "g10"))
+        bands = np.array([r["reg"] for r in rows])
+        v = storm.region(x, y)
+        hill = np.clip(storm.VALUE["hill_shear"] * lift, -CANDIDATE["shelter"], storm.VALUE["hill_most"])
+        up6 = np.array([upwind_factor(r["x"], r["y"]) for r in rows])
+        u_even = storm.fifty_year_gust(x, y, lift, rise=1.0, shelter=CANDIDATE["shelter"], shake_wind=EVEN["shake_wind"])
+        u_near_mean = storm.fifty_year_gust(x, y, lift, rise=1.0, coast_km=dsea, shelter=CANDIDATE["shelter"], shake_wind=EVEN["shake_wind"])
+        u_near_full = u_even * storm.near_sea(dsea)
+        u_up6_mean = storm.VALUE["gust_factor"] * (v * up6 * (1 + hill) + shake * EVEN["shake_wind"]) / (1 + shake)
+        u_up6_full = u_even * up6
+
+        def lbo(unit):
+            pred = np.empty_like(o50)
+            for b in np.unique(bands):
+                tr = bands != b
+                pred[~tr] = unit[~tr] * np.exp(np.mean(np.log(o50[tr] / unit[tr])))
+            return pred
+
+        def lbo_power(coast_fac):
+            pred = np.empty_like(o50)
+            for b in np.unique(bands):
+                tr = bands != b
+                p, a = np.polyfit(np.log(v[tr] / EVEN["shake_wind"]), np.log(o50[tr] / (storm.VALUE["gust_factor"] * EVEN["shake_wind"] * storm.on_hill(lift[tr], shelter=CANDIDATE["shelter"]) * coast_fac[tr])), 1)
+                pred[~tr] = storm.VALUE["gust_factor"] * EVEN["shake_wind"] * np.exp(a) * ((v[~tr] / EVEN["shake_wind"]) ** p) * storm.on_hill(lift[~tr], shelter=CANDIDATE["shelter"]) * coast_fac[~tr]
+            return pred
+
+        p_even = lbo(u_even)
+        print(f"  {label} (n={len(rows)}):")
+        for name, pred in (
+            ("even", p_even),
+            ("even + near (mean)", lbo(u_near_mean)),
+            ("even + near (full)", lbo(u_near_full)),
+            ("even + up6 (mean)", lbo(u_up6_mean)),
+            ("even + up6 (full)", lbo(u_up6_full)),
+            ("nested power", lbo_power(np.ones_like(v))),
+            ("nested power + up6", lbo_power(up6)),
+        ):
+            e = errors(pred, o50, o10)
+            r10 = float(np.sqrt(np.mean(np.log(storm.gust(pred, 0.9) / o10) ** 2)))
+            extra = ""
+            if name != "even":
+                parts = []
+                for s in (42, 43, 44):
+                    idx = np.random.default_rng(s).integers(len(rows), size=(2000, len(rows)))
+                    q = np.quantile(
+                        np.sqrt(np.mean(np.log(pred[idx] / o50[idx]) ** 2, 1)) - np.sqrt(np.mean(np.log(p_even[idx] / o50[idx]) ** 2, 1)),
+                        [0.05, 0.5, 0.95],
+                    )
+                    parts.append(f"s{s} {q[1]:+.4f} [{q[0]:+.4f}, {q[2]:+.4f}]")
+                extra = "  " + "  ".join(parts)
+            print(f"    {name:20s} rms50 {e.rms50:.4f} rms10 {r10:.4f} both {e.both:2d}/{len(rows)} worst {max(e.worst50, e.worst10):.1%}{extra}")
 
 
 def compare_periods(rows, references):
@@ -513,6 +612,7 @@ def main(folder: Path, part: str) -> None:
     if part == "build":
         winter_refs = panel(got, deal, terrain, 20, winter=True)
         map_slopes(got, deal, terrain, [("climate_25", climate25, 25, (1980, 2009)), ("whole_30", panels[2][1], 30, None), ("whole_20", whole20, 20, None), ("modern", panels[4][1], 20, (1999, 2024))])
+        coast_and_contrast(panels)
     for label, rows in panels:
         score(rows, label, building=part == "build")
         if part == "build" and rows:
