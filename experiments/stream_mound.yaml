@@ -11,6 +11,19 @@ change: >
   a divide at L. L is twice the square's mean way, as before, or x if more.
   Read at five points of each terrain fifth, so part of a fifth can be tight.
   Crossed with pumped rock flow over 1, 3 and 10, as in rock_capacity.yaml.
+decision: >
+  Keep the release rules. The mound is the better test of which hill soils
+  are held wet and it puts Britain inside the 15.2 to 19.2% band with pumped
+  rock as it is. It does not place bogs better and adds to the excess in
+  Wales. Most of that excess lies at 200 to 400 m. Issue 18 stays open.
+run: |
+  burns_old.py pieces, then stream_mound.py ground, check, field, pits, score, as its first lines say.
+inputs: >
+  Growths and inputs as in rock_capacity.yaml, same hashes. Nothing grown.
+  pieces 4ce5fcd11a57 made afresh by burns_old.py from OS VectorMap District,
+  OS Open Rivers and the 1:625,000 drift map. ground.npz 24e2ea0c75b121,
+  field.npz 7cd4e9274d84d3. Pits and borings cbd28462e184 and 6470a27e03a8,
+  the building parts, as in rock_share.yaml. Peat map's part 1 alone.
 expected_before_scoring: >
   Flat tops lose their floor, so less ground is tight. Welsh deep peat on
   ground now tight falls from 3.8% to 2 to 3%. British cover at 10 cm falls
@@ -23,3 +36,96 @@ pits_expected_before_run: >
   of 100 draws of 100 km squares, curves set on pits and judged on borings
   elsewhere, as hill_share.yaml asked of water. Expected to pass narrowly as
   the rain over the mound's shape, and to fail as a yes or no by rock.
+is_it_the_same_ground: >
+  The fifths were made again from 50 m terrain on 7,877 of 7,971 squares; the
+  rest keep the old rule. Ranks with the store's are 0.986 for slope and 0.934
+  for the way to a hollow. The mean way to a stream is the archive's within
+  1 m on all hills and northern low ground, and within 9.5 m on southern low
+  ground, where the archive used 25 points and this 100. The old rule on the
+  slopes made again moves British cover by 0.05 points.
+tight_percent_of_fifths: # all, England and Wales's hills, Scotland
+  slope underfoot: [41.2, 23.0, 62.7]
+  mound: [47.3, 40.6, 72.4]
+pits: # 326 pits set the curves, 5,041 borings in 19 squares of 100 km judge them, 200 m and over, no drift mapped, peat soils left out
+  borings held by slope band, tight then not: # 3 to 5, 6 to 10, 11 degrees and over
+    by slope underfoot: [[0.52, 0.57], [0.52, 0.54], [0.42, 0.30]]
+    by mound: [[0.58, 0.51], [0.59, 0.50], [0.36, 0.30]]
+  held more often than the rest on like slopes, 5, 50 and 95 % of draws:
+    by slope underfoot: [-0.093, 0.012, 0.141]
+    by mound: [0.041, 0.078, 0.123]
+  brier: {one share: 0.2543, slope: 0.2441, and tight by slope: 0.2458, and tight by mound: 0.2434, and rain over the shape: 0.2429}
+  better than slope alone, of 100 draws: {tight by slope: 2, tight by mound: 84, rain over the shape: 100}
+  mark: >
+    Not claimed as met. As a yes or no the mound wins 84 draws, under 95. The
+    rain over the mound's shape wins 100, but by 0.0012, and only because
+    ground no higher than its stream takes an extreme value. Held to 1 m up or
+    more it wins 68.
+  looked at after: >
+    Tight by mound beats tight by slope by 0.0014 to 0.0034 in Brier score.
+    The gap on like slopes above was not foretold either.
+# Seeds 0, 1, 2. 10 cm in Britain and Scotland, 40 cm where deep. Leads are points right over the wettest ground in equal amount, by half squares.
+scores: # mapped by half squares, mapped by ground, grown, lead
+  slope underfoot:
+    Britain: [17.06, 17.46, [14.34, 14.49, 14.59], [10.75, 10.56, 10.44]]
+    Scottish hills: [44.50, 44.91, [40.78, 41.48, 41.92], [6.20, 5.28, 5.05]]
+    England, deep: [2.70, 3.44, [1.36, 1.36, 1.36], [13.91, 13.76, 14.07]]
+    Wales, deep: [1.82, 3.18, [5.28, 5.36, 5.48], [2.30, 1.34, 1.57]]
+    Wales 200 to 400 m, deep: [0.43, 1.97, [6.82, 6.92, 7.29], [-4.51, -4.44, -4.22]]
+  slope to the stream:
+    Britain: [17.06, 17.46, [15.15, 15.31, 15.45], [9.65, 9.57, 9.57]]
+    Scottish hills: [44.50, 44.91, [41.58, 42.31, 42.85], [5.29, 5.18, 4.93]]
+    England, deep: [2.70, 3.44, [1.40, 1.40, 1.40], [16.83, 16.48, 17.10]]
+    Wales, deep: [1.82, 3.18, [6.17, 6.29, 6.33], [0.98, 0.96, 0.95]]
+  mound:
+    Britain: [17.06, 17.46, [15.47, 15.62, 15.77], [8.93, 9.00, 9.07]]
+    Scottish hills: [44.50, 44.91, [41.66, 42.38, 42.91], [4.78, 4.68, 4.51]]
+    England, deep: [2.70, 3.44, [1.51, 1.51, 1.50], [14.42, 14.24, 14.85]]
+    Wales, deep: [1.82, 3.18, [6.60, 6.69, 6.82], [0.57, 0.87, 0.79]]
+    Wales 200 to 400 m, deep: [0.43, 1.97, [9.49, 9.67, 10.02], [-1.31, -1.28, -1.24]]
+  mound, held as often as pits say:
+    Britain: [17.06, 17.46, [11.56, 11.69, 11.81], [2.61, 2.74, 2.62]]
+    Scottish hills: [44.50, 44.91, [20.81, 21.44, 21.83], [7.64, 6.51, 6.58]]
+    Wales, deep: [1.82, 3.18, [3.87, 4.01, 4.06], [-0.06, -0.06, 0.18]]
+mound_less_slope_underfoot: >
+  Lead over the wettest ground in Britain, 5 to 95 % over 50 km blocks: -2.99
+  to -0.60, -2.97 to -0.59, -2.93 to -0.60. More bog is harder to have right;
+  the correlation with the mapped share goes from 0.687 to 0.689 in Britain,
+  0.443 to 0.483 on England's deep peat and 0.358 to 0.398 on Wales's (seed 0).
+  Against slope-drained rain the British lead falls from 4.83, 4.50, 4.25 to
+  2.71, 2.59, 2.72.
+with_less_rock: >
+  Rock over 3 and the mound give Britain 17.09, 17.26, 17.43% and Wales 9.23,
+  9.35, 9.55% deep. So rock need not be cut to reach the band.
+counting_by_ground: >
+  The national rows before this set a share grown against squares at least half
+  peat. By ground Wales has 3.18% deep peat and not 1.82, so the old rule grows
+  1.7 times too much there and not 2.9. England has 3.44% and not 2.70, so it
+  lacks more. Britain moves by 0.4 points only. England's squares under 20%
+  peaty count as none, so its 3.44 is a little low.
+against_the_forecast: >
+  Right: deep peat on the Welsh ground the old rule calls tight falls from 3.78,
+  3.78, 3.89 to 2.67, 2.67, 2.71%. Wrong: more ground is tight, not less, for on the
+  quicker fifths the slope to the stream is 0.57 to 0.82 of that underfoot.
+  So British cover rises by 1.1 to 1.2 points, and Wales gains more on its
+  lower slopes than it loses on its tops. Its lead falls.
+where_wales_overgrows: >
+  By the mound the 230 squares at 200 to 400 m grow 21.8, 22.2, 23.0 squares'
+  worth of deep peat for 4.5 mapped. The other 539 grow 28.9, 29.2, 29.4 for
+  19.9. A higher bar does not mend it: 7% of that middle ground has over 0.6 m.
+care: >
+  The pits' share fails on the peat map, but pits in peat soils were left out
+  when it was set, so it may run low just where bog grows. Straight lines to
+  the nearest stream can cross a ridge. Streams are at the mean height of
+  their 50 m pixel. No pit is in Scotland. Familiar squares throughout.
+next: >
+  Wales at 200 to 400 m. Compare the Welsh squares there that grow deep peat
+  with squares of like rain, slope and warmth in England and Scotland: if peat
+  is mapped on those, people or the map's 0.4 m rule explain Wales; if not,
+  the shut 0.5 m floor on older hard rock is at fault, and is to leak.
+Cost: "compute box, about 13 min fetching and reading stream maps, its first run stopped over its memory; then 52 s and 27 s, 13 GB. Scoring 77 s and 1.6 GB here. 3 seeds, nothing grown"
+credit: >
+  Contains OS data (c) Crown copyright and database right 2026. Contains
+  British Geological Survey materials (c) UKRI. Pits: data originated from the
+  Cranfield University, Land Information System LandIS Portal, NSIsite and
+  AUGERsite, as Public Data 2026, subject to the Open Licence. Else as
+  pan_nation.yaml and peat_deep.yaml.

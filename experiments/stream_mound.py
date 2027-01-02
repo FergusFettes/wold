@@ -33,6 +33,8 @@ from wold.sources.ground import DRIFT_UNITS, flows
 RES, PAD, SPOT = 50.0, 30, 100.0  # m; pixels round a square; m between the spots of burns_low.py, for the check
 CUTS = np.array([0.1, 0.3, 0.5, 0.7, 0.9])  # where in a fifth its fall is read, so that part of it can be tight
 
+PITS, SOME = (0.255, -3.935, 0.227), "mound, held as often as pits say"  # `pits` below: log-odds of held soil on bare hills, with the slope's tangent, and where the mound makes it tight
+
 
 def fall(high, x, half):
     """Height over the stream for the mound's shape, 1/m: times T, m2 a day, it is the most rain that can be let through. `half`: way from stream to divide."""
@@ -244,6 +246,7 @@ def pits(path, store, found, folder):
             "slope, and tight by mound": np.c_[one, tan, 1000 * flow * shape < rain],
             "slope, and rain over the mound's shape": np.c_[one, tan, np.log(rain / shape)],
             "rain over the mound's shape": np.c_[one, np.log(rain / shape)],
+            "slope, and that shape at 1 m up or more": np.c_[one, tan, np.log(rain / fall(np.maximum(high[i, k], 1), x[i, k], half))],
         }))
     (yes, _, block, xs), (held, deg, region, zs) = sets
     print(f"{len(yes)} pits, {len(held)} borings in {len(np.unique(region))} squares of 100 km")
@@ -261,6 +264,13 @@ def pits(path, store, found, folder):
         miss[name] = (told - held) ** 2
         gain = miss.get("slope", miss[name]) - miss[name]
         print(f"{name}: Brier {miss[name].mean():.4f}; better than slope in {100 * np.mean([gain[d].mean() > 0 for d in draws]):.0f} of 100 draws, gain {np.percentile([gain[d].mean() for d in draws], [5, 95]).round(4).tolist()}; curve on all pits {fit(xs[name], yes).round(3).tolist()}")
+    less = miss["slope, and tight by slope"] - miss["slope, and tight by mound"]
+    print("tight by mound better than tight by slope, 5 to 95 %:", np.percentile([less[d].mean() for d in draws], [5, 95]).round(4).tolist())
+    for name in ("slope, and tight by slope", "slope, and tight by mound"):
+        t = zs[name][:, 2] > 0
+        bands = [(deg >= lo) & (deg < hi) for lo, hi in ((3, 6), (6, 11), (11, 90))]
+        more = [np.sum([b[d].mean() * (held[d][b[d] & t[d]].mean() - held[d][b[d] & ~t[d]].mean()) for b in bands]) for d in draws]
+        print(f"{name[7:]}: held more often than the rest on like slopes by, 5 to 95 %:", np.nanpercentile(more, [5, 50, 95]).round(3).tolist())
 
 
 def score(path, store, ways, countries, found, *archives):
@@ -278,14 +288,25 @@ def score(path, store, ways, countries, found, *archives):
     scot, high = g.regions["Scotland"], g.high[:, 0]
     regions = {"Britain": (scot | ~scot, half, ground, peat.BOG_M), "Scotland": (scot, half, ground, peat.BOG_M), "Scottish hills": (scot & high, half, ground, peat.BOG_M)}
     regions |= {f"{k}, deep": (south[k], deep, thick, peat_deep.DEEP) for k in ("England", "Wales", "south")}
+    up = tight_leak.ground(store)["elevation"][r, c]
+    middle = south["Wales"] & (up >= peat_sample.HILL_M) & (up < 400)
+    regions |= {"Wales 200 to 400 m, deep": (middle, deep, thick, peat_deep.DEEP), "the rest of Wales, deep": (south["Wales"] & ~middle, deep, thick, peat_deep.DEEP)}
     shut, perched, _ = rock_capacity.depths(g, *archives, till_side._till_mask(store, g.at))
     held = np.where(cool, g.held, 0)
-    lay = lambda t, cut: (np.where(g.there, t * (shut >= cut) + (1 - t) * held * (perched >= cut), 0) * g.free[:, None]).mean(-1)  # noqa: E731
+    bare, slope = g.high & g.bare & cool, tight_leak.ground(store, till="first")["parts"][2]
+    share = {k: 1 / (1 + np.exp(-(PITS[0] + PITS[1] * slope + PITS[2] * k))) for k in (0, 1)}
+
+    def lay(t, cut, some=False):
+        """Squares of bog. `some`: on bare hills tight ground holds its water as often as pits on ground tight by the mound do, and not always."""
+        full, rest = (np.where(bare & some, share[1], 1), np.where(bare & some, share[0], held))
+        return (np.where(g.there, t * full * (shut >= cut) + (1 - t) * rest * (perched >= cut), 0) * g.free[:, None]).mean(-1)
+
     lead = lambda b, t, by: float(np.subtract(*right(b, t, by)))  # noqa: E731
     first = None
     for rock in pit_layer.ROCK:
-        for name, t in tights(path, store, ways, found, rock).items():
-            by = {cut: lay(t, cut) for cut in (peat.BOG_M, peat_deep.DEEP)}
+        rules = tights(path, store, ways, found, rock)
+        for name, t in (rules | {SOME: rules["mound"]}).items():
+            by = {cut: lay(t, cut, name == SOME) for cut in (peat.BOG_M, peat_deep.DEEP)}
             first = first or by
             print(f"\n== {name}, rock over {rock}")
             for k, (on, label, share, cut) in regions.items():
