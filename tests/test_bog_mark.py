@@ -133,3 +133,17 @@ def test_retreat_and_byplant_arm_validation():
     with pytest.raises(ValueError, match="byplant"):
         bog_starts._parse("asymp:timed:all:byplant:raw37")
     assert bog_starts._parse("asymp:timed:till6nc:byplant")[2] == "till6nc"
+
+
+def test_till6nc_disables_the_ratio_only_when_all_parts_are_unclogged():
+    import bog_starts
+
+    clog, _, clay, *_ = bog_starts._parse("asymp:timed:till6nc:byplant")
+    times, ratio = bog_starts._clogging(clog, clay, np.array([True, True]), 2)
+    np.testing.assert_array_equal(times, [0, 0, 0, 0])
+    assert ratio == 0
+
+    times, ratio = bog_starts._clogging(clog, clay, np.array([True, False]), 2)
+    years = bog_starts.peat.CLOG_ASYMP_YR
+    np.testing.assert_array_equal(times, [0, 0, years, years])
+    assert ratio == bog_starts.peat.CLOG_RATIO

@@ -193,6 +193,14 @@ def _active(path, arms, s_all, s_base, s_probe, tight_m, hill_m):
     return active | np.isin(s_all, s_base) | np.isin(s_all, s_probe)
 
 
+def _clogging(clog, clay_mode, till_flag, m):
+    clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
+    if clay_mode == "till6nc" and clogs:
+        clogs = np.where(np.repeat(till_flag, m), 0.0, clogs)
+    clog_ratio = peat.CLOG_RATIO if clog == "asymp" and np.any(clogs > 0) else 0.0
+    return clogs, clog_ratio
+
+
 def _one(args):
     path, s, way, drain, pslope, there, tight_m, hill_m, clayey_flag, till_flag, fines, lat, arm, seed = args
     clog, spread_on, clay_mode, raw_k, bound_peat, double_slope = _parse(arm)
@@ -231,10 +239,7 @@ def _one(args):
         eligible = there & (tight_m | hill_m)
         spread_kw = dict(spread_once=spread_on in ("once", "timed"), spread_timed=spread_on == "timed", spread_parts=m, spread_rate=rate.ravel(), spread_step=step.ravel(), spread_on=eligible.ravel())
 
-    clogs = peat.CLOG_ASYMP_YR if clog == "asymp" else peat.CLOG_YR if clog == "exp" else 0.0
-    if clay_mode == "till6nc" and clogs:
-        clogs = np.where(np.repeat(till_flag, m), 0.0, clogs)
-    clog_ratio = peat.CLOG_RATIO if clog == "asymp" else 0.0
+    clogs, clog_ratio = _clogging(clog, clay_mode, till_flag, m)
     parts = arm.split(":")
     retreat_tok = next((a for a in parts if a.startswith(("retreat", "mretreat"))), "")
     retreat_monthly = retreat_tok.startswith("mretreat")
