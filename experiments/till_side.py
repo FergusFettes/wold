@@ -65,8 +65,9 @@ def one(args):
         clayey=np.zeros(len(s), bool),
         **nation.month(20),
     )
-    assert lost < 1e-6 and np.isfinite(bog).all()
-    return bog[-1, 0]
+    if not lost < 1e-7 or not np.isfinite(bog).all():
+        raise ValueError(f"{arm}, seed {seed}: water loss {lost} mm or non-finite peat depth")
+    return bog[-1, 0], lost
 
 
 def grow(path, store, out, processes, seeds, *arms):
@@ -85,13 +86,16 @@ def grow(path, store, out, processes, seeds, *arms):
     bog = np.full((len(seeds), len(arms), *way.shape), np.nan, "f4")
     with ProcessPoolExecutor(int(processes)) as pool:
         for a, seed in enumerate(seeds):
+            worst = 0.0
             t, jobs = time.time(), [(n, b) for n in range(len(arms)) for b in bits]
-            for (n, b), got in zip(
+            for (n, b), (got, lost) in zip(
                 jobs,
                 pool.map(one, [(path, s[i[b]], way[i[b], k[b]], tan[i[b], k[b]], arms[n], seed) for n, b in jobs]),
                 strict=True,
             ):
                 bog[a, n][i[b], k[b]] = got
+                worst = max(worst, lost)
+            print(f"seed {seed}: maximum water loss {worst} mm", flush=True)
             np.savez_compressed(
                 out,
                 at=q["at"],
