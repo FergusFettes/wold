@@ -561,3 +561,90 @@ daylight_thaw:
     budget. This should release water earlier in wet mild spells without
     changing dry days. Check the same five gauges, medians and snow
     panels on all three draws.
+
+rain_heat:
+  status: building
+  code: 818e04f
+  run: |
+    Run rain_heat, heat_rivers and no_heat_rivers as above on one thread.
+    Same wet_70, seeds 0, 1, 2 and panels as above. Subtract the original
+    wet_70 grid and station scores and the rerun river control.
+    The earlier daylight trial used the build export with here, the flat
+    Britain 1 km cell indices matching the elevation and climate columns.
+    Both basin writers now retain those indices. For that trial the old
+    TWICE routing gave mixed cold changes against ordinary thaw.
+  change: |
+    On both patches add liquid precipitation in mm times positive air
+    temperature times 4.18 / 334 to the day's melt allowance. This assumes
+    rain reaches snow at air temperature and cools to freezing. The effect
+    may already be partly in the degree-day rate. Dry days are unchanged.
+  grid:
+    ratios: [[0.8460, 0.8671, 1.1922], [0.8501, 0.8567, 1.1834], [0.8837, 0.8641, 1.1243]]
+    high_minus_wet_70: [-0.0180, -0.0176, -0.0125]
+    omit_one_square_range: [[0.8218, 0.8952], [0.7924, 0.9301], [1.0397, 1.2111]]
+  stations:
+    uplands_days: [14.15, 15.26, 14.85]
+    uplands_cm: [4.51, 5.17, 4.94]
+    uplands_cm_minus_wet_70: [0, -0.02, -0.02]
+    glens_days: [16.49, 15.69, 18.06]
+    glens_cm: [8.90, 9.36, 10.83]
+    south_days: [4.72, 4.24, 4.95]
+    south_cm: [2.94, 3.50, 3.22]
+  rivers:
+    WAITS:
+      all: [1.26436, 1.26102, 1.26089]
+      all_minus_monthly: [0.00698, 0.00364, 0.00351]
+      all_minus_wet_70: [1.0e-05, -3.0e-05, -0.00065]
+      cold: [1.25946, 1.2554, 1.2539]
+      cold_minus_monthly: [0.01346, 0.00941, 0.0079]
+      cold_minus_wet_70: [0.0017, -0.00158, 0.00139]
+    TWICE:
+      all: [1.24215, 1.23713, 1.23661]
+      all_minus_monthly: [0.00229, -0.00273, -0.00325]
+      all_minus_wet_70: [-2.0e-05, -0.00076, -0.00185]
+      cold: [1.24387, 1.25725, 1.24882]
+      cold_minus_monthly: [-0.02803, -0.01465, -0.02309]
+      cold_minus_wet_70: [-0.00168, -0.00074, 0.00196]
+    WAITS_error_minus_wet_70:
+      "2002": [-0.00083, -0.00113, -0.001]
+      "3006": [-0.00351, -0.00429, -0.00377]
+      "7001": [-0.00488, -0.00581, -0.00556]
+      "7002": [0.00421, 0.00466, 0.00476]
+      "7005": [0.00023, 0.0005, 0.00031]
+      "7006": [0.00026, 0.00059, 0.0003]
+      "7008": [0.00116, 0.00147, 0.00142]
+      "11001": [0.00068, 0.00089, 0.00084]
+      "11002": [0.00102, 0.00131, 0.00126]
+      "11003": [0.00144, 0.00184, 0.00181]
+      "11006": [0.00307, 0.0036, 0.00372]
+      "13004": [0.0024, 0.00289, 0.00291]
+      "13009": [0.00159, 0.00189, 0.00182]
+      "13012": [-0.0052, -0.00605, -0.0057]
+      "16003": [-0.00289, -0.00349, -0.00331]
+      "18008": [-0.00428, -0.0051, -0.00484]
+      "27024": [0.00083, 0.00127, 0.00118]
+      "27047": [-0.0016, -0.00202, -0.00199]
+      "27096": [-0.00079, -0.0012, -0.0011]
+      "85003": [-0.00522, -0.00638, -0.00591]
+    WAITS_winter_change_as_percent_of_monthly_minus_wet_70:
+      "2002": [0.03426, 0.04816, 0.04494]
+      "7002": [0.1622, 0.18079, 0.18917]
+      "16003": [0.12559, 0.15125, 0.15008]
+      "27047": [0.07412, 0.09482, 0.09835]
+      "27096": [0.04377, 0.06763, 0.06409]
+  cost: One CPU thread per run, about 30 s for snow and 90 s each for the two river runs.
+  decision: |
+    Keep off. All grid bands pass even dropping any one square. Upland
+    station depth remains well below 7.28 cm. Against ordinary wet_70,
+    winter flow rose at all five flagged gauges. Four improved but 7002
+    worsened. Nine of the 20 cold gauges improved on all seeds and eleven
+    worsened on all seeds. The cold median changed direction between seeds.
+    Against monthly snow both current medians worsened every time. Under
+    older routing the cold median improved every time and all gauges were
+    mixed. Grid and engine water checks passed at 1e-7.
+  next: |
+    Cross the existing drifts_spells wet-day weights with 60% and 70%
+    transfer and ordinary melt. Compare both river medians, the five
+    gauges, grid and station depth against wet_70 and monthly snow.
+    A change in how much falls during each cold spell could change
+    storage where extra melt alone divided the gauges.
