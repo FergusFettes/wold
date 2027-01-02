@@ -542,3 +542,38 @@ def test_daylight_follows_month_and_latitude_in_both_kernels():
     )
     np.testing.assert_allclose(grid[1], scale[:, 1])
     np.testing.assert_array_equal(grid.T, liquid[0, :, 0])
+
+
+def test_rain_heat_only_from_liquid_part_and_limited_by_snow():
+    from wold.engine import water
+
+    # First lay 20 mm of snow. At 1 C half the precipitation is liquid.
+    t = np.array([[-2.], [1.], [4.], [5.]])
+    p = np.array([[20.], [10.], [0.], [100.]])
+    weather = water.SnowDays(np.ones(4, int), np.zeros_like(t), np.ones_like(t))
+    unit = np.ones((1, 1, 1))
+    _, liquid, _ = water.snow_step(
+        t.T[None], p.T[None, :, None], unit, unit / 2, 240.,
+        unit * 0, unit * 0, np.array([True]), weather, rain_heat=True,
+    )
+    _, grid, store = water.snow_patches(
+        t, p, np.array([0.5]), np.ones(1), weather,
+        water.PatchRule(1., 240., 0., 0., 1.), rain_heat=True,
+    )
+    np.testing.assert_allclose(grid.ravel()[:3], [0., 6. + 5 * 4.18 / 334, 4.])
+    np.testing.assert_array_equal(grid.T, liquid[0, :, 0])
+    np.testing.assert_allclose((p - grid).cumsum(), store.ravel(), atol=1e-7)
+    assert 100 < grid[-1, 0] < 100 + 5 + 500 * 4.18 / 334
+
+
+def test_rain_heat_setting_requires_daily_snow_and_moves_engine():
+    p = _test_places([500.])
+    with pytest.raises(ValueError, match="snow_rain_heat"):
+        Engine(p, ["simple"], ["off"], ["off"], snow_rain_heat=True)
+    ordinary = Engine(p, ["simple"], ["off"], ["off"], snow="drifts_wet")
+    warm = Engine(p, **dict(ordinary.settings(), snow_rain_heat=True))
+    assert warm.settings()["snow_rain_heat"]
+    for engine in (ordinary, warm):
+        engine.year(_cold_climate(1))
+        assert np.abs(engine.residual()).max() < 1e-7
+    assert np.any(warm.snow_bare < ordinary.snow_bare)

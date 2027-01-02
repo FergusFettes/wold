@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "0955356dadbd"  # scripts/compiled_with.py
+_COMPILED_WITH = "39eb2281edde"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -796,6 +796,7 @@ class Engine:
     snow_retention: float = 0.0  # liquid capacity per mm of solid snow water
     snow_drift_melt: float = 1.0  # melt multiplier in hollows until the patches are level
     snow_spare_thaw: bool = False  # share unused open-ground melt with hollows
+    snow_rain_heat: bool = False  # sensible heat of liquid rain on each patch
     snow_daylight: bool = False  # scale daily thaw by daylight hours / 12
 
     awc_structure: str | None = None  # None keeps uniform mineral storage. Otherwise use JP069 by texture and subsoil structure.
@@ -828,6 +829,8 @@ class Engine:
         if self.table_shape not in TABLE_SHAPES:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
         self._thaw_scale = None
+        if self.snow_rain_heat and self.snow not in eq.DAILY_SNOW_RULES:
+            raise ValueError("snow_rain_heat requires daily snow")
         if self.snow_daylight:
             from ..sources.climate import day_length
 
@@ -1256,7 +1259,7 @@ class Engine:
             excess = np.minimum(self._snow_excess, np.maximum(solid, 0.0) / eq.SNOW_SHELTER)
             bare = np.ascontiguousarray(solid - eq.SNOW_SHELTER * excess, float)
             drift = np.ascontiguousarray(solid + (1.0 - eq.SNOW_SHELTER) * excess, float)
-            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt, self.snow_spare_thaw, scale)
+            cover, liquid, bare_depth = eq.snow_step(np.ascontiguousarray(tas, float), p_net, melt_rate, transfer, float(self.snow_relief), bare, drift, self._soil > 0, weather, self.snow_taper, self.snow_retention, self._snow_liquid, self.snow_drift_melt, self.snow_spare_thaw, scale, self.snow_rain_heat)
             self._snow_excess = np.where((self._soil > 0)[:, None, None], np.maximum(drift - bare, 0.0), 0.0)
             self.snow_days, self.snow_bare = cover, bare_depth
             delta = p_net - liquid
