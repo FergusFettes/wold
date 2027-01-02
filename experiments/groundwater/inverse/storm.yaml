@@ -1,0 +1,64 @@
+status: building
+question: Can a second reading at the same well narrow the day-35 head range at 75 m when the rain's share changes?
+code: c09e53f
+run: |
+  export OPENBLAS_NUM_THREADS=1
+  uv run python experiments/groundwater/inverse/storm_check.py
+  uv run python experiments/groundwater/inverse/storm.py
+inputs: >
+  Made up throughout. Seeds 951, 952, 953 each give 40 continuous layers,
+  40 with one gap and 40 dipping 1 m over 100 m with two 8 m gaps.
+  The last shape is absent from the fit, which allows flat layers with at most one gap
+  or uniform ground. Hidden mesh 200 by 40, fit 100 by 20.
+  Layer top at stream 1 to 3 m deep, thickness 0.5 m, contrast 30 to 1000.
+  Specific yield Sy 0.06 to 0.24, conductivity K given by Sy times a speed of
+  12 to 170 m/day. Contrast and speed drawn uniformly in log, other draws uniform.
+storms: >
+  As in recharge.yaml, 10 mm on day 0 and 25 mm on day 30, each over one day.
+  Draw the share reaching the table independently each time from 0.35 to 0.95.
+  Delay 5 to 30% of that share over the following 5 to 15 days, same delay both times.
+  Fit shares 0.3 to 1, Sy 0.05 to 0.25, delay 0 to 30% over ten days.
+readings: >
+  Fit cumulative streamflow alone or with head at one well on days 2, 5, 10 and 20.
+  Allow 0.25 mm and 1 cm respectively, with uniform errors up to half those limits.
+  Keep all compatible hills. Predict day 30 before new rain, then day 35 assuming
+  the old share (fixed) or allowing any second share (free). Updated uses only
+  one more reading at the same well on day 32 to restrict the free range.
+  All arms on the same hills and readings. No readings at 75 m enter the fit.
+check: >
+  Compared both ends and empty fits with linear programs for 32 candidates
+  per well, with no update, a noisy update and an impossible negative reading.
+  The continuous bounds apply within the discrete layout, speed and delay grid.
+scores: >
+  Median full width in cm, targets covered out of 360, empty fits,
+  median absolute error in cm of the range midpoint. Empty counts as a miss.
+  Predicting zero rise gives median absolute errors 1.33 on day 30 and 9.64 on day 35.
+  The midpoint differs from recharge.yaml's median of candidate centres.
+results: |
+  flow day 30 15.10 360 0 5.19
+  flow fixed 60.39 359 0 20.90
+  flow free 61.60 360 0 21.08
+  10 m day 30 4.78 360 0 0.95
+  10 m fixed 23.90 357 0 5.46
+  10 m free 43.81 360 0 12.83
+  10 m updated 18.73 360 0 3.57
+  60 m day 30 2.43 360 0 0.26
+  60 m fixed 7.72 260 0 1.96
+  60 m free 23.02 360 0 4.40
+  60 m updated 5.36 360 0 0.30
+paired: |
+  Median within-hill differences in cm for the updated uphill well, seeds 951 / 952 / 953.
+  Against updated 10 m     width -13.06 / -13.77 / -13.36    absolute error -3.28 / -2.96 / -3.10
+  Against free 60 m        width -16.91 / -17.48 / -17.19    absolute error -4.33 / -3.75 / -3.90
+  Both updates and free 60 m covered 120 each time. Fixed 60 m covered 93 / 83 / 84.
+answer: >
+  On this strip read the uphill well again two days into storm two. Before then
+  allow the share to change and keep the wide range. Even on the 120 dipping
+  layers the update covered all 120 with median width 5.37 cm and midpoint
+  error 0.27 cm. The fit cannot recover that geology. Flow alone with free
+  recharge covered everything but its midpoint did worse than zero rise.
+limits: >
+  These are possible ranges under chosen bounds, without probabilities.
+  Both storms have known uniform rain and one share across the hill.
+  The same linear solver generates and fits the rises over a flat table.
+  This cannot establish field coverage or a well spacing for other hills.
