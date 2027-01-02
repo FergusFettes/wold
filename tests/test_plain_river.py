@@ -79,3 +79,44 @@ def test_reports_use_last_year_and_recharge_sees_every_year(monkeypatch, capsys)
         report(None, None, None, None)
         row = capsys.readouterr().out.splitlines()[1]
         assert row.split("|")[-1].split() == ["100%"] * (1 if report is plain_river.paper else len(plain_river.GRAVELS))
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_unserved_squares_choose_nearest_pixel_centre(seed):
+    # A 20 km box with 200 scattered river pixels. Check distances in metres
+    # against Network's own coordinates, allowing ties at the same distance.
+    rng = np.random.default_rng(seed)
+    net = Rivers.__new__(Rivers)
+    cells = rng.choice(400**2, 200, replace=False)
+    net.net = n = plain_river.rivers.Network(
+        cell=cells, bounds=(0, 0, 20000, 20000), flow=rng.uniform(0.1, 10, (200, 12)),
+        slope=np.full(200, 0.001), down=-np.ones(200, int), area_km2=np.ones(200),
+        z=np.zeros(200), floor=np.zeros(200), reach=np.arange(200),
+    )
+    net.best = np.full((20, 20), -1)
+    net.best[cells // 400 // 20, cells % 400 // 20] = np.arange(200)
+    rows, cols = np.where(net.best < 0)
+    x, y = 1000 * cols + 500, 19500 - 1000 * rows
+    distance = np.hypot(x[:, None] - n.x, y[:, None] - n.y)
+    chosen = net.nearest(rows, cols)
+    actual = distance[np.arange(len(rows)), chosen]
+    np.testing.assert_array_equal(actual, distance.min(1))
+
+
+def test_fallback_stage_uses_closer_river_and_keeps_local_river():
+    # Middle square centred at (29.5, 29.5). West pixel (29, 19) is
+    # closer than east (31, 40). From (30, 30) the east pixel wins.
+    net = Rivers.__new__(Rivers)
+    net.net = SimpleNamespace(
+        cell=np.array([29 * 60 + 19, 31 * 60 + 40]), shape=(60, 60),
+        flow=np.ones((2, 12)), mean=np.array([0.1, 10.0]), slope=np.full(2, 0.001),
+    )
+    net.best = np.full((3, 3), -1)
+    net.best[1] = [0, -1, 1]
+    net.chalk = np.zeros(2)
+    args = (np.ones(3, int), np.arange(3), np.full(3, 500), np.ones((1, 3)))
+    local, _ = net.under(*args)
+    served, on = net.under(*args, served=True)
+    assert on.all() and np.isinf(local[:, 1]).all()
+    assert (local[:, 0] < local[:, 2]).all()
+    np.testing.assert_array_equal(served, local[:, [0, 0, 2]])
