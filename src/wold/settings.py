@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from .engine.core import STEPS
+from .engine.held import PERCH_MIDDLE
 
 
 @dataclass(frozen=True)
@@ -55,10 +56,12 @@ class Profile:
     double_slope: bool = False
     monthly_rot: bool = False  # pair old-peat exposure with warmth in history.peat.bogs
     awc_structure: str | None = None  # Engine mineral water capacity by texture
+    perch_by_ground: bool = False  # pass as by_ground to engine.site.perched
 
 
 PROFILES = {
     "release": Profile(evaporation="sun", peat_rules="standard", perched=None),
+    "integration_perched": Profile(evaporation="sun", peat_rules="standard", perched=PERCH_MIDDLE[1], perch_by_ground=True, label="building: median leak by ground (experiments/perched_ground.yaml)"),
     "integration_storage": Profile(evaporation="sun", peat_rules="standard", perched=None, awc_structure="moderate", label="building: pass awc_structure to Engine for mineral storage by texture"),
     "integration_monthly_rot": Profile(evaporation="sun", peat_rules="standard", perched=None, monthly_rot=True, label="building: monthly old-peat rot with single slope (experiments/rot_relics.yaml)"),
     "integration": Profile(evaporation="sun", double_slope=True, peat_rules="standard", perched=None, label="building: double_slope is experimental (#63). Before doubling, evaporation by the sun with bogs in parts and streams where burns run gives the mapped amount of bog (experiments/north_bogs.yaml), but its place is no better than rain. The layer in hill soil is left out: beside tight rock it did not better the place (experiments/pan_nation.yaml). Not the release rules"),
