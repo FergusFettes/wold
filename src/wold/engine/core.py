@@ -115,6 +115,7 @@ class Places:
     elevation: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,), elevation over sea level, m, for snow wind exposure
     hill_lift: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,) or (places, habitats), topographic wind lift (engine.storm.lift); negative in sheltered valleys, positive on ridges. None counts as flat ground (0)
     latitude: np.ndarray | None = field(default=None, metadata={"new": True})  # degrees north per place, for daylight thaw
+    gleyed: np.ndarray | None = field(default=None, metadata={"new": True})  # (places,), share 0 to 1 of mineral ground likely gleyed; nan on peat or unknown ground
 
 
 @dataclass

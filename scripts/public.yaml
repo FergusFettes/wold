@@ -332,6 +332,7 @@ waits:
   experiments/two_balances.py: leans on daily_flows, perched, pits_gley
   experiments/clay_first.*: works on build auger borings and imports auger_texture and storage_panel, outside the public copy
   experiments/soil_depth_panel.*: works on build auger borings and soil pits and imports thin_borings, thin_soils, pits_gley and storage_panel, outside the public copy
+  experiments/gley_panel.*: works on build soil pits and auger borings and imports perched and pits_gley, outside the public copy
   tests/test_plain_river.py: imports plain_river which stays here
   tests/test_plain_sourced.py: imports plain_sourced which needs plain_river
   tests/test_light_score.py: runs a script that stays

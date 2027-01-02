@@ -21,6 +21,7 @@ from numpy.typing import ArrayLike
 from .contract import by_name
 from .engine import Engine, Places, storm
 from .engine.core import FLOODED, FLUXES
+from .engine.gley import GleyRanks, store_gleyed
 from .engine.params import (
     CANOPY,
     COVER_TEXTURE,
@@ -69,6 +70,7 @@ OUTLIER_M = 150_000.0  # how far the outermost islands may take their good and b
 ROOTED_M = 1.5  # soil deeper than this holds no more water for trees
 PEAT_BASE = SUPERFICIAL_BASE[SUPERFICIAL.index("peat")]  # 0 acid to 1 calcareous
 NITROGEN_LEVELS = ("low", "middle", "high")
+GLEY_RULES = ("mapped", "likely")
 AMPLE = 1e6  # kg N/ha a year, more than any tree could want; not infinite, for means over classes are taken of it
 
 
@@ -242,6 +244,7 @@ class MapGround:
     `thin`: True scales bare chalk and bare limestone slopes by the soil parent material map's class (engine.params.THIN), less with slope as ever; requires `deep`, for thin soil on chalk without the rock's water is drier than chalk is.
     "mapped" applies the same class scaling to all non-peat mineral slopes (keeping riverbanks, floodplains, water and peat as stored) and does not require `deep`, though bare chalk without `deep` goes drier than measured (experiments/thin_soils.yaml, experiments/soil_depth_panel.yaml).
     Limestone's own water is not counted, so its trees go drier by it. The store must have been cut with `depth_class`.
+    `gley_rule`: "mapped" (default) passes `gleyed_share` from the store where present. "likely" computes each mineral square's likely gleyed share via `engine.gley.likely_gleyed` from the store's `part_slope` (with `slope` fallback where all parts are NaN), using `gley_ranks` if given or ranks built over the whole store; peat and unknown cells take 0 and bog classes keep 0 under `anchorage`. Changes no water in wold (experiments/gley_panel.yaml).
     `yearly_level`: `water_depth` is each year's own level by month, not the mean of its last LEVEL_YEARS; `water_depth_years` is then handed over too, by square: the years in that mean, 1.
     `every`: one square in each `every` by `every`, the middle one, is worked, and stands for them all: the grid's cells are that much wider. A cell keeps the ground, soil and
     climate of a true square, so the country's shares hold but for the luck of the draw, while a small island or lake is drawn or missed whole. `squares` has the rows and columns
@@ -255,12 +258,16 @@ class MapGround:
     water; each cell is `square_m` wide. The grid need not lie as the land does, so its places say nothing of who is beside whom: streams go by the national map. No square may stand twice."""
 
     @by_name
-    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool | str = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, gust_shake_wind: float | None = None, river_floods: bool = False, **engine):
+    def __init__(self, store: str | Path, bounds: Sequence[float], *, block: int = 1, weather: Callable | None = None, water_steps: int = 4, grown: Grown | None = None, rivers: Path | None = None, coast: Coast | None = None, worked: int = 100, held: int = 1, storms: int | None = None, nitrogen: str = "middle", bog_soil: bool = True, sunshine: bool = False, every: int = 1, shore: bool | None = None, sweet: Path | None = None, deep: bool | str = False, yearly_level: bool = False, squares: np.ndarray | None = None, square_m: float = 4 * CELL_M, thin: bool | str = False, peat_evaporation: str | None = None, evaporation: str | None = None, bog_water: bool | None = None, gust_rise: float | None = None, gust_shelter: float = 0.0, gust_shake_wind: float | None = None, river_floods: bool = False, gley_rule: str = "mapped", gley_ranks: Path | None = None, **engine):
         self.dry_shore = shore is None and rivers is None and grown is None
         shore = shore if shore is not None else rivers is not None and grown is None
         bog_water = bog_water if bog_water is not None else rivers is not None
         if not (isinstance(thin, bool) or thin == "mapped"):
             raise ValueError(f"thin is False, True or 'mapped', not {thin!r}")
+        if gley_rule not in GLEY_RULES:
+            raise ValueError(f"unknown gley_rule {gley_rule!r}; choose from {GLEY_RULES}")
+        if gley_ranks is not None and gley_rule != "likely":
+            raise ValueError("`gley_ranks` is only used with gley_rule='likely'")
         if (gust_rise is not None or gust_shelter or gust_shake_wind is not None) and storms is None:
             raise ValueError("`gust_rise`, `gust_shelter` and `gust_shake_wind` shape the gusts: give `storms`")
         if gust_rise is not None and not gust_rise > 0:
@@ -269,8 +276,8 @@ class MapGround:
             raise ValueError("`gust_shelter` is the shelter of hollows, a fraction between none and one")
         if river_floods and rivers is None:
             raise ValueError("`river_floods` are read off the river lines: give `rivers`")
-        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": thin} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"gust_shake_wind": float(gust_shake_wind)} if gust_shake_wind is not None else {}), **({"river_floods": True} if river_floods else {}), **engine}
-        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares}
+        self._how = {"bounds": [float(v) for v in bounds], "block": block, "water_steps": water_steps, "worked": worked, "held": held, "storms": storms, "nitrogen": nitrogen, **({} if bog_soil else {"bog_soil": False}), **({"sunshine": True} if sunshine else {}), **({"every": every} if every != 1 else {}), **({"shore": True} if shore else {}), **({"deep": deep} if deep else {}), **({"yearly_level": True} if yearly_level else {}), **({"peat_evaporation": peat_evaporation} if peat_evaporation else {}), **({"thin": thin} if thin else {}), **({"evaporation": evaporation or USUAL} if weather is None and (evaporation or USUAL) != "warmth" else {}), **({"bog_water": True} if bog_water else {}), **({} if squares is None else {"square_m": float(square_m)}), **({"gust_rise": float(gust_rise)} if gust_rise is not None else {}), **({"gust_shelter": float(gust_shelter)} if gust_shelter else {}), **({"gust_shake_wind": float(gust_shake_wind)} if gust_shake_wind is not None else {}), **({"river_floods": True} if river_floods else {}), **({"gley_rule": gley_rule} if gley_rule != "mapped" else {}), **engine}
+        self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares, "gley_ranks": gley_ranks}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
         if m["res"] != CELL_M:
@@ -428,7 +435,10 @@ class MapGround:
         bog = np.broadcast_to(False, p.area.shape) if p.bog is None else p.bog
         if bog.ndim == 1:
             bog = np.broadcast_to(bog[:, None], p.area.shape)
-        self.gley = gley_share(f, self.at)
+        if gley_rule == "likely":
+            self.gley = self._likely_gley(store, f, told, gley_ranks)
+        else:
+            self.gley = gley_share(f, self.at)
         self.mapped_bog = bog & self.under_bog if grown is None and bog_soil else None
         if grown is None:
             self.slow |= anchorage(self, bog & self.under_bog & bog_soil, p.bog is not None and bog_soil)
@@ -464,6 +474,13 @@ class MapGround:
                 if kind.name == "water":
                     summer[..., k] = MONTHS[3:9].sum()
             self.slow["flood_days_apr_sep"] = summer
+
+    def _likely_gley(self, store: str | Path, f: dict, told: str, gley_ranks: Path | None) -> np.ndarray:
+        """Likely gleyed share on each land cell of the window from `engine.gley.likely_gleyed`, 0 on peat or unknown ground."""
+        ranks = GleyRanks.from_store(store, evaporation=told) if gley_ranks is None else GleyRanks.read(gley_ranks)
+        sub = {k: f[k][self.at] for k in ("drift_unit", "rock_unit", "pr", "pet", "part_slope", "slope") if k in f}
+        share = store_gleyed(ranks, sub)
+        return np.where(np.isfinite(share), share, 0.0).clip(0, 1)
 
     def _flood(self, store: str | Path, m: dict, rivers: Path) -> None:
         """Give bank and floodplain the flood days of the largest river in their square, in place of the one number of their class. Its basin may reach past the window, so the whole map is read."""
@@ -521,14 +538,14 @@ class MapGround:
             elif k == "weather":
                 given[k] = v.settings() if hasattr(v, "settings") else {"mark": "not known: a function of the caller's"}
             else:
-                given[k] = {"mark": mark(Path(v) if k == "rivers" else v)} | ({"path": str(v)} if k == "rivers" else {}) | ({"label": v.label} if k == "grown" and v.label else {})
+                given[k] = {"mark": mark(Path(v) if k in ("rivers", "gley_ranks") else v)} | ({"path": str(v)} if k in ("rivers", "gley_ranks") else {}) | ({"label": v.label} if k == "grown" and v.label else {})
         return {"how": self._how, "given": given}
 
     @classmethod
-    def again(cls, settings: dict, weather: Callable | None = None, grown: Grown | None = None, coast: Coast | None = None, store: str | Path | None = None, rivers: Path | None = None) -> "MapGround":
+    def again(cls, settings: dict, weather: Callable | None = None, grown: Grown | None = None, coast: Coast | None = None, store: str | Path | None = None, rivers: Path | None = None, gley_ranks: Path | None = None) -> "MapGround":
         """The ground of a run whose `settings` were kept. What was handed over then must be handed over again, all but files that still lie where they did, and must be the same."""
         was = settings["given"]
-        new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path")}
+        new = {"weather": weather, "grown": grown, "coast": coast, "store": store or was["store"]["path"], "rivers": rivers or was.get("rivers", {}).get("path"), "gley_ranks": gley_ranks or was.get("gley_ranks", {}).get("path")}
         if odd := [k for k, v in new.items() if (v is None) != (k not in was)]:
             raise ValueError(f"the run had {', '.join(sorted(was))}; see to {', '.join(odd)}")
         how = {"shore": False, "bog_water": False} | ({"evaporation": "warmth"} if weather is None else {}) | settings["how"]  # written down only where the shore or the bogs' water was on, and the evaporation not by warmth

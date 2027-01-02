@@ -1693,3 +1693,62 @@ def test_mapped_depth_scales_mineral_slopes_and_keeps_river_and_peat():
     np.testing.assert_allclose(p_slope.soil_depth, [d, d])
     np.testing.assert_allclose(p_mapped.soil_depth[0], [0.0, 1.5, 1.5, 0.4, 0.3])
     np.testing.assert_allclose(p_mapped.soil_depth[1], d)
+    # Combining peat_rule="hill" with depth_rule="mapped" leaves hill peat depth unscaled.
+    wet_hill = mineral | {
+        "pr": np.full(12, 110.0), "pet": np.full(12, 30.0), "slope": 6.0,
+        "wetness[class]": np.array([1.0, 0.3, 0.4, 0.8, 0.1]),
+    }
+    p_hill, _ = _places([("store", "hill", m, wet_hill)], "named", "hill", "mapped")
+    assert p_hill.bog[0, 3] and not p_hill.bog[0, 4]
+    np.testing.assert_allclose(p_hill.soil_depth[0], [0.0, 1.5, 1.5, 1.2, 0.3])
+
+
+def test_gley_rule_likely_attaches_share_and_preserves_default():
+    from wold.engine import gley
+    from wold.engine.site import _places, parted
+    from wold.settings import mark
+    from wold.sources.ground import DRIFT_UNITS, ROCK_UNITS
+
+    names = ["water", "riverbank", "floodplain", "lower_slope"]
+    m = {
+        "classes": [{"name": k, "treeless": k == "water", "wetness": 0.2} for k in names],
+        "fields": {
+            "texture_first": {"enum": ["unknown", "clay_loam"]},
+            "texture_coarsest": {"enum": ["unknown", "clay_loam"]},
+            "superficial_class": {"enum": ["none_mapped", "till", "peat"]},
+            "bedrock_class": {"enum": ["unknown", "chalk", "mudstone_shale"]},
+        },
+    }
+    pr, pet = np.full(12, 100.0), np.full(12, 20.0)
+    common = {
+        "pr": pr, "pet": pet, "texture_first": 1, "texture_coarsest": 1,
+        "site_fraction[class]": np.array([0.0, 0.1, 0.2, 0.7]),
+        "soil_depth[class]": np.array([0.0, 1.5, 1.5, 1.2]),
+        "height_over_stream[class]": np.ones(4),
+        "slope": 0.3,
+    }
+    flat_clay = common | {"superficial_class": 1, "bedrock_class": 2, "drift_unit": float(DRIFT_UNITS.index("clayey_till")), "rock_unit": float(ROCK_UNITS.index("mudstone_shale")), "part_slope": np.full(5, 0.005)}
+    steep_chalk = common | {"superficial_class": 0, "bedrock_class": 1, "drift_unit": float(DRIFT_UNITS.index("none_mapped")), "rock_unit": float(ROCK_UNITS.index("chalk")), "part_slope": np.full(5, 0.4)}
+    peat_cell = common | {"superficial_class": 2, "bedrock_class": 2, "drift_unit": float(DRIFT_UNITS.index("peat")), "rock_unit": float(ROCK_UNITS.index("mudstone_shale")), "part_slope": np.full(5, 0.005)}
+    rows = [("store", "wet", m, flat_clay), ("store", "dry", m, steep_chalk), ("store", "peat", m, peat_cell)]
+    ranks = gley.GleyRanks.of(
+        np.array([[DRIFT_UNITS.index("clayey_till"), DRIFT_UNITS.index("none_mapped")]]),
+        np.array([[ROCK_UNITS.index("mudstone_shale"), ROCK_UNITS.index("chalk")]]),
+        np.broadcast_to(pr, (1, 2, 12)), np.broadcast_to(pet, (1, 2, 12)),
+        np.array([[[0.2, 0.3, 0.4, 0.5, 0.6], [15.0, 18.0, 20.0, 22.0, 25.0]]]),
+        np.ones((1, 2)),
+    )
+    p_none, _ = _places(rows, "named", "mapped", "slope", "none")
+    assert p_none.gleyed is None
+    assert mark(p_none) == mark(replace(p_none, gleyed=None))
+    p_likely, _ = _places(rows, "named", "mapped", "slope", "likely", ranks)
+    assert p_likely.gleyed is not None and p_likely.gleyed.shape == (3,)
+    assert p_likely.gleyed[0] > p_likely.gleyed[1]
+    assert np.isnan(p_likely.gleyed[2])
+    assert np.array_equal(parted(p_likely, [(np.full(3, 0.5), 0.35, 1.0)]).gleyed, p_likely.gleyed, equal_nan=True)
+    with pytest.raises(ValueError, match="gley rule"):
+        _places(rows, "named", "mapped", "slope", "typo")
+    with pytest.raises(ValueError, match="gley_ranks"):
+        _places(rows, "named", "mapped", "slope", "none", ranks)
+    with pytest.raises(ValueError, match="gley_ranks"):
+        _places(rows, "named", "mapped", "slope", "likely", None)

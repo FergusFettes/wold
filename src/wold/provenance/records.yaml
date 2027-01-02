@@ -513,12 +513,12 @@ rules:
     read: source
     how: 'an option, off. Bare chalk gets no layer (experiments/perched_chalk.yaml). Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share''s and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so no other is read. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year''s spare rain as printed, which reads low and is nearer 1.5, putting the map''s half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland''s cannot judge it, being drawn in part from the same soils'
   likely gleyed ground:
-    code: [engine.gley.sheds, engine.gley._among, engine.gley._mineral, engine.gley.GleyRanks.of, engine.gley.GleyRanks.score, engine.gley.likely_gleyed]
+    code: [engine.gley.sheds, engine.gley._among, engine.gley._mineral, engine.gley.store_slopes, engine.gley.GleyRanks.of, engine.gley.GleyRanks.from_fields, engine.gley.GleyRanks.from_store, engine.gley.GleyRanks.score, engine.gley.likely_gleyed, engine.gley.store_gleyed]
     equation: 'rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain''s mineral ground; wet from the cut up'
     status: prior
     cite: ''
     read: none
-    how: 'an option, off, and read by no other rule. Short of its own mark on how much is wet, and Scotland''s level is not known'
+    how: 'optional gley_rule="likely" in engine.site (Places.gleyed, default "none") and MapGround (storm anchorage gleyed share, default "mapped"), computed from the store''s part_slope with cell mean slope fallback where all parts are missing; changes no water in wold. Short of its own mark on how much is wet, and Scotland''s level is not known. On development soil pits (n=2,496) it reaches rank score 0.675 (recall 0.527, specificity 0.736 at share >= 0.5), on 54,547 development auger borings weighted rank score 0.664 (group 7 recall 0.525, group 8 recall 0.570, specificity 0.723), and on 68 public CC-BY WoSIS development profiles lifts Check 4.1 gleyed recall from 0.000 to 0.500 while lowering deep recall from 0.951 to 0.634; raw Brier scores stay above constant base rates because deterministic thresholding per fifth is overconfident at 0 and 1 (experiments/gley_panel.yaml)'
     numbers: {0.5: a square counts as land from half}
   fine cells by the square:
     code: [engine.squares.Squares.climate, engine.squares.Squares.cover, engine.squares.Squares.lay, engine.squares.squares]
