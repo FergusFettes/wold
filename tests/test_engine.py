@@ -1638,35 +1638,56 @@ def test_side_flow_of_a_bog_can_pass_the_table_by(downhill):
 
 @pytest.mark.parametrize("downhill", [False, True])
 def test_bog_baseflow_splits_bog_side_flow_and_conserves_water(downhill):
-    """With side_passes=True, bog_baseflow sends that share of bog side flow to the square's water table and leaves bog water depth and non-bog floors untouched."""
+    """With side_passes=True, bog_baseflow splits exiting bog runoff (over + leak) once on exit to the stream,
+    either into the square's water table (bog_baseflow_days=None) or into a dedicated slow store (bog_baseflow_days>0)."""
     one = np.ones((1, 2))
     p = Places(["p"], ["upper_slope", "lower_slope"], one / 2, one, 5 * one, 0 * one, np.array([["silt_loam", "silt_loam"]]), bog=np.array([[True, True]]), to_channel=np.array([300.0]), slope=0.02 * one)
-    year = {"tas": np.full((1, 1, 12), 8.0), "pr": np.array([[[140, 120, 110, 80, 60, 40, 35, 45, 80, 120, 140, 150.0]]]), "pet": np.array([[[10, 15, 30, 50, 75, 85, 85, 70, 45, 25, 12, 8.0]]])}
+    year = {"tas": np.full((1, 1, 12), 8.0), "pr": np.array([[[220, 190, 160, 110, 80, 60, 55, 70, 110, 170, 210, 240.0]]]), "pet": np.array([[[10, 15, 30, 50, 75, 85, 85, 70, 45, 25, 12, 8.0]]])}
     got = {}
-    for label, kw in (("now", {}), ("straight", {"side_passes": True}), ("bfi", {"side_passes": True, "bog_baseflow": VALUE["bog_bfi"]}), ("full", {"side_passes": True, "bog_baseflow": 1.0})):
+    for label, kw in (
+        ("now", {}),
+        ("straight", {"side_passes": True}),
+        ("bfi_tab", {"side_passes": True, "bog_baseflow": VALUE["bog_bfi"]}),
+        ("bfi_122", {"side_passes": True, "bog_baseflow": VALUE["bog_bfi"], "bog_baseflow_days": 122.0}),
+        ("full_tab", {"side_passes": True, "bog_baseflow": 1.0}),
+    ):
         e = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", downhill=downhill, **kw)
         assert e.settings()["bog_baseflow"] == kw.get("bog_baseflow", 0.0)
-        for _ in range(4):
+        assert e.settings()["bog_baseflow_days"] == kw.get("bog_baseflow_days")
+        assert ("bog_slow" in e.state) is (kw.get("bog_baseflow_days") is not None)
+        for _ in range(8):
             out = e.year(year)
         assert np.abs(e.residual()).max() < 1e-7
-        got[label] = (e.state["table"].item(), e.state["held"].copy(), out["water_depth"].copy(), e.sent[0, 0].copy())
-    # bog_baseflow=1.0 on pure bog matches side_passes=False; 0.232 lies strictly between 0 and 1 on table store and summer flow
-    assert got["full"][0] == pytest.approx(got["now"][0], rel=1e-9)
-    np.testing.assert_allclose(got["full"][3], got["now"][3], rtol=1e-9)
-    assert got["straight"][0] < got["bfi"][0] < got["now"][0]
-    assert got["straight"][3][5:8].mean() < got["bfi"][3][5:8].mean() < got["now"][3][5:8].mean()
-    if not downhill:
-        np.testing.assert_allclose(got["bfi"][1], got["straight"][1], rtol=1e-12)
-        np.testing.assert_allclose(got["bfi"][2], got["straight"][2], rtol=1e-12)
-    # Non-bog shut floor (tight mineral ground) ignores bog_baseflow
+        got[label] = (e.state["table"].item(), e.state.get("bog_slow", np.zeros((1, 1))).item(), e.state["held"].copy(), out["water_depth"].copy(), e.sent[0, 0].copy())
+    # bog_baseflow into table lies strictly between straight and full; dedicated slow store keeps table empty and lifts summer flow further
+    assert got["straight"][0] < got["bfi_tab"][0] < got["full_tab"][0]
+    assert got["straight"][4][5:8].mean() < got["bfi_tab"][4][5:8].mean() < got["bfi_122"][4][5:8].mean()
+    assert got["bfi_122"][0] == pytest.approx(got["straight"][0], abs=1e-12)
+    assert got["bfi_122"][1] > 0.0
+    # Dedicated slow store receives exact bog_baseflow share of total annual runoff (no downhill double-taxing, includes surface spill `over`)
+    e_check = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", downhill=downhill, side_passes=True, bog_baseflow=VALUE["bog_bfi"], bog_baseflow_days=122.0)
+    for _ in range(12):
+        o_check = e_check.year(year, keep=True)["months"]
+    mean_slow_out = o_check["bog_slow"][0, 0].mean() * (12 * 30.5 / 122.0)
+    e_check2 = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", downhill=downhill, side_passes=True, bog_baseflow=VALUE["bog_bfi"], bog_baseflow_days=122.0)
+    for _ in range(12):
+        e_check2.year(year)
+    total_annual = e_check2.sent[0, 0].sum()
+    assert mean_slow_out / total_annual == pytest.approx(VALUE["bog_bfi"], rel=0.05)
+    # Bog's own held water and depth are unaffected by bog_baseflow (both downhill=False and downhill=True, since split happens on exit to stream)
+    np.testing.assert_allclose(got["bfi_tab"][2], got["straight"][2], rtol=1e-12)
+    np.testing.assert_allclose(got["bfi_122"][2], got["straight"][2], rtol=1e-12)
+    np.testing.assert_allclose(got["bfi_122"][3], got["straight"][3], rtol=1e-12)
+    # Non-bog shut floor (tight mineral ground) ignores bog_baseflow and bog_baseflow_days
     p_tight = Places(["p"], ["lower_slope"], np.ones((1, 1)), np.ones((1, 1)), np.full((1, 1), 5.0), np.zeros((1, 1)), np.array([["loam"]]), tight=np.ones((1, 1), bool), to_channel=np.array([300.0]))
     e0 = Engine(p_tight, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=0.0)
-    e1 = Engine(p_tight, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=VALUE["bog_bfi"])
+    e1 = Engine(p_tight, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=VALUE["bog_bfi"], bog_baseflow_days=122.0)
     for _ in range(3):
         e0.year(year)
         e1.year(year)
     np.testing.assert_allclose(e1.sent, e0.sent, rtol=1e-12)
     assert e1.state["table"].item() == pytest.approx(e0.state["table"].item(), rel=1e-12)
+    assert e1.state["bog_slow"].item() == 0.0
     # Input validation
     with pytest.raises(ValueError, match="bog_baseflow"):
         Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", bog_baseflow=0.2)
@@ -1674,6 +1695,22 @@ def test_bog_baseflow_splits_bog_side_flow_and_conserves_water(downhill):
         Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=-0.1)
     with pytest.raises(ValueError, match="bog_baseflow"):
         Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=1.2)
+    with pytest.raises(ValueError, match="bog_baseflow_days"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow_days=122.0)
+    with pytest.raises(ValueError, match="bog_baseflow_days"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=0.2, bog_baseflow_days=0.0)
+    with pytest.raises(ValueError, match="bog_baseflow_days"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=0.2, bog_baseflow_days=float("inf"))
+    with pytest.raises(ValueError, match="bog_baseflow_days"):
+        Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=0.2, bog_baseflow_days=float("nan"))
+    # reshape conserves water when bog_slow store is active
+    e_r = Engine(p, ["detailed"], ["simple"], ["off"], cover="grass", side_passes=True, bog_baseflow=VALUE["bog_bfi"], bog_baseflow_days=122.0)
+    for _ in range(3):
+        e_r.year(year)
+    assert e_r.state["bog_slow"].item() > 0.0
+    e_r.reshape(soil_depth=np.full((1, 2), 0.7))
+    e_r.year(year)
+    assert np.abs(e_r.residual()).max() < 1e-7
 
 
 def test_loose_peat_with_downward_sink_conserves_water_without_spill_last():
