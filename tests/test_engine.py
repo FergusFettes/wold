@@ -964,6 +964,27 @@ def test_bare_chalk_gets_no_layer_and_other_ground_keeps_its_own():
     np.testing.assert_array_equal(perched(no_chalk).area, unknown.area)
 
 
+@pytest.mark.parametrize("rock", ["limestone", "mudstone_shale"])
+def test_perching_by_ground_uses_till_before_rock_and_keeps_bare_chalk_free(rock):
+    p = replace(PLACES, slope=np.full(PLACES.area.shape, 0.05), rock=[rock, rock, "chalk"])
+    cover = ["none_mapped", "till", "none_mapped"]
+    for middle in PERCH_MIDDLE:
+        q = perched(p, middle, cover, by_ground=True)
+        np.testing.assert_array_equal(q.area[0], perched(p, middle * 2, cover).area[0])
+        np.testing.assert_array_equal(q.area[1], perched(p, middle / 2, cover).area[1])
+        np.testing.assert_allclose(q.area.sum(1), p.area.sum(1))
+        chalk = replace(p, rock=["chalk", "chalk", rock])
+        on_chalk = perched(chalk, middle, cover, by_ground=True)
+        np.testing.assert_array_equal(on_chalk.area[0, :len(p.habitats)], p.area[0])
+        np.testing.assert_array_equal(on_chalk.area[1], q.area[1])
+        covered = ["alluvium"] * 3
+        np.testing.assert_array_equal(perched(p, middle, covered, by_ground=True).area, perched(p, middle, covered).area)
+    with pytest.raises(ValueError, match="rock"):
+        perched(replace(p, rock=None), cover=cover, by_ground=True)
+    with pytest.raises(ValueError, match="cover"):
+        perched(replace(p, rock=[rock] * 3), by_ground=True)
+
+
 def test_ground_over_a_layer_can_become_a_bog_run_by_run():
     """Peat growing reshapes the ground by the run; the layer, which does not, must still be read (found by perched_bogs.py grow)."""
     p = replace(PLACES, to_channel=np.full(3, 200.0), slope=np.full(PLACES.area.shape, 0.05), bog=np.zeros(3, bool))

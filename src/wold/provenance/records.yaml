@@ -510,7 +510,15 @@ rules:
     status: measured
     cite: 'the soil map of Scotland at 1:250,000; pits and borings over 200 m (experiments/hill_held.yaml)'
     read: source
-    how: 'an option, off. Bare chalk gets no layer (experiments/perched_chalk.yaml). Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share''s and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so no other is read. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year''s spare rain as printed, which reads low and is nearer 1.5, putting the map''s half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland''s cannot judge it, being drawn in part from the same soils'
+    how: 'an option, off. Bare chalk gets no layer (experiments/perched_chalk.yaml). Fitted to held hill soils, gleys and peaty gleyed podzols, on building squares and told on squares held back: rain and slope miss by 0.84 of one share''s and rank at 0.685; the kind of ground adds 0.022 of the miss, -0.024 to 0.060, so the slope fit reads no other ground. The engine holds water within 0.4 m in winter up to a leak of 1.36 times the year''s spare rain as printed, which reads low and is nearer 1.5, putting the map''s half-held rain at a leak nearer 1.2 than 1 mm a day. On borings of England and Wales that level holds 0.09 to 0.18 too much ground, so the middle is carried as a band, which covers the 1.2 (experiments/hill_ground.yaml, hill_held.yaml). No peat map set it, and Scotland''s cannot judge it, being drawn in part from the same soils'
+  median leak by ground:
+    cite: "experiments/perched_ground.yaml"
+    code: [engine.held.ground_leak]
+    equation: 'multiply the median leak before the slope adjustment by 0.5 on till, 2 on bare limestone and mudstone, 1 elsewhere'
+    status: prior
+    read: none
+    how: 'An option for hill soil. A winter hydraulic gradient of 0.5 on one till suggested the scale of the contrast (experiments/winter_held.yaml). The reciprocal on bare rock is a guess. The building pits informed the choice of ground types (experiments/perched_ground.yaml)'
+    numbers: {0.5: trial multiplier on till, 2.0: reciprocal on bare limestone and mudstone}
   likely gleyed ground:
     code: [engine.gley.sheds, engine.gley._among, engine.gley._mineral, engine.gley.store_slopes, engine.gley.GleyRanks.of, engine.gley.GleyRanks.from_fields, engine.gley.GleyRanks.from_store, engine.gley.GleyRanks.score, engine.gley.likely_gleyed, engine.gley.store_gleyed]
     equation: 'rank of the share held up (rule above) + rank of the spare rain of December to March over the tangent of the slope, both among all of Britain''s mineral ground; wet from the cut up'

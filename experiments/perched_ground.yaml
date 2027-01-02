@@ -1,0 +1,66 @@
+status: building
+issue: 159
+question: >
+  Bare chalk already gets no layer. Can till come out wetter than bare
+  limestone as well, without drying all limestone? Check bare mudstone too.
+evidence: >
+  The National Soil Inventory building pits in perched_chalk.yaml have gley
+  within 40 cm on 3% of bare chalk, 33% of bare limestone and 56% of till.
+  winter_held.yaml reports 31% for other mudstone, a different grouping
+  from the broad bedrock class used here. Gley can persist after drainage.
+  The 41 gleyed test sites stayed shut.
+credit: >
+  Data originated from the Cranfield University, Land Information System LandIS®
+  Portal, NSIsite, NSIfeatures and NSIprofile, as Public Data 2026, subject to
+  the Open Licence (https://tinyurl.com/2r7tcrnm).
+trial: >
+  Before the slope adjustment, halve the median leak on mapped till, even
+  over chalk. Double it on limestone and mudstone_shale with no mapped
+  deposit. This changes the areas draining at each rate. It leaves the
+  rates and the depth of the layer alone. The winter gradient on one till
+  (winter_held.yaml) suggests a factor of two. Using its reciprocal on bare
+  rock is a sensitivity test. The pits informed which contrasts to try.
+run: >
+  Base 2b75ea0 with the change in this branch. uv run python experiments/perched_ground.py
+  STORE RIVERS.npz. Natural open store (manifest SHA256 starts 5ad4ea01b5fa1a30),
+  recorded river lines (42889e6ad168cac7). Same selection as perched_chalk.py,
+  including the southern 550 km for till and mudstone. Draw 500 squares per
+  kind without replacement within each seed. Seeds 2, 3, 4 may overlap.
+  Compare perched with cover against integration_perched on identical squares.
+  Stored average year repeated five times, grass, 20 steps per month.
+measure: >
+  Percent of hill area with December to March mean water depth below 0.5 m
+  in year five. Columns are low, middle, high median leak (0.6, 1, 1.5 mm/day).
+  Each row gives before, after and paired change in percentage points.
+Cost: 190 s, 1.21 GiB peak, one CPU, three sampling seeds. Three squares per kind first moved both limestone and till and left bare chalk unchanged.
+results:
+  seed 2:
+    bare chalk: [[0.56, 0.56, 0.56], [0.56, 0.56, 0.56], [0.0, 0.0, 0.0]]
+    chalk under till: [[7.6, 6.13, 4.88], [9.18, 8.06, 6.98], [1.58, 1.93, 2.1]]
+    chalk under sand and gravel: [[0.23, 0.23, 0.23], [0.23, 0.23, 0.23], [0.0, 0.0, 0.0]]
+    bare limestone: [[57.32, 47.18, 37.77], [43.03, 31.05, 22.34], [-14.29, -16.13, -15.43]]
+    till: [[39.02, 32.62, 26.52], [44.51, 40.82, 36.45], [5.49, 8.2, 9.93]]
+    bare mudstone: [[64.25, 52.52, 41.71], [47.76, 33.99, 23.98], [-16.49, -18.53, -17.73]]
+  seed 3:
+    bare chalk: [[0.48, 0.48, 0.48], [0.48, 0.48, 0.48], [0.0, 0.0, 0.0]]
+    chalk under till: [[7.91, 6.4, 5.08], [9.4, 8.38, 7.28], [1.49, 1.98, 2.2]]
+    chalk under sand and gravel: [[0.38, 0.38, 0.38], [0.38, 0.38, 0.38], [0.0, 0.0, 0.0]]
+    bare limestone: [[55.9, 45.8, 36.51], [41.68, 29.82, 21.17], [-14.22, -15.98, -15.34]]
+    till: [[42.95, 35.81, 29.04], [49.04, 44.97, 40.09], [6.09, 9.16, 11.05]]
+    bare mudstone: [[63.82, 52.14, 41.41], [47.41, 33.71, 23.71], [-16.41, -18.43, -17.7]]
+  seed 4:
+    bare chalk: [[0.66, 0.66, 0.66], [0.66, 0.66, 0.66], [0.0, 0.0, 0.0]]
+    chalk under till: [[6.88, 5.51, 4.36], [8.35, 7.32, 6.3], [1.47, 1.81, 1.94]]
+    chalk under sand and gravel: [[0.68, 0.68, 0.68], [0.68, 0.68, 0.68], [0.0, 0.0, 0.0]]
+    bare limestone: [[54.82, 44.89, 35.74], [40.86, 29.16, 20.6], [-13.96, -15.73, -15.14]]
+    till: [[44.43, 37.02, 30.09], [50.83, 46.53, 41.45], [6.4, 9.51, 11.36]]
+    bare mudstone: [[63.9, 51.86, 40.89], [47.03, 33.04, 23.02], [-16.87, -18.82, -17.87]]
+verdict: >
+  Bare chalk < bare limestone < till in all nine comparisons. At the middle
+  setting the till minus limestone gap moves from -10.8 to +14.1 points
+  averaged over seeds, against +23 for the pits. Paired gains are 24.33,
+  25.14 and 25.24 points. Bare chalk stays at 0.57% on average. Till still
+  looks dry at 44% against 56%. Bare mudstone falls from 52% to 34% at the
+  middle setting. At low leak it still exceeds till by 3.25 points on seed 2.
+  This checks the ranking of the three named pit groups, not the location of
+  wet soil within a group. Keep the trial optional.

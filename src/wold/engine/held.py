@@ -59,7 +59,7 @@ PERCH_SPREAD = 1.1  # deviation of the log leak: two soils in three within a thi
 PERCH_SLOPE = 4.0  # a slope lets go exp(this x tangent) as much: twice at 10 degrees; the map allows 3 to 5 (experiments/hill_ground.yaml)
 
 
-def perch_shares(tan: ArrayLike, middle: float = PERCH_MIDDLE[1]) -> np.ndarray:
+def perch_shares(tan: ArrayLike, middle: ArrayLike = PERCH_MIDDLE[1]) -> np.ndarray:
     """The tight layer guessed from slope: the share of a place's ground over a layer that lets down each of PERCH_LEAKS, (parts, ...), from its slope alone, rise over run.
     The leak of a soil is log-normal about `middle` mm a day on flat ground, rising with slope: steep soils are freer because fewer of them
     stand on a layer, or the layer leaks more, which no map tells apart. What is left over drains freely, so the shares add to under 1.
@@ -83,3 +83,10 @@ def lets_through(rock: Sequence[str], cover: Sequence[str]) -> np.ndarray:
     chalk = np.asarray(rock) == "chalk"
     code = np.array([SUPERFICIAL.index(c) for c in cover])
     return bare_chalk({"bedrock_class": np.where(chalk, BEDROCK.index("chalk"), 0), "superficial_class": code})
+
+
+def ground_leak(rock: Sequence[str], cover: Sequence[str], middle: float) -> np.ndarray:
+    """Trial median leak in mm/day before allowing for slope. Till takes precedence over the rock."""
+    drift = np.asarray(cover)
+    bare = (drift == "none_mapped") & np.isin(rock, ("limestone", "mudstone_shale"))
+    return middle * np.where(drift == "till", 0.5, np.where(bare, 2.0, 1.0))

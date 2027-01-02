@@ -20,7 +20,8 @@ def test_sets_run_from_coarse_to_fine_and_an_axis_can_stand_apart():
 
 
 def test_the_named_profiles_name_rules_that_are_there():
-    assert set(PROFILES) == {"release", "integration", "integration_monthly_rot", "integration_storage"}
+    assert set(PROFILES) == {"release", "integration", "integration_monthly_rot", "integration_storage", "integration_perched"}
+    assert PROFILES["integration_perched"].perch_by_ground and PROFILES["integration_perched"].perched == 1.0
     assert PROFILES["release"].awc_structure is None
     assert PROFILES["integration_storage"].awc_structure == "moderate"
     assert not PROFILES["release"].monthly_rot and not PROFILES["integration"].monthly_rot
