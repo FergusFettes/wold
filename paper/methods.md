@@ -1766,7 +1766,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **potential evaporation from the daily range** (published; read: source). `PET = 0.0023 (T + 17.8) sqrt(Tmax - Tmin) 0.408 Ra` *Source:* Hargreaves and Samani 1985; FAO-56 eqs. 21-25, 52. an option; eq. 52 is read in FAO-56. Hargreaves and Samani eq. 4 prints 0.00023, ten times less than FAO-56 gives.
 
-**warming at fixed relative humidity** (prior; read: none). `ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed` Scenario assumption at monthly mean temperature. Keep daily range, wind, sunshine and rain fixed. Use FAO-56 for both scenarios..
+**warming at fixed relative humidity** (prior; read: none). `ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed` Scenario assumption at monthly mean temperature. Keep daily range, wind and sunshine fixed. Rain stays fixed unless scaled separately for an average year. Use FAO-56 for both scenarios..
 
 **potential evaporation from sun, damp and wind** (published; read: source). `PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month` *Source:* Allen et al. 1998, FAO Irrigation and Drainage Paper 56, eqs. 6 to 8, 11 to 13, 35, 37 to 40, 43 and 47. used for the national river lines (evaporation from sun, damp and wind); an option elsewhere. The paper's page shows its equations as pictures, so the numbers are checked by its worked example 17, which the code repeats. The share of clear sky is held over 0.3, for months with hardly any sun.
 
