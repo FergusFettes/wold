@@ -1,0 +1,64 @@
+issue: 18
+status: building
+question: >
+  Two questions left open by stream_mound.yaml:
+  (1) Wales at 200 to 400 m: do matched English and Scottish squares of like rain,
+  slope and warmth carry mapped peat (and what does the uniform LandIS soil survey
+  find in Wales vs England), or is older hard rock leaking too little?
+  (2) Straight-line nearest-stream lookup in stream_mound.py gave high <= 0 on
+  24.8% of E&W hill 50 m pixels (11.5% negative, looking uphill or across ridges,
+  and 13.3% zero on narrow upland burns), turning 22.0% of Welsh hill cuts (27.3%
+  on the steepest fifth) into fall == 0 (automatically tight). Does routing height
+  and distance downhill along D8 flow paths (`wold.habitat.routed_mound`) with the
+  exact x -> 0 limit `slope / L` on burn pixels (`wold.habitat.mound_fall`) mend
+  that artifact, improve independent soil-boring prediction, and improve peat
+  placement without inflating Wales?
+change: >
+  Add `routed_mound` and `mound_fall` to `src/wold/habitat.py`. For every 50 m
+  pixel, trace downhill along D8 flow directions to the undug stream network to
+  get routed HAND (>= 0), D8 flow-path distance, and chord distance to that same
+  routed outlet pixel. On burn pixels (`on_drain`), use the exact x -> 0 Dupuit
+  limit `slope / (2 * way)` instead of 0; keep `fall == 0` on genuinely flat
+  off-stream valley floors. Leave release rules and defaults unchanged.
+cheaper_checks:
+  unit_tests: >
+    tests/test_routed_mound.py verifies exact Dupuit agreement on a planar slope,
+    no cross-ridge negative heights on twin valleys (where straight-line gave -30 m),
+    slope / L limit on stream pixels, and fall == 0 preserved on flat off-stream floors.
+  straight_line_zero_ablation: >
+    On stream_mound's existing ground.npz (7,971 build squares, 3 seeds), replacing
+    only fall == 0 cuts with slope / (2 * way) dropped tight E&W hills from 40.6%
+    back to 24.7% (Wales hills 36.8% to 18.0%), dropped Britain cover from 15.47-15.77%
+    to 14.37-14.63% (within 0.04 pts of slope underfoot), dropped Wales deep from
+    6.60-6.82% to 5.42-5.60% (Wales 200-400 m from 9.49-10.02% to 7.13-7.49%), raised
+    Britain wettest lead from +8.93..+9.07 to +10.25..+10.60, and raised England deep
+    lead over wettest by +4.4 pts (+13.76..+14.07 to +18.15..+18.44).
+    On the 5,041 build borings, 46.9% of straight-line tight borings (55.8% of NSI
+    tight pits) had h <= 0; restricted to h > 0, mound tight still beat non-tight on
+    like slopes by +0.076 [0.011, 0.160].
+expected_before_compute_run:
+  routed_geometry: >
+    Eliminates all negative heights (0% vs 11.5% in stream_mound) and eliminates
+    burn-pixel fall == 0 on steep hill fifths (steepest Welsh fifth fall == 0 drops
+    from 27.3% to under 3%). Window exits inside PAD=30 (1.5 km) stay under 2% on
+    hills.
+  borings_5041: >
+    Routed mound (both path and chord) beats tight-by-slope on Brier score and keeps
+    a positive like-slope held-soil lead (+4 to +10 points) without relying on h <= 0.
+    Continuous log(rain / routed_fall) stays competitive when floored at 1 m.
+  britain_map_3_seeds: >
+    Tight E&W hills drops from 40.6% (straight-line) to 20-28% (Wales hills 14-21%).
+    Britain 10 cm cover lands near 14.2-14.9% (below 15.2% with perch 0.2 on pits'
+    share; 15.0-15.6% with shut on pits' share), with Britain wettest lead +10.0 to
+    +10.9 and drained lead +3.8 to +4.8 (beating straight-line mound across 50 km
+    blocks). Scotland stays near 36-37% (hills 40-42%). England deep lead rises above
+    slope underfoot (+15 to +19 over wettest). Wales deep drops from 6.6-6.8% back to
+    5.0-5.8% (200-400 m back to 6.5-7.8%, in line with LandIS NSI's 7.38%).
+run: |
+  NUMBA_NUM_THREADS=32 OPENBLAS_NUM_THREADS=1 uv run python experiments/routed_mound.py ground ~/data/wold/natural ~/data/wold/britain-recorded-3f8ee24f.npz ~/data/wold/pieces.npz ~/data/wold/routed_ground.npz 20
+  NUMBA_NUM_THREADS=32 OPENBLAS_NUM_THREADS=1 uv run python experiments/routed_mound.py field ~/data/wold/natural ~/data/wold/britain-recorded-3f8ee24f.npz ~/data/wold/pieces.npz ~/data/wold/routed_ground.npz $SWARM_JOB_SUMMARY/routed_field.npz 16
+  uv run python experiments/routed_mound.py wales IN STORE WAYS COUNTRIES OLD_GROUND TILL HD WARM SEEDS LANDIS
+  uv run python experiments/routed_mound.py pits IN STORE routed_field.npz LANDIS old_field.npz
+  uv run python experiments/routed_mound.py score IN STORE WAYS COUNTRIES routed_ground.npz OLD_GROUND TILL HD WARM SEEDS LANDIS
+credit: >
+  As stream_mound.yaml and till_side.yaml.

@@ -252,7 +252,7 @@ One number has been corrected since: the rate at which water passes down through
 
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
-| rules | 19 | 25 | 43 | 54 | 0 |
+| rules | 19 | 26 | 43 | 54 | 0 |
 | constants | 49 | 35 | 5 | 50 | 1 |
 | tables | 32 | 39 | 20 | 145 | 1 |
 
@@ -260,13 +260,13 @@ One number has been corrected since: the rate at which water passes down through
 
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
-| 4, the maps | 198 | 106 | 54 % |
+| 4, the maps | 199 | 106 | 53 % |
 | 5, water | 173 | 74 | 43 % |
 | 6, weather and storms | 24 | 11 | 46 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 19 | 14 | 74 % |
-| all | 518 | 249 | 48 % |
+| all | 519 | 249 | 48 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1717,6 +1717,8 @@ Readers for two climates whose makers state no terms are in the code and are not
 **bank height** (measured; read: source). `H = bank_top_coef * max(W, bank_top_min_width_m)^bank_top_exponent` *Source:* River Habitat Survey (Environment Agency). fitted in experiments/bank_height.py to half the least modified sites, tested on the rest.
 
 **height over the water** (adapted; read: unread). `height = max(z - channel level + H * max(1 - W / terrain spacing, 0), 0)` *Source:* height above nearest drainage: Nobre et al. 2011, doi 10.1016/j.jhydrol.2011.03.051. use the evened or raw channel level before clipping negative heights. Mapped water has no bank correction.
+
+**routed Dupuit mound** (published; read: secondhand). `fall = hand / (x * (max(L, x) - x / 2)), with hand and x traced downhill to the drain pixel reached along D8 flow directions, and slope / L on drain pixels themselves` *Source:* Dupuit 1863. standard Dupuit-Forchheimer steady water-table mound between a stream and a divide at L; routed downhill so ground never measures height against a stream upstream or across a ridge (experiments/routed_mound.yaml).
 
 **where channels begin** (prior; read: none). `channel where the sum upstream of area / threshold(ground) reaches 1` *Source:* threshold on chalk measured on OS Open Rivers. chalk starts channels later than other rock.
 
