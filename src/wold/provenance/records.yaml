@@ -243,6 +243,13 @@ rules:
     read: source
     how: 'an option; eq. 52 is read in FAO-56. Hargreaves and Samani eq. 4 prints 0.00023, ten times less than FAO-56 gives'
     numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
+  warming at fixed relative humidity:
+    cite: ""
+    code: [exchange.Warmed.__call__, exchange.Warmed.__post_init__, exchange.Warmed.settings]
+    equation: 'ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed'
+    status: prior
+    read: none
+    how: 'Scenario assumption at monthly mean temperature. Keep daily range, wind, sunshine and rain fixed. Use FAO-56 for both scenarios.'
   potential evaporation from sun, damp and wind:
     code: [sources.climate.penman_monteith, sources.climate.steam, sources.climate.sunny, sources.climate.sunny_land]
     equation: 'PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month'
@@ -623,11 +630,11 @@ rules:
     numbers: {2.5: l a kg, 20.0: 'eq/m3 of calcium chloride', 40: halvings, 9: a slice}
   strongest gust in 50 years:
     code: [engine.storm.fifty_year_gust, engine.storm.region]
-    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift, shelter=shelter)  (default);  gust_factor * v_map(x, y) * on_hill(lift, shelter=shelter) * near_sea(coast_km)  (opt-in coast_km);  plus gust_factor * rise * gust_shake / (1 + gust_shake) * (shake_wind - v_map)  (opt-in shake_wind)'
+    equation: 'G50 = gust_factor * gust_rise * v_map(x, y) * on_hill(lift, shelter=shelter)  (default);  gust_factor * v_map(x, y) * on_hill(lift, shelter=shelter) * near_sea(coast_km)  (opt-in coast_km);  gust_factor * rise * (v_map(x, y) * near_sea(coast_km) * (1 + hill) + gust_shake * shake_wind) / (1 + gust_shake)  (opt-in shake_wind, near_sea=1 without coast_km)'
     status: adapted
     cite: SCI P394 (UK National Annex to BS EN 1991-1-4); BS 6399-2:1997 table 4
     read: source
-    how: a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter of hollows and another rise can be asked for on a ground (gust_shelter, gust_rise; a candidate of rise 1.10 and shelter 0.15 is frozen for a test look, experiments/midas_gusts.yaml); opt-in coastal exposure from distance to the sea (coast_km) uses BS 6399-2 table 4, but quality-controlled station records show no such step with distance (experiments/midas_gusts.yaml). Opt-in shake_wind lets turbulence add the same speed in every region; at 66 MIDAS build stations gusts rise across Britain 0.67 times as fast as the map in log terms and hourly means 1.04 (even_shake in experiments/midas_gusts.yaml)
+    how: a rule for buildings used for trees; the shape of the hill in place of its height rule. Shelter of hollows and another rise can be asked for on a ground (gust_shelter, gust_rise; a candidate of rise 1.10 and shelter 0.15 is frozen for a test look, experiments/midas_gusts.yaml); opt-in coastal exposure from distance to the sea (coast_km) uses BS 6399-2 table 4, but quality-controlled station records show no consistent gain over the frozen rules (experiments/midas_gusts.yaml). Opt-in shake_wind flattens the regional wind-map contrast (slope 0.64 at 24 m/s); across 66 MIDAS build stations 50-year gusts rise 0.67 times as fast as the map and hourly means 1.04 times, while controlling for log distance to the sea halves that extreme gust-over-mean gap to -0.18 (90% interval -0.37 to +0.01; 0.53 for both on the 31 coastal stations alone, though -0.36 remains on the 13 coastal climate stations), making coastal smoothness a plausible partial explanation alongside wind-map over-contrast without settling the cause (even_shake and coast_and_contrast in experiments/midas_gusts.yaml)
   coastal exposure for gusts:
     code: [engine.storm.near_sea]
     equation: 'S_b(d) / S_b(100 km), linear in log10(clip(d, 2, 100 km)) through BS 6399-2 table 4 knots at 10 m over country terrain'

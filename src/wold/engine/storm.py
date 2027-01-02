@@ -64,16 +64,21 @@ def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float | N
     `rise` is the wind over low ground against the UK map (default `gust_rise`, or 1.0 when opt-in `coast_km` supplies
     distance to the sea in km through `near_sea`). `shelter` caps the fractional loss of mean wind from negative lift.
     By default turbulence adds the same share of the mean wind in every region. With `shake_wind` (m/s on the wind map)
-    it adds the same speed in every region, that of a place with this mean wind, so gusts differ less across Britain."""
+    it adds the same speed in every region, that of a place with this mean wind, so gusts differ less across Britain;
+    any coastal exposure then scales the mean-wind part and leaves that fixed turbulence speed unchanged."""
     scale = rise if rise is not None else VALUE["gust_rise"] if coast_km is None else 1.0
     wind = region(x, y)
-    gust = VALUE["gust_factor"] * scale * wind * on_hill(lift, shelter=shelter)
-    if shake_wind is not None:
-        if not (np.isfinite(shake_wind) and shake_wind > 0):
-            raise ValueError("shake_wind must be a wind speed above zero")
-        shake = VALUE["gust_shake"]
-        gust = gust + VALUE["gust_factor"] * scale * shake / (1 + shake) * (shake_wind - wind)
-    return gust if coast_km is None else gust * near_sea(coast_km)
+    if shake_wind is None:
+        gust = VALUE["gust_factor"] * scale * wind * on_hill(lift, shelter=shelter)
+        return gust if coast_km is None else gust * near_sea(coast_km)
+    if not (np.isfinite(shake_wind) and shake_wind > 0):
+        raise ValueError("shake_wind must be a wind speed above zero")
+    if not 0 <= shelter <= 1:
+        raise ValueError("shelter must be a fraction between zero and one")
+    shake = VALUE["gust_shake"]
+    sea = 1.0 if coast_km is None else near_sea(coast_km)
+    hill = np.clip(VALUE["hill_shear"] * np.asarray(lift, float), -shelter, VALUE["hill_most"])
+    return VALUE["gust_factor"] * scale * (wind * sea * (1 + hill) + shake * shake_wind) / (1 + shake)
 
 
 def fifty_year_gust_by_altitude(x, y, height) -> np.ndarray:
