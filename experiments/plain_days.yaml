@@ -76,3 +76,19 @@ limits:
   - "four squares of 20 km, all in dry clay country"
 changed in the model: "engine.stream.gravel_floor, mound and mounded, and mound_transmits 60. Nothing calls them by default"
 Cost: "everything on two cores of the agent box, under 6 minutes in all; no rented machine"
+
+held wells, the forecast:  # written before any held row, its place or its days was seen here. Nothing above is changed by what they say
+  status: "frozen, not scored"
+  data: "the half of Robson and Thomasson's wells that the librarian holds, on open land, whose place falls on wold's floodplain by wet_days.py's rule. Same script, weather and arms. Sealed squares stay out"
+  scoring: "plain_days.py score as committed here, but for the line that refuses rows that are not of the build half. Set: all river ground. Once"
+  before the days are opened: "count the places, and those where gravel_floor opens the floor. Under ten places, or under three squares, nothing is scored"
+  marks:
+    1, not under every plain: "`gravel, mound 300` misses days within 70 cm by at least 50 more than the shut floor, nine in ten of squares drawn again above 0"
+    2, no harm by the map: "`map, bankfull, 60` misses by no more than 5 days over the shut floor at both lines"
+    3, some good by the map: "told only if the floor opens at five places or more. On those alone, a smaller mean miss than the shut floor's within 70 cm. Without this mark the rule is not judged, only not refuted"
+  forecast:
+    measured: "middle under 30 days within 70 cm; water there for 60 days a year or more at a quarter of places"
+    mean miss within 70 cm: "shut 40, by the map at 60 40, everywhere at 300 170"
+    mark 1: "MET, four chances in five"
+    mark 2: "MET, four in five"
+    mark 3: "most likely too few places to tell, as the build half had 4. If told, one chance in two"
