@@ -369,6 +369,17 @@ def test_a_shaped_50_year_gust_comes_when_asked_for_and_changes_nothing_else(gro
         ground(1, storms=3, gust_shelter=1.5)
 
 
+def test_even_shake_reaches_the_gusts_of_a_ground(ground):
+    plain, even = ground(1, storms=3), ground(1, storms=3, gust_shake_wind=24.0)
+    p, s = plain.forcing(range(1)), even.forcing(range(1))
+    land = p["gust_50"] > 0
+    step = (s["gust_50"] - p["gust_50"])[land]  # the same for hill and valley of one square
+    assert np.abs(step).min() > 0 and np.allclose(s["gust"][land] / p["gust"][land], s["gust_50"][land] / p["gust_50"][land])
+    assert even._how["gust_shake_wind"] == 24.0 and "gust_shake_wind" not in plain._how
+    with pytest.raises(ValueError, match="give `storms`"):
+        ground(1, gust_shake_wind=24.0)
+
+
 def test_sunshine_comes_when_asked_for_and_changes_nothing_else(ground):
     dull, sunny = ground(5).forcing(range(5)), ground(5, sunshine=True)
     f = sunny.forcing(range(5))
