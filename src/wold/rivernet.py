@@ -3,12 +3,16 @@
 from dataclasses import dataclass
 from heapq import heappop, heappush
 
+import numba as nb
 import numpy as np
 from scipy.spatial import cKDTree
 
 from .grid import YEAR_S
+from .rivers import flood_days
 
 PASSES = 2.0  # prior: a square whose largest stream drains so many times the land the net gives it is one that the net misses
+FLOOD_KM2 = 10.0  # prior: the least basin whose flood days are told; the least gauge behind the rule drains 10.5 km2 (checks/data/flood_basins.csv)
+KNOWN = 0.9  # prior: the least share of a basin whose ground must be on the map
 PIXEL_M, ACROSS, NORTH = 50, 13_200, 1_230_000  # the lines' grid (rivers.BRITAIN)
 
 
@@ -124,3 +128,42 @@ def net(lines, rows, columns, height) -> Net:
         np.add.at(fed, to[s], fed[s])
     np.maximum.at(most, mine[mine >= 0], area[mine >= 0])
     return Net(to, order, ends, enters, most > PASSES * fed + 1)
+
+
+@nb.njit(cache=True)
+def _down_all(down, own):
+    """Add each pixel's `own`, (pixels, kinds), to all below it, in place. Every pixel comes before the one it runs to."""
+    for i in range(len(down)):
+        if down[i] >= 0:
+            own[down[i]] += own[i]
+
+
+def square_floods(lines, rows, columns, bare, plain) -> np.ndarray:
+    """Days a year that the largest river in each square stands over its natural bank (rivers.flood_days), from the ground of its whole basin. `rows` and `columns` count
+    squares of the national map. `bare` and `plain` are that whole map, a value a square: bare chalk or not, and the share of floodplain; nan where the ground is not known.
+    nan for a square without a river of FLOOD_KM2, or whose basin lies for more than 1 - KNOWN off the map."""
+    cell, down, area = lines["cell"], lines["down"], lines["area_km2"].astype(float)
+    if not np.all((down < 0) | (down > np.arange(len(down)))):
+        raise ValueError("the river lines are out of order: each pixel must come before the one it runs to")
+    per, wide = 1000 // PIXEL_M, ACROSS // (1000 // PIXEL_M)
+    r, c = cell // ACROSS // per, cell % ACROSS // per
+    above = np.zeros(len(cell))
+    np.add.at(above, down[down >= 0], area[down >= 0])
+    own = np.maximum(area - above, 0.0)
+    ny, nx = bare.shape
+    on = (r < ny) & (c < nx)
+    chalk, low = (np.where(on, v[np.minimum(r, ny - 1), np.minimum(c, nx - 1)], np.nan) for v in (bare, plain))
+    known = np.isfinite(chalk) & np.isfinite(low)
+    of = np.stack([own, own * known, own * np.where(known, chalk, 0.0), own * np.where(known, low, 0.0)], 1)
+    _down_all(down, of)
+    at = np.full(NORTH // 1000 * wide, -1)
+    at[np.asarray(rows) * wide + np.asarray(columns)] = np.arange(len(rows))
+    mine = at[r * wide + c]
+    by = np.lexsort((area, mine))
+    mouth = by[np.flatnonzero(np.r_[np.diff(mine[by]) > 0, True])]
+    flow = lines["flow"][mouth].mean(1)
+    mouth, flow = (v[(mine[mouth] >= 0) & (area[mouth] >= FLOOD_KM2) & (of[mouth, 1] >= KNOWN * of[mouth, 0]) & (flow > 0)] for v in (mouth, flow))
+    out = np.full(len(rows), np.nan)
+    _, ground, chalk, low = of[mouth].T
+    out[mine[mouth]] = flood_days(np.clip(chalk / ground, 0, 1), flow * YEAR_S / (area[mouth] * 1000), np.clip(low / ground, 0, 1))["days"]
+    return out

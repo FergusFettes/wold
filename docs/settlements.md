@@ -35,7 +35,7 @@ British National Grid (EPSG:27700), metres, row 0 in the north. Months run Janua
 | | `depth_class` | enum | how deep it can be dug, BGS. `soil_depth` P is a rule on slope alone: thin chalk soils are missing from it |
 | | `drift_unit`, `rock_unit` | enum | alluvium, brickearth, till, peat, sand |
 | | `tas`, `pr`, `pet`, `rsds` by month | degC, mm, mm, MJ/m2/day | means of 1981 to 2010. `pet_hargreaves` for grass or a crop, `pet` for the tree models. `pet` is too even from south to north |
-| | flood days | days a year | one number a habitat: 2.2 on every floodplain |
+| | flood days | days a year | one number a habitat: 2.2 on every floodplain. `MapGround(river_floods=True)` gives each river its own |
 | **Waterways** | `Network`: `cell`, `down`, `area_km2`, `flow` (12 months) | , , km2, m3/s | from 1 km2 of drained land. `down` is the pixel below, -1 at the sea |
 | | `z`, `slope`, `width`, `depth`, `speed` | m, rise over run, m, m, m/s | the river as nature leaves it: no weirs, locks, canals or towpaths, and no tide |
 | **Harbours** | `land_fraction` between 0 and 1 | | tidal water counts as not land |
