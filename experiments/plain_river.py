@@ -20,7 +20,8 @@ from wold import rivers
 from wold.engine import Engine, Record, Weather
 from wold.engine.core import FLUXES, STEPS
 from wold.engine.params import DAYS, TEXTURES, VALUE
-from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, lag, under_plain
+from wold.engine.stream import BARE_CHALK_BANKFULL, bankfull_ratio, lag, mound, mounded, under_plain
+from wold.habitat import bank_top
 from wold.sources.ground import bare_chalk
 from wold.store import fetch
 
@@ -33,16 +34,6 @@ def _summed(order, down, x):
         if down[c] >= 0:
             x[down[c]] += x[c]
     return x
-
-
-def mound(rain, hill, half_m, transmits, at_m=None) -> np.ndarray:
-    """How far (m) ground water in a strip of gravel stands over its river, steady: `rain` that reaches it from above, mm a day, and `hill` coming in at the back, m2 a day for a
-    metre of river. The strip is `half_m` wide from river to hill. The mean over the strip, or the height `at_m` from the river."""
-    b, a = np.asarray(half_m, float), np.asarray(rain, float) / 1000
-    if at_m is None:
-        return (a * b**2 / 3 + np.asarray(hill) * b / 2) / transmits
-    x = np.asarray(at_m, float)
-    return (a * (b * x - x**2 / 2) + np.asarray(hill) * x) / transmits
 
 
 def waters(p, g, d, river, years, soil: str = "simple", keep: int = 1) -> tuple[np.ndarray, np.ndarray]:
@@ -90,9 +81,9 @@ class Rivers:
         centres = np.stack([rows, cols], 1) * side + (side - 1) / 2
         return cKDTree(np.stack([row, col], 1)).query(centres)[1]
 
-    def under(self, rows, cols, width_m, scale, transmits: float = VALUE["gravel_transmits"], served: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    def under(self, rows, cols, width_m, scale, transmits: float = VALUE["gravel_transmits"], served: bool = False, stands=None) -> tuple[np.ndarray, np.ndarray]:
         """Metres from the plain down to the ground water in gravel that follows the river, (years, places, 12), infinite where no river is mapped; and which places have one.
-        `scale` (years, places): each year's flow over the mean year's."""
+        `scale` (years, places): each year's flow over the mean year's. `stands`, (places,), m: how far the plain lies over the river at mean flow, or "bank" for the measured bank, in place of where its bankfull flow puts it."""
         k = self.best[rows, cols]
         if served and (k < 0).any():
             k = np.where(k < 0, self.nearest(rows, cols), k)
@@ -101,7 +92,12 @@ class Rivers:
         flow = n.flow[k] / np.maximum(n.flow[k].mean(-1, keepdims=True), 1e-9)
         flow = flow[None] * np.asarray(scale)[..., None]
         deep = rivers.depth(n.mean[k], n.mean[k], n.slope[k])
-        out = under_plain(flow, deep, lag(np.asarray(width_m) / 2, transmits=transmits), bankfull_ratio(np.clip(self.chalk[k], 0, 1), BARE_CHALK_BANKFULL))
+        if isinstance(stands, str):
+            stands = bank_top(rivers.bankfull_width(n.mean[k]))
+        full = bankfull_ratio(np.clip(self.chalk[k], 0, 1), BARE_CHALK_BANKFULL)
+        out = under_plain(flow, deep, lag(np.asarray(width_m) / 2, transmits=transmits), full)
+        if stands is not None:
+            out = np.maximum(out + (stands - deep * (full ** rivers.P["station_depth_exp"] - 1))[None, :, None], 0)
         return np.where(on[None, :, None], out, np.inf), on
 
 
@@ -113,6 +109,7 @@ class Arm:
     floods: bool = False  # the gauged days of flood fill the soil
     mound: float = 0.0  # m2 a day of a gravel whose own rain and hill water stand over the river; 0: it lies at the river's level
     served: bool = False  # a plain with no river in its square has the nearest line's
+    hung: str = "bankfull"  # the river under the plain at mean flow: "bankfull", by its depth; "bank", the River Habitat Survey's bank for its width; "height", the store's own height of the floodplain over its stream
 
 
 ARMS = {
@@ -133,6 +130,7 @@ MOUNDS = {
     "mound 90, everywhere": Arm(gravel="all", mound=90.0, served=True),
     "mound 90, by the map": Arm(gravel="map", mound=90.0, served=True),
 }
+HUNG = {"as now": Arm()} | {f"mound {t}, river by {w}": Arm(gravel="all", mound=float(t), served=True, hung=w) for t in (300, 60, 1500) for w in ("bankfull", "bank", "height")} | {f"by the map, mound {t}, river by {w}": Arm(gravel="map", mound=float(t), served=True, hung=w) for t in (30, 60, 90, 150, 300) for w in ("bankfull",)} | {"by the map, mound 60, river by bank": Arm(gravel="map", mound=60.0, served=True, hung="bank")}
 FLOOD_DAYS = 2.2 * np.array([(0.89 if m in (9, 10, 11, 0, 1, 2) else 0.11) / 6 for m in range(12)])  # floods.yaml: the middle English gauge, and its share from October to March
 
 
@@ -165,18 +163,12 @@ def heads(arm: Arm, net: Rivers, rows, cols, p, g, years, soil: str, scale=None)
     # Repeat the forcing before filtering so January inherits December’s level.
     if scale is None:
         scale = np.ones((len(years), len(half)))
-    d, river = net.under(rows, cols, 2 * half, scale, arm.mound or VALUE["gravel_transmits"], arm.served)
+    d, river = net.under(rows, cols, 2 * half, scale, arm.mound or VALUE["gravel_transmits"], arm.served, p.height[:, h] if arm.hung == "height" else "bank" if arm.hung == "bank" else None)
     if not arm.mound:
         return d, river
     own, sent = waters(p, g, d, river, years, soil, len(years))
     off = np.isin(p.habitats, ["water", "riverbank", "floodplain"])
-    over = mound(own, sent / 1000 * 500 * p.area[:, ~off].sum(1)[:, None], half[:, None], arm.mound)
-    keep, level = np.exp(-DAYS / np.maximum(lag(half, transmits=arm.mound), 1e-6)), over[0].mean(-1)
-    for y in range(len(over)):
-        for m in range(12):
-            level = over[y, :, m] + (level - over[y, :, m]) * keep
-            over[y, :, m] = level
-    return np.maximum(d - np.where(np.isfinite(d), over, 0), 0), river
+    return mounded(d, own, sent / 1000 * 500 * p.area[:, ~off].sum(1)[:, None], half, arm.mound), river
 
 
 def gate(store, kinds, landis, lines, arms="ARMS", most=None):
@@ -278,7 +270,7 @@ def hunworth(store, lines, arms="ARMS"):
         out = np.array(out[5:]).ravel()
         from_ = lambda y0, m0, n: out[(np.flatnonzero(years == y0)[0] * 12 + m0) + np.arange(n)].mean()  # noqa: E731, B023
         said = {"summer": [from_(v, 5, 4) for v in (2007, 2008, 2009)], "winter": [from_(v, 11, 3) for v in (2007, 2008, 2009)]}
-        print(f"  {name:31s}", "  ".join(f"{k} {' '.join(f'{v:.2f}' for v in said[k])}, miss {np.mean(np.abs(np.array(said[k]) - MEADOW[k])):.2f}" for k in said))
+        print(f"  {name:31s}", "  ".join(f"{k} {' '.join(f'{v:.2f}' for v in said[k])}, miss {np.mean(np.abs(np.array(said[k]) - MEADOW[k])):.2f}" for k in said), f"  October 2009 {from_(2009, 9, 1):.2f}")
     print("  0.5 m, all year                ", "  ".join(f"{k} miss {np.mean(np.abs(0.5 - np.array(v))):.2f}" for k, v in MEADOW.items()))
 
 
