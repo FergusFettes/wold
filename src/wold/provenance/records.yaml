@@ -245,13 +245,13 @@ rules:
     numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
   warming at fixed relative humidity:
     cite: ""
-    code: [exchange.Warmed.__call__, exchange.Warmed.__post_init__, exchange.Warmed.settings]
+    code: [exchange.Warmed.__call__, exchange.Warmed.__post_init__, exchange.Warmed.settings, exchange.Warmed.monthly, exchange.Warmed._check, exchange.Warmed._demand]
     equation: 'ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed'
     status: prior
     read: none
-    how: 'Scenario assumption at monthly mean temperature. Keep daily range, wind, sunshine and rain fixed. Use FAO-56 for both scenarios.'
+    how: 'Scenario assumption at monthly mean temperature. Keep daily range, wind and sunshine fixed. Rain stays fixed unless scaled separately for an average year. Use FAO-56 for both scenarios.'
   potential evaporation from sun, damp and wind:
-    code: [sources.climate.penman_monteith, sources.climate.steam, sources.climate.sunny, sources.climate.sunny_land]
+    code: [sources.climate.penman_monteith, sources.climate.steam, sources.climate.sunny, sources.climate.sun_drivers, sources.climate.sunny_land]
     equation: 'PET = (0.408 D (Rn - G) + g 900 / (T + 273) u2 (es - ea)) / (D + g (1 + 0.34 u2)), each month'
     status: published
     cite: 'Allen et al. 1998, FAO Irrigation and Drainage Paper 56, eqs. 6 to 8, 11 to 13, 35, 37 to 40, 43 and 47'

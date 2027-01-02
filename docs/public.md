@@ -178,3 +178,26 @@ humidity at mean temperature stays fixed unless you pass
 `humidity="vapour_pressure"` to hold vapour pressure fixed instead.
 This is a sensitivity experiment. It supplies no separate weather for
 peat grown on Thornthwaite.
+
+For an average year on a British store, use the same monthly fields for
+the water engine and the tree drought calculation.
+
+```python
+tile = wold.fetch(bounds, "open", store)
+year = wold.Warmed.monthly(tile, raw, degrees=2, rain=0.8)
+```
+
+This returns `tas`, `pr` and `pet` in tile shape, with months last. Use
+`drought_slopes="sun"` in weald. The control is zero degrees and a rain
+multiplier of one. Read `pet_sun` for that control. The tile's plain
+`pet` is Thornthwaite. Changing the control changes drought even at zero
+degrees.
+
+Supply the original HadUK-Grid 1981–2010 monthly averages for temperature
+(mean, minimum and maximum), sun, vapour pressure and wind through `raw`.
+Land beyond those grids also needs OS Terrain 50 for the height correction.
+The calculation checks FAO-56 against stored demand on land before applying
+the temperature change. It keeps the store's temperature and rain for the
+water balance, including any gap fills. The rain multiplier leaves air
+humidity unchanged. This gives the average year only. Annual departures
+and filling gaps off land remain the caller's responsibility.

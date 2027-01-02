@@ -188,6 +188,11 @@ def beside_the_sea(raw: Raw, grid: Grid, want: np.ndarray, elevation: np.ndarray
 def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None = None, want: np.ndarray | None = None) -> np.ndarray:
     """Potential evaporation by `penman_monteith`, mm/month, (ny, nx, 12), on the Met Office's averages of 1981 to 2010. NaN off the United Kingdom's land, unless `carry`:
     the height of every square kilometre of Britain, (1230, 660), NaN where unknown. Then all five averages are carried by `carried_in` to each place that lacks one of them, or to those of `want` alone, which over all Britain spares the open sea."""
+    return penman_monteith(**sun_drivers(raw, grid, elevation, carry, want))
+
+
+def sun_drivers(raw: Raw, grid: Grid, elevation: np.ndarray, carry=None, want=None) -> dict:
+    """The monthly inputs to sunny, in penman_monteith units."""
     v, whole = {}, {}
     for k in ("tas", "tasmax", "tasmin", "sun", "pv", "sfcWind"):
         a, t, res = _uk(str(raw.get("hadukgrid", f"hadukgrid/{k}_hadukgrid_uk_1km_mon-30y_198101-201012.nc")), k)
@@ -207,7 +212,8 @@ def sunny(raw: Raw, grid: Grid, elevation: np.ndarray, carry: np.ndarray | None 
             got = carried_in(layers[:, r[on], c[on]].T, np.c_[x[on], y[on]] / 1000, carry[i[on], j[on]].astype(float), to, elevation[lost].astype(float))
             for k, part in zip(v, np.split(got, len(v), 1), strict=True):
                 v[k][lost] = part
-    return penman_monteith(v["tas"], v["tasmax"] - v["tasmin"], v["sun"] / DAYS, v["pv"] / 10, v["sfcWind"], grid.latitudes(), elevation)
+    return dict(tas=v["tas"], dtr=v["tasmax"] - v["tasmin"], sun=v["sun"] / DAYS,
+                damp=v["pv"] / 10, wind=v["sfcWind"], lat_deg=grid.latitudes(), elevation=elevation)
 
 
 def sunny_land(raw: Raw, grid: Grid, elevation: np.ndarray, land: np.ndarray, heights: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:

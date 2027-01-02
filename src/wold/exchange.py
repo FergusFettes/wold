@@ -50,7 +50,15 @@ from .rivers import P as RIVER_PARAMS
 from .settings import code, mark
 from .sources import AGENT, Raw
 from .sources.climate import DAYS as MONTHS
-from .sources.climate import EVAPORATION, USUAL, asked_by, penman_monteith, steam
+from .sources.climate import (
+    EVAPORATION,
+    USUAL,
+    _heights,
+    asked_by,
+    penman_monteith,
+    steam,
+    sun_drivers,
+)
 from .sources.ground import (
     BEDROCK,
     DEPTH_CLASS,
@@ -61,7 +69,7 @@ from .sources.ground import (
     bare_chalk,
 )
 from .sources.records import haduk_years
-from .store import fetch, is_remote, load_manifest
+from .store import Tile, fetch, is_remote, load_manifest
 
 CELL_M = 1000
 LEVEL_YEARS = 10  # the trees meet the mean water level of this many years
@@ -925,8 +933,35 @@ class Warmed:
     evaporation = "sun"
 
     def __post_init__(self):
-        if self.humidity not in ("relative", "vapour_pressure") or not np.isfinite(self.degrees):
+        self._check(self.degrees, self.humidity)
+
+    @staticmethod
+    def _check(degrees, humidity):
+        if humidity not in ("relative", "vapour_pressure") or not np.isfinite(degrees):
             raise ValueError("give finite degrees and humidity 'relative' or 'vapour_pressure'")
+
+    @classmethod
+    def monthly(cls, tile: Tile, raw: Raw, degrees: float, *, rain: float = 1.0, humidity: str = "relative") -> dict[str, np.ndarray]:
+        """Average-year tas, pr and pet for a British tile, in store shape.
+        Check the original FAO-56 calculation before changing the climate.
+        Keep the store's temperature and rain sources, including gap fills.
+        """
+        cls._check(degrees, humidity)
+        if not np.isfinite(rain) or rain < 0:
+            raise ValueError("give a finite, non-negative rain multiplier")
+        f = asked_by(tile.fields, "sun")
+        land = f["land_fraction"] > 0
+        high = np.nan_to_num(f["elevation"].astype(float))
+        v = sun_drivers(raw, tile.grid, high)
+        control = penman_monteith(**v)
+        missing = land & ~np.isfinite(control).all(-1)
+        if missing.any():
+            v = sun_drivers(raw, tile.grid, high, _heights(raw), missing)
+            control = penman_monteith(**v)
+        if not np.isfinite(control[land]).all() or not np.allclose(control[land], f["pet"][land], rtol=1e-6, atol=1e-6):
+            raise ValueError("monthly drivers do not reproduce the store's pet_sun on land")
+        pet = cls._demand(degrees, humidity, **v) if degrees else f["pet"]
+        return {"tas": f["tas"].astype(float) + degrees, "pr": f["pr"].astype(float) * rain, "pet": pet.astype(float)}
 
     def settings(self) -> dict:
         source = self.drivers
@@ -935,13 +970,16 @@ class Warmed:
 
     def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
         v = self.drivers(year, rows, columns)
-        before = np.asarray(v["tas"], float)
-        after = before + self.degrees
-        damp = v["damp"]
-        if self.humidity == "relative":
-            damp = damp * (steam(after) / steam(before))
-        pet = penman_monteith(after, v["dtr"], v["sun"], damp, v["wind"], v["lat"], v["elevation"])
-        return {"tas": after, "pr": v["pr"], "pet": pet}
+        tas = np.asarray(v["tas"], float)
+        pet = self._demand(self.degrees, self.humidity, tas, v["dtr"], v["sun"], v["damp"], v["wind"], v["lat"], v["elevation"])
+        return {"tas": tas + self.degrees, "pr": v["pr"], "pet": pet}
+
+    @staticmethod
+    def _demand(degrees, humidity, tas, dtr, sun, damp, wind, lat_deg, elevation):
+        after = tas + degrees
+        if humidity == "relative":
+            damp = damp * (steam(after) / steam(tas))
+        return penman_monteith(after, dtr, sun, damp, wind, lat_deg, elevation)
 
 
 class Dealt:

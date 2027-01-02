@@ -226,7 +226,7 @@ def test_a_run_kept_from_before_goes_on_by_warmth(lit):
 
 
 @pytest.mark.parametrize("degrees", [0, 1, 2, 4])
-def test_warmed_weather_reaches_water_and_trees(lit, degrees):
+def test_warmed_weather_sets_ground_forcing_and_pet_form(lit, degrees):
     def drivers(year, rows, columns):
         month = np.ones((len(rows), 12))
         return dict(tas=10 * month, pr=50 * month, sun=5 * month, wind=3 * month,
@@ -249,3 +249,31 @@ def test_warmed_weather_reaches_water_and_trees(lit, degrees):
         np.testing.assert_array_equal(other, pet)
     with pytest.raises(ValueError, match="humidity"):
         exchange.Warmed(drivers, degrees, "unknown")
+
+
+def test_average_year_replays_the_sun_store(store, old_store):
+    tile = fetch(BOX.bounds, "open", store[0])
+    f = tile.fields
+    land = f["land_fraction"] > 0
+    raw = store[2]
+    monthly = exchange.Warmed.monthly
+    control = monthly(tile, raw, 0)
+    for k in ("tas", "pr", "pet"):
+        np.testing.assert_array_equal(control[k], f["pet_sun" if k == "pet" else k])
+    for degrees in (0, 1, 2, 4):
+        for rain in (0.8, 1, 1.2):
+            out = monthly(tile, raw, degrees, rain=rain)
+            np.testing.assert_array_equal(out["tas"], control["tas"] + degrees)
+            np.testing.assert_array_equal(out["pr"], control["pr"] * rain)
+            if rain == 0.8:
+                demand = out["pet"]
+            np.testing.assert_array_equal(out["pet"], demand)
+        if degrees:
+            assert demand[land].sum() > control["pet"][land].sum()
+    with pytest.raises(ValueError, match="rain"):
+        monthly(tile, raw, 0, rain=-1)
+    with pytest.raises(ValueError, match="no evaporation"):
+        monthly(fetch(BOX.bounds, "open", old_store), raw, 2)
+    f["pet_sun"][land] += 1
+    with pytest.raises(ValueError, match="reproduce"):
+        monthly(tile, raw, 2)
