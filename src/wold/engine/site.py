@@ -47,7 +47,7 @@ def nitrogen(p: Places, covers, rocks) -> np.ndarray:
     return np.array([[NITROGEN[kind(j, h)] for h in p.habitats] for j in range(len(p.names))], float)
 
 
-TEXTURE_RULES = ("lookup", "named")
+TEXTURE_RULES = ("lookup", "named", "clay_first")
 PEAT_RULES = ("mapped", "hill")
 
 
@@ -79,9 +79,18 @@ def named(first: str, coarsest: str, rain: float) -> str | None:
     return None if k == "unknown" else k
 
 
+def clay_first(usual: str | None, first: str, clay: float) -> str | None:
+    """Keep an explicit fine name. Where only the clay flag survives, assume clay loam.
+    Leave peat, varied ground and other unnamed textures to the ordinary lookup."""
+    if usual is None or clay != 1:
+        return usual
+    return first if first in ("clay", "clay_loam") else "clay_loam"
+
+
 def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL) -> tuple[Places, dict]:
     """`texture_rule` says where topsoil texture comes from: "named", by the soil parent material map with the lookup for what it
-    leaves out, or "lookup", by cover and rock alone. Riverbanks and floodplains are river-laid under both.
+    leaves out, or "lookup", by cover and rock alone. "clay_first" favours clay where the map also names lighter soil.
+    Riverbanks and floodplains are always river-laid.
     `peat_rule` "hill" adds the peat that `hill_peat` expects to what the geology maps.
     `evaporation`: which of the store's the fields have as `pet`, and tells bog from fen (sources.climate.EVAPORATION).
 
@@ -190,10 +199,15 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
         called = lambda k, m=m, f=f: m["fields"][k]["enum"][int(np.nan_to_num(f[k]))] if k in f else "unknown"  # noqa: E731, a store of a land with no such map
         rock, cover = called("bedrock_class"), called("superficial_class")
         own = None
-        if texture_rule == "named":
+        if texture_rule != "lookup":
             if "texture_first" not in m["fields"]:
                 raise ValueError(f"{root}: no texture_first; cut the store again, or ask for texture_rule='lookup'")
-            own = named(called("texture_first"), called("texture_coarsest"), float(np.sum(f["pr"])))
+            first = called("texture_first")
+            own = named(first, called("texture_coarsest"), float(np.sum(f["pr"])))
+            if texture_rule == "clay_first":
+                if "clay_named" not in f:
+                    raise ValueError(f"{root}: clay_first needs clay_named")
+                own = clay_first(own, first, f["clay_named"])
         rows.append((area / area.sum(), f["soil_depth[class]"], f["height_over_stream[class]"], [c["wetness"] for c in classes],
                      [own if own and c["name"] not in ("riverbank", "floodplain") else texture(rock, cover, c["name"]) for c in classes]))
         out.append(f | {"rock": rock, "cover": cover})

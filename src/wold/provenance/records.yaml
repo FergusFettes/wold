@@ -534,6 +534,13 @@ rules:
     cite: ''
     read: own
     how: 'stands apart: no store reads it yet. Middles of the build half of England''s peat depth survey; on test off by a factor of 1.65 in the middle, 2.5 on low ground (check 2.5)'
+  clay where named:
+    code: [engine.site.clay_first]
+    equation: 'when clay is mentioned and a texture is known, use the first name if clay or clay loam, else clay loam'
+    status: prior
+    cite: ''
+    read: own
+    how: 'optional clay_first, judged on build auger borings (experiments/clay_first.yaml)'
   soil texture as named:
     code: [engine.site.named]
     equation: 'the coarsest texture named where yearly rain > COARSE_RAIN_MM, else the first; the lookup where none is named'

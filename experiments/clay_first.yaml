@@ -1,0 +1,68 @@
+status: building
+base: 8664f89
+question: Does favouring clay where the parent material map mentions it recover fine topsoils?
+run: OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 uv run python experiments/clay_first.py STORE LANDIS_FOLDER LEAK_FLOWS RIVER_LINES
+input: >
+  Local natural/open store at a1ade487798f7fecf2f3d97ac4b0e83becea5b0d.
+  River lines from wold-gb v2, SHA256 42889e6ad168cac71e5fd6d997230d15a91dff81ccc0ea6527801259f7a9571a.
+  Topsoil from the BGS Soil Parent Material Model. Data originated from the
+  Cranfield University, Land Information System LandIS® Portal, AUGERsite and
+  AUGERprofile, as Public Data 2026, subject to the Open Licence
+  (https://tinyurl.com/2r7tcrnm). Only build files. No points exported.
+rule: >
+  Pass texture_rule="clay_first" to engine.site.read or read_cells. Where
+  clay is mentioned and the usual texture is known, take the first name
+  if clay or clay loam, else assume clay loam. The flag cannot distinguish
+  the two. Keep the ordinary fallback for unclassified ground and the
+  river-laid texture of banks and floodplains. No change to release.
+borings: >
+  Same single survey and 30 cm, 100 m margin and largest habitat rules
+  as auger_texture.yaml. Compare by boring and by giving each occupied
+  20 km grid square equal weight within each row. Field names grouped
+  as in card 4.2. These are neither particle measurements nor independent
+  tests of the map. Constant coarse gets 22.7%, constant fine 70.9%.
+# n, usual right, clay_first right, blocks better/tied/worse, mean paired change in percentage points
+scores:
+  all: [28511, 9502, 15655, 141, 49, 6, 23.74]
+  coarse: [6471, 2973, 2473, 0, 125, 30, -6.61]
+  medium: [1816, 754, 519, 0, 66, 71, -26.75]
+  fine: [20224, 5775, 12663, 146, 44, 0, 38.49]
+reading: >
+  Correct on 54.9% instead of 33.3%. Averaging the three class recalls
+  equally gives 43.1% instead of 38.7% against 33.3% for either constant.
+  Keep off. Medium recall falls from 41.5% to 28.6% and coarse from
+  45.9% to 38.2%. Fine rises from 28.6% to 62.6%. This does not test
+  the National Soil Map or resolve variation within the kilometre.
+water: >
+  Use storage_panel.py with all forest, changing only the texture rule
+  within each pair. Cross this with uniform storage and the moderate
+  structure from integration_storage. Temperature-based evaporation
+  throughout because the sun store was rate limited. Five repeats of
+  mean weather then one with 60% rain. Use year five for summer flow,
+  year six for demand met. Same 32 draws per basin for both rules,
+  seeds 13, 14, 15. Measure summer error against the mean of complete
+  June to August totals from the build gauges (Environment Agency
+  Hydrology, October 2000 to September 2020, Open Government Licence v3).
+  Area averages of water sent to streams, without river routing.
+cost: 60 seconds wall, 19 CPU seconds, 689 MiB peak, three paired seeds.
+sample: 141 build gauges, 7188 distinct cells. Each draw covers at least 90% of its sample.
+# Per seed, median over basins of clay_first minus named. Points are percentage points.
+paired:
+  uniform:
+    annual_mm: [-0.013128, -0.007167, -0.002010]
+    summer_mm: [-0.006809, -0.002223, -0.000668]
+    summer_absolute_error_mm: [0.006809, 0.002223, 0.000668]
+    dry_demand_met_points: [0.0053, 0.0005, 0.0000]
+    smaller_summer_error_count: [25, 31, 34]
+  moderate:
+    annual_mm: [0.537400, 0.499409, 0.478290]
+    summer_mm: [-0.000328, -0.000963, -0.000189]
+    summer_absolute_error_mm: [0.000328, 0.000963, 0.000189]
+    dry_demand_met_points: [-0.3347, -0.3384, -0.3524]
+    smaller_summer_error_count: [29, 35, 35]
+decision: >
+  No river case for a switch. Median absolute summer error with moderate
+  structure is 40.45 to 42.12 mm under clay_first against 39.94 mm for
+  the observed median and 40.45 to 42.13 mm under named. Neither this
+  hypothetical forest nor the imposed dry year measures tree growth.
+  Repeats vary the sampled land only. Nested basins share ground.
