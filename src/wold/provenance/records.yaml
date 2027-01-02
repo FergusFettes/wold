@@ -1147,6 +1147,7 @@ plumbing:   # code that moves, reads or checks data and holds no rule
   - settings.save
   - card.faults
   - card.priors
+  - card.store_priors
   - card.render
   - card.write
   - cut.Rules.__post_init__
