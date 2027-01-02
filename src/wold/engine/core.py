@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "959dc88d6f40"  # scripts/compiled_with.py
+_COMPILED_WITH = "e70f9e8a7bad"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -353,13 +353,14 @@ def _weight_of_wetted(fallen):
 
 
 class Stores(NamedTuple):
-    """Water in each habitat, mm, and in the table under a place."""
+    """Water in each habitat, mm, and in the table and slow bog store under a place."""
 
     soil: np.ndarray
     sub: np.ndarray
     snow: np.ndarray
     held: np.ndarray
     table: np.ndarray
+    bog_slow: np.ndarray
 
 
 class Under(NamedTuple):
@@ -414,7 +415,8 @@ class How(NamedTuple):
     limit: float  # share of roots with water at which one layer of soil no longer makes up in full for the other; 0 for the layer below making up for all
     share_climb: bool
     side_passes: bool  # true: what leaves a shut floor sideways goes to the ground below or the stream, not to the table
-    bog_baseflow: float  # with side_passes: share (0 to 1) of bog side flow that still joins the square's water table
+    bog_baseflow: float  # with side_passes: share (0 to 1) of exiting bog runoff (over + leak) routed to slow baseflow
+    bog_baseflow_days: float  # >0: time constant (days) of a dedicated slow bog store; 0: route bog_baseflow into the square's table
     roots_first: int  # 0 never, 1 where no floor holds water up, 2 everywhere
 
 
@@ -469,9 +471,9 @@ def _months(stores, under, rules, months, done, joined, r, squares):
     add up the months that `grows` marks, and `water` keeps the depth of each. `gave` is what each gave its stream less what it
     took, mm a month. Only run `r`, and its places `squares`, one after the other: what the
     streams of the places `feeds` that feed one hold at a month's end comes to its `purse`, so they must have been worked. `free` places take what they want."""
-    soil, sub, snow, held, table = stores
+    soil, sub, snow, held, table, bog_slow = stores
     area, by_river, rank, height, cap, cap_top, depth, hyd, top_roots, base, held_yield, seep, loose, fall, moss, feed, sink, through, free_mm, mound, split, sy, top_table, recession, near, sea = under
-    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, side_passes, bog_baseflow, roots_first = rules
+    soil_level, table_level, steps, beta, days, mean, power, pressure, upward, bypass_perch, spill_last, within_step, limit, share_climb, side_passes, bog_baseflow, bog_baseflow_days, roots_first = rules
     pr, pet, white, thaw, purse, stage, head, grows, catch, demand, index = months
     wet, deep, evap, want, risen, recharge, caught, passed, drawn_top, flux, drawn, wanted, wetted, water, gave = done
     feeds, starts, free, land = joined
@@ -505,7 +507,7 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                 caught[r, j, h] = 0.0
                 passed[r, j, h] = drawn_top[r, j, h] = 0.0 if how == 3 else np.nan  # only two layers can tell
             for _ in range(n):
-                gain, straight = 0.0, 0.0
+                gain, straight, bog_gain = 0.0, 0.0, 0.0
                 comes[:] = 0.0
                 for h in order:
                     a = area[g, j, h]
@@ -684,10 +686,12 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                                 roots_end, roots_start = beta ** (100 * ends), beta ** (100 * below)  # share of the roots under water
                                 wet[r, j, h] += (roots_end * (1 - start) + roots_start * start) * dt
                                 deep[r, j, h] += (ends + (below - ends) * start) * dt
-                        if below_it >= 0:
-                            comes[below_it] += a * over
-                        else:
-                            flux[r, j, 3] += a * over
+                        bog_split = side_passes and sink[g, j, h] <= 0 and below_it < 0 and loose[g, j, h] > 0 and bog_baseflow > 0.0
+                        if not bog_split:
+                            if below_it >= 0:
+                                comes[below_it] += a * over
+                            else:
+                                flux[r, j, 3] += a * over
                         if sink[g, j, h] > 0:  # a layer over a dry rock: what goes sideways meets the ground below or the stream, not the table
                             if below_it >= 0:
                                 comes[below_it] += a * leak
@@ -699,14 +703,21 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                                 passed[r, j, h] += wets
                                 down -= wets
                             gain += a * (down - out_of_table)
-                        elif side_passes:
-                            slow = leak * bog_baseflow if loose[g, j, h] > 0 and bog_baseflow > 0.0 else 0.0
-                            fast = leak - slow
-                            if below_it >= 0:
-                                comes[below_it] += a * fast
+                        elif bog_split:
+                            total_out = over + leak
+                            slow = total_out * bog_baseflow
+                            straight += a * (total_out - slow)
+                            if bog_baseflow_days > 0.0:
+                                bog_gain += a * slow
+                                gain -= a * out_of_table
                             else:
-                                straight += a * fast
-                            gain += a * (slow - out_of_table)
+                                gain += a * (slow - out_of_table)
+                        elif side_passes:
+                            if below_it >= 0:
+                                comes[below_it] += a * leak
+                            else:
+                                straight += a * leak
+                            gain -= a * out_of_table
                         else:
                             gain += a * (leak - out_of_table)
                     elif river:
@@ -745,7 +756,10 @@ def _months(stores, under, rules, months, done, joined, r, squares):
                         out = out_now
                 else:
                     out = gain
-                flux[r, j, 3] += out + straight
+                bog_out = 0.0
+                if bog_baseflow_days > 0.0:
+                    bog_slow[r, j], bog_out = eq.table(bog_slow[r, j], bog_gain, np.inf, days * dt, bog_baseflow_days)
+                flux[r, j, 3] += out + straight + bog_out
             gave[r, j, m] = flux[r, j, 3] - sent
             for h in range(H):
                 water[r, j, h, m] = deep[r, j, h]
@@ -793,7 +807,8 @@ class Engine:
     share_draw: float = 0.0  # of two layers of soil. 0: the layer below is asked for all that the top cannot give, however few roots it has; over 0: each gives by its share of roots, and makes up for the other until this share of all roots has water; 1: neither makes up
     share_climb: bool = False  # with share_draw 1: water climbing from the table is drunk only by the roots it reaches, out of their own share (`water.climb`). False: it meets all that is wanting
     side_passes: bool = False  # true: what leaves sideways over a shut floor (bog, fen, floodplain, tight ground) goes to the next ground down, with `downhill`, or to the stream; false: it joins the place's water table and waits there again
-    bog_baseflow: float = 0.0  # with side_passes: share of bog side flow (0 to 1) that still joins the square's water table (e.g. VALUE["bog_bfi"] = 0.232, Boorman et al. 1995 HOST class 29)
+    bog_baseflow: float = 0.0  # with side_passes: share of exiting bog runoff (over + leak, 0 to 1) routed to slow baseflow (e.g. VALUE["bog_bfi"] = 0.226, Boorman et al. 1995 table 3.8)
+    bog_baseflow_days: float | None = None  # with bog_baseflow > 0: recession time (days) of a dedicated slow bog baseflow store (e.g. rivers.RECORDED_DAYS = 122); None routes bog_baseflow into the square's water table
     roots_first: str = "never"  # of two layers of soil: where roots draw before what the soil cannot hold spills, which makes a whole month nearly exact in one step. "never", "free ground" (no floor under it) or "everywhere"
     split_soil: bool = False  # true: soil over a `perch` layer fills, and drains onto it, apart from the soil below, which only the leak wets; roots draw on both. Two layers then part there, not at `top_m`. false: water stands on the layer once all the soil is full
     snow_transfer: float = eq.SNOW_TRANSFER  # fraction of fresh snow moved at full exposure
@@ -830,6 +845,11 @@ class Engine:
             raise ValueError(f"bog_baseflow is a share, 0 to 1, not {self.bog_baseflow}")
         if self.bog_baseflow > 0.0 and not self.side_passes:
             raise ValueError("bog_baseflow needs side_passes=True")
+        if self.bog_baseflow_days is not None:
+            if not (0.0 < self.bog_baseflow_days < np.inf):
+                raise ValueError(f"bog_baseflow_days must be finite and over 0, not {self.bog_baseflow_days}")
+            if self.bog_baseflow <= 0.0:
+                raise ValueError("bog_baseflow_days needs bog_baseflow > 0")
         if self.roots not in ("forest", "cover"):
             raise ValueError(f"no roots {self.roots!r}: forest or cover")
         if self.roots == "cover" and self.cover == "grass" and 0 < sum(c == "off" for c in self.canopy) < self.runs:
@@ -885,8 +905,10 @@ class Engine:
         self.state = {
             "soil": np.where(self._soil[:, None, None] > 0, self._holds("soil"), 0.0), "subsoil": self._holds("subsoil"),
             "snow": np.zeros(shape), "held": np.zeros(shape), "table": np.zeros(shape[:2]),
+            **({"bog_slow": np.zeros(shape[:2])} if self.bog_baseflow_days is not None else {}),
         }
         self.state = {k: np.ascontiguousarray(v, float).copy() for k, v in self.state.items()}
+        self._no_bog_slow = np.zeros(shape[:2], float)
         self.supply: dict[str, np.ndarray] = {}
         self.scale: dict[str, np.ndarray] = {}
         self.log: list[tuple] = []
@@ -1284,11 +1306,11 @@ class Engine:
         near = np.ascontiguousarray(np.broadcast_to(1.0 if p.near is None else p.near, shape[:2]), float)
         rounds, streams = self._rounds()
         given = (
-            Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"]),
+            Stores(s["soil"], s["subsoil"], s["snow"], s["held"], s["table"], s.get("bog_slow", self._no_bog_slow)),
             Under(by_habitat(g.area), np.array([h == BANK for h in p.habitats]), self._ranks(), *(by_habitat(v) for v in (
                 g.height, self.cap, self.cap_top, g.soil_depth, self._hyd, self.top_roots, self._base, self._held_yield, self._seep, self._loose, self._fall, self._moss, self._feed, self._sink, self._through, self._free, self._mound, self._split)),
                 *(by_place(v) for v in (self._yield, self._top, self._recession)), near, by_place(self._sea)),
-            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, self.side_passes, float(self.bog_baseflow), ROOTS_FIRST.index(self.roots_first)),
+            How(self._soil, self._table, self._steps, self.beta, DAYS, self.level == "mean", float(self.passes), self.pressure_leak, self.upward_floor, self.bypass_perch, self.spill_last, self.within_step, float(self.share_draw), self.share_climb, self.side_passes, float(self.bog_baseflow), float(self.bog_baseflow_days or 0.0), ROOTS_FIRST.index(self.roots_first)),
             Months(pr_m, monthly(pet), white, thaw, flow, monthly(stage), monthly(head), np.ascontiguousarray(grows), catch, demand, np.ascontiguousarray(index)),
             Done(*f.values(), flux, *sums, water, gave),
             Joined(*streams, self.free, np.asarray(self.net_land, float)),
@@ -1381,7 +1403,7 @@ class Engine:
     def stored(self) -> np.ndarray:
         """Water held (mm over the place's land), (runs, places)."""
         s = self.state
-        return ((s["soil"] + s["subsoil"] + s["snow"] + s["held"]) * self.ground.area).sum(-1) + s["table"]
+        return ((s["soil"] + s["subsoil"] + s["snow"] + s["held"]) * self.ground.area).sum(-1) + s["table"] + s.get("bog_slow", 0.0)
 
     def residual(self) -> np.ndarray:
         """Water unaccounted for since the start, mm: zero but for rounding."""

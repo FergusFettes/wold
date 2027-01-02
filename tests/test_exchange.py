@@ -451,6 +451,19 @@ def test_grown_bog_uses_the_runs_slope_and_snowmelt_even_after_restart(ground, t
         assert g.mire.double_slope and g.mire.melt == "forclim"
         assert g.mire.cover == "grass" and g.mire.free_steps == 1
     np.testing.assert_array_equal(run.forcing(range(1, 2))["water_depth"], resumed.forcing(range(1, 2))["water_depth"])
+    # Dedicated slow bog store (bog_baseflow_days) round-trips bit-exact through save/load
+    bf = make(side_passes=True, bog_baseflow=0.226, bog_baseflow_days=122.0)
+    bf.forcing(range(1))
+    bf.accept(0, {"crown_cover": np.zeros((2, 3, 4))})
+    assert bf.mire.state["bog_slow"].max() > 0.0
+    bf.save(tmp_path / "bf_water", 1)
+    bf2 = exchange.MapGround.again(bf.settings(), weather=weather, grown=peat)
+    assert bf2.load(tmp_path / "bf_water") == 1
+    np.testing.assert_array_equal(bf.mire.state["bog_slow"], bf2.mire.state["bog_slow"])
+    bf.forcing(range(1, 2))
+    bf2.forcing(range(1, 2))
+    np.testing.assert_array_equal(bf.mire.sent, bf2.mire.sent)
+    assert np.abs(bf.mire.residual()).max() < 1e-7 and np.abs(bf2.mire.residual()).max() < 1e-7
 
 
 def test_a_run_is_set_up_again_from_its_settings(ground, tmp_path, monkeypatch):

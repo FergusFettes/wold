@@ -1,14 +1,20 @@
 """Build-panel comparison of bog slow-water options beside `side_passes=True` (issue #167, `experiments/bog_side_flow.yaml`).
 
-Evaluates (1) `side_passes=False` (now), (2) `side_passes=True` alone (straight), (3) `side_passes=True, bog_baseflow=VALUE["bog_bfi"]`
-(0.232, Boorman et al. 1995 HOST class 29 raw peat BFI, plus ±1 s.e. band 0.198..0.266), (4) 2x2 factorials with `rock_table`
-(plus recession-only and yield-only decompositions) and `passes=2`, and (5) vertical catotelm seepage falsification arms
-(`0.038` to `1.08` mm/day) alongside a zero-seepage `spill_last=True` control (`straight_sl`) and `spill_last=False` seepage checks across:
-  - 43 boggy build rivers (bog > 10%, split into 32 with 10-30% bog and 11 with bog > 30%) over 20 HadUK build anomaly years + Makkink rsds PET
-  - all 195 build rivers (average year, Makkink rsds PET)
-  - 6 open British bogs (dev-panel, experiments/bogs.yaml, matching each site's published statistic)
-  - 1,000 mapped peat squares for riverbank water depth under `table="simple"` vs `table="river"`
-  - Lake District 10x10 km `MapGround(bog_water=True)` box
+Evaluates:
+  0. Wet-bog step-size & `spill_last` invariance on 30 wet blanket-bog cells (`rain > 1800 mm`).
+  1. 43 boggy build rivers (`bog > 10%`, split into 32 with `10-30%` bog and 11 with `bog > 30%`, plus the 11 split by
+     sedimentary vs igneous/metamorphic rock) over 20 HadUK build anomaly years + Makkink `rsds` PET across:
+     - `now` (`side_passes=False`), `straight` (`side_passes=True`), `straight_sl` (`spill_last=True` control)
+     - `bfi_45` (`side_passes=True, bog_baseflow=VALUE["bog_bfi"]` = 0.226, Boorman et al. 1995 Table 3.8, into square's 45-day table)
+     - `bfi_90`, `bfi_122` (`rivers.RECORDED_DAYS`), `bfi_180` (dedicated slow bog store `bog_baseflow_days`), plus ±1 s.e. band `0.192..0.260`
+     - `downhill` routing (`downhill_now`, `downhill_str`, `downhill_bfi122`)
+     - 2x2 factorials with `rock_table` (plus recession-only `rock_rec` and yield-only `rock_sy` decompositions) and `passes=2`
+     - vertical catotelm seepage falsification arms (`0.038..1.08` mm/day with `spill_last=True`, plus `0.16`/`0.50` mm/day with `spill_last=False`)
+  2. All 195 build rivers (average year, Makkink PET), including non-boggy floodplain rivers (`plain > 10%`).
+  3. Six open British bogs (`experiments/bogs.yaml`, matched stats, including `downhill` check).
+  4. Riverbanks on 1,000 mapped peat squares (`table="simple"` vs `table="river"`, tracking `table` and `bog_slow`).
+  5. Lake District 10x10 km `MapGround(bog_water=True)` box (conservation + save/resume check).
+  6. Tight mineral hillslopes (`clay_loam` vs 6.0 m/day till, `side_passes x downhill`).
 
 Usage:
   uv run python experiments/bog_side_flow.py STORE NETWORK BASINS HADUK MONTHLY_BUILD
@@ -17,6 +23,7 @@ Usage:
 import csv
 import os
 import sys
+import tempfile
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -31,8 +38,8 @@ sys.path.insert(0, str(ROOT / "checks"))
 from rivers_data import factor  # noqa: E402
 
 from wold import habitat, rivers  # noqa: E402
-from wold.engine import Engine  # noqa: E402
-from wold.engine.params import ROCK_WATER, VALUE  # noqa: E402
+from wold.engine import Engine, Places  # noqa: E402
+from wold.engine.params import DAYS as MONTH_DAYS, ROCK_WATER, VALUE  # noqa: E402
 from wold.engine.site import read, read_cells  # noqa: E402
 from wold.exchange import MapGround  # noqa: E402
 from wold.history.guard import BRITAIN  # noqa: E402
@@ -42,8 +49,9 @@ from wold.sources.ground import SUPERFICIAL  # noqa: E402
 from wold.store import fetch, load_manifest  # noqa: E402
 
 BOGGY = 0.1
-BFI = VALUE["bog_bfi"]
-BFI_SE = 0.034  # Boorman et al. 1995 table 3.4 HOST class 29 s.e.
+BFI = VALUE["bog_bfi"]  # 0.226, Boorman et al. 1995 IH Report 126 Table 3.8 final bounded regression
+BFI_SE = 0.034  # Boorman et al. 1995 Table 3.4 HOST class 29 s.e.
+SLOW_DAYS = rivers.RECORDED_DAYS  # 122.0 days, wold's measured British slow-store recession when quickflow passes straight
 LAKES = (327_000, 507_000, 337_000, 517_000)
 
 
@@ -184,6 +192,38 @@ def main() -> None:
     all_ = e0.places.area.sum(-1)
     floor = (e0._base.reshape(-1, *e0.places.area.shape)[-1] > 0) & (e0.places.area > 0)
     bog_share = w_all @ (np.where(e0.boggy.reshape(-1, *e0.places.area.shape)[-1] & floor, e0.places.area, 0).sum(-1) / all_)
+    plain_share = w_all @ (np.where(e0.silty.reshape(-1, *e0.places.area.shape)[-1] & floor, e0.places.area, 0).sum(-1) / all_)
+
+    # 0. Wet blanket-bog step-size & spill_last invariance (30 wet bog cells, rain > 1800 mm)
+    print("=== WET BLANKET BOG BASEFLOW SHARE INVARIANCE (30 cells, rain > 1800 mm) ===")
+    bm_all = (e0.boggy.reshape(-1, *e0.places.area.shape)[-1] & floor).any(1)
+    wet_idx = np.flatnonzero(bm_all & (d["pr"][use].sum(1) > 1800.0))[:30]
+    pw_30, _ = read_cells(store, BRITAIN, row[wet_idx], col[wet_idx], evaporation="warmth")
+    pw_30 = replace(pw_30, to_channel=to_channel(network, np.c_[row[wet_idx], col[wet_idx]]))
+    tas30, pr30 = d["tas"][use[wet_idx]].astype(float), d["pr"][use[wet_idx]].astype(float)
+    pet30 = makkink(tas30, f["rsds"][row[wet_idx], col[wet_idx]].astype(float), f["elevation"][row[wet_idx], col[wet_idx]].astype(float))
+    air30 = {"tas": tas30[None], "pr": pr30[None], "pet": pet30[None]}
+    for lbl, kw in (
+        ("now_20", dict(side_passes=False)),
+        ("bfi122_4", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, steps={"detailed": 4})),
+        ("bfi122_20", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS)),
+        ("bfi122_20_sl", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, spill_last=True)),
+        ("bfi122_20_dh", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, downhill=True)),
+    ):
+        ek = Engine(pw_30, ["detailed"], ["simple"], ["off"], cover="grass", **kw)
+        eb = Engine(pw_30, ["detailed"], ["simple"], ["off"], cover="grass", **kw)
+        for _ in range(10):
+            ok_m = ek.year(air30, keep=True)["months"]
+            eb.year(air30)
+        check_residual(ek)
+        check_residual(eb)
+        tot = eb.sent[0].sum(1).mean()
+        if "bog_slow" in ok_m:
+            slow_yr = float(ok_m["bog_slow"][0].mean()) * (12 * MONTH_DAYS / SLOW_DAYS)
+            print(f"  {lbl:14s} sent={tot:6.1f} mm/yr, bog_slow_out/sent={slow_yr / tot:.3f} (target {BFI:.3f}), DJF/JJA={eb.sent[0][:, [11, 0, 1]].mean():5.1f}/{eb.sent[0][:, 5:8].mean():4.1f}")
+        else:
+            tab_yr = float(ok_m["table"][0].mean()) * (12 * MONTH_DAYS / VALUE["recession_days"])
+            print(f"  {lbl:14s} sent={tot:6.1f} mm/yr, leak_to_table/sent={tab_yr / tot:.3f}, DJF/JJA={eb.sent[0][:, [11, 0, 1]].mean():5.1f}/{eb.sent[0][:, 5:8].mean():4.1f}")
 
     # 1. Boggy build basins (bog > 10%, 43 basins), 20-year HadUK + Makkink PET
     bog_basins = np.flatnonzero(bog_share > BOGGY)
@@ -198,25 +238,33 @@ def main() -> None:
     w = share[bog_basins][:, sub_use]
     w = w / w.sum(1, keepdims=True)
     real_bog, bs = real[bog_basins], bog_share[bog_basins]
+    sed_share = w @ np.array([rk in ROCK_WATER for rk in p.rock], float)
     idx, dtas, rpr, rpet = haduk_anomalies(h, sub_col * 1000 + 500.0, (1229 - sub_row) * 1000 + 500.0)
 
     configs = [
         ("now", dict(side_passes=False), 0.0, None),
         ("straight", dict(side_passes=True), 0.0, None),
         ("straight_sl", dict(side_passes=True, spill_last=True), 0.0, None),
-        ("bfi", dict(side_passes=True, bog_baseflow=BFI), 0.0, None),
-        ("bfi_lo", dict(side_passes=True, bog_baseflow=BFI - BFI_SE), 0.0, None),
-        ("bfi_hi", dict(side_passes=True, bog_baseflow=BFI + BFI_SE), 0.0, None),
+        ("bfi_45", dict(side_passes=True, bog_baseflow=BFI), 0.0, None),
+        ("bfi_90", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=90.0), 0.0, None),
+        ("bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS), 0.0, None),
+        ("bfi_122_lo", dict(side_passes=True, bog_baseflow=BFI - BFI_SE, bog_baseflow_days=SLOW_DAYS), 0.0, None),
+        ("bfi_122_hi", dict(side_passes=True, bog_baseflow=BFI + BFI_SE, bog_baseflow_days=SLOW_DAYS), 0.0, None),
+        ("bfi_180", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=180.0), 0.0, None),
+        ("dh_now", dict(side_passes=False, downhill=True), 0.0, None),
+        ("dh_straight", dict(side_passes=True, downhill=True), 0.0, None),
+        ("dh_bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, downhill=True), 0.0, None),
         ("rock_now", dict(side_passes=False, rock_table=True), 0.0, None),
         ("rock_straight", dict(side_passes=True, rock_table=True), 0.0, None),
-        ("rock_bfi", dict(side_passes=True, bog_baseflow=BFI, rock_table=True), 0.0, None),
+        ("rock_bfi_45", dict(side_passes=True, bog_baseflow=BFI, rock_table=True), 0.0, None),
+        ("rock_bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, rock_table=True), 0.0, None),
         ("rock_rec_now", dict(side_passes=False, rock_table=False), 0.0, "rec"),
         ("rock_rec_str", dict(side_passes=True, rock_table=False), 0.0, "rec"),
         ("rock_sy_now", dict(side_passes=False, rock_table=True), 0.0, "sy"),
         ("rock_sy_str", dict(side_passes=True, rock_table=True), 0.0, "sy"),
         ("pass2_now", dict(side_passes=False, passes=2.0), 0.0, None),
         ("pass2_straight", dict(side_passes=True, passes=2.0), 0.0, None),
-        ("pass2_bfi", dict(side_passes=True, bog_baseflow=BFI, passes=2.0), 0.0, None),
+        ("pass2_bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, passes=2.0), 0.0, None),
         ("leak_0.038", dict(side_passes=True, spill_last=True), 0.038, None),
         ("leak_0.16", dict(side_passes=True, spill_last=True), 0.16, None),
         ("leak_0.50", dict(side_passes=True, spill_last=True), 0.50, None),
@@ -240,18 +288,26 @@ def main() -> None:
         ("bog > 10% (43)", bs > 0.1),
         ("10% < bog <= 30% (32)", (bs > 0.1) & (bs <= 0.3)),
         ("bog > 30% (11)", bs > 0.3),
+        ("bog > 30% sedimentary (5)", (bs > 0.3) & (sed_share > 0.5)),
+        ("bog > 30% igneous/metamorphic (6)", (bs > 0.3) & (sed_share <= 0.5)),
     )
     pairs = (
         ("straight", "now"),
         ("straight_sl", "straight"),
-        ("bfi", "now"),
-        ("bfi", "straight"),
+        ("bfi_45", "now"),
+        ("bfi_90", "now"),
+        ("bfi_122", "now"),
+        ("bfi_122", "straight"),
+        ("bfi_122", "bfi_45"),
+        ("bfi_180", "now"),
+        ("dh_bfi_122", "dh_now"),
+        ("dh_straight", "straight"),
         ("rock_straight", "rock_now"),
-        ("rock_bfi", "rock_now"),
-        ("rock_bfi", "rock_straight"),
+        ("rock_bfi_122", "rock_now"),
+        ("rock_bfi_122", "rock_straight"),
         ("rock_rec_str", "rock_rec_now"),
         ("rock_sy_str", "rock_sy_now"),
-        ("pass2_bfi", "pass2_now"),
+        ("pass2_bfi_122", "pass2_now"),
         ("leak_0.16", "straight_sl"),
         ("leak_0.50", "straight_sl"),
         ("leak_0.16_sf", "straight"),
@@ -277,18 +333,20 @@ def main() -> None:
             wm, wlo, whi, wn = paired_ci(dws, rng)
             print(f"  {a:14s} - {b:13s}: months {mm:+.4f} ({mlo:+.4f}..{mhi:+.4f}, {mn}/{q.sum()}), log(w/s) {wm:+.4f} ({wlo:+.4f}..{whi:+.4f}, {wn}/{q.sum()})")
 
-    # 2. All 195 build rivers (average year, Makkink PET) to confirm non-bog invariance & rock_table factorial
+    # 2. All 195 build rivers (average year, Makkink PET) including non-boggy floodplain rivers
     print("\n=== ALL 195 BUILD RIVERS (average year, Makkink PET) ===")
     tas_a, pr_a = d["tas"][use].astype(float), d["pr"][use].astype(float)
     pet_a = makkink(tas_a, f["rsds"][row, col].astype(float), f["elevation"][row, col].astype(float))
     w_air = {"tas": tas_a[None], "pr": pr_a[None], "pet": pet_a[None]}
+    plain_nonbog = (bog_share <= BOGGY) & (plain_share > 0.1)
     for name, kw in (
         ("now", dict(side_passes=False)),
         ("straight", dict(side_passes=True)),
-        ("bfi", dict(side_passes=True, bog_baseflow=BFI)),
+        ("bfi_45", dict(side_passes=True, bog_baseflow=BFI)),
+        ("bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS)),
         ("rock_now", dict(side_passes=False, rock_table=True)),
         ("rock_straight", dict(side_passes=True, rock_table=True)),
-        ("rock_bfi", dict(side_passes=True, bog_baseflow=BFI, rock_table=True)),
+        ("rock_bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, rock_table=True)),
     ):
         e = Engine(p_all, ["detailed"], ["simple"], ["off"], cover="grass", **kw)
         for _ in range(5):
@@ -297,7 +355,7 @@ def main() -> None:
         made = w_all @ rivers.to_year(e.sent[0], habitat.runoff(pr_a, pet_a))
         made /= made.mean(1, keepdims=True)
         parts = []
-        for lbl, q in (("all195", bog_share >= 0), ("rest152", bog_share <= BOGGY), ("bog43", bog_share > BOGGY)):
+        for lbl, q in (("all195", bog_share >= 0), ("rest152", bog_share <= BOGGY), (f"plain>10%({plain_nonbog.sum()})", plain_nonbog), ("bog43", bog_share > BOGGY)):
             m, out, wi = miss(made[q], real[q])
             parts.append(f"{lbl}: {m:.3f}/{out:.3f}({wi:.0%})")
         print(f"  {name:14s} " + "  ".join(parts))
@@ -333,7 +391,10 @@ def main() -> None:
         ("now", dict(side_passes=False), 0.0),
         ("straight", dict(side_passes=True), 0.0),
         ("straight_sl", dict(side_passes=True, spill_last=True), 0.0),
-        ("bfi", dict(side_passes=True, bog_baseflow=BFI), 0.0),
+        ("bfi_45", dict(side_passes=True, bog_baseflow=BFI), 0.0),
+        ("bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS), 0.0),
+        ("dh_now", dict(side_passes=False, downhill=True), 0.0),
+        ("dh_bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, downhill=True), 0.0),
         ("leak_0.038", dict(side_passes=True, spill_last=True), 0.038),
         ("leak_0.16", dict(side_passes=True, spill_last=True), 0.16),
         ("leak_0.50", dict(side_passes=True, spill_last=True), 0.50),
@@ -381,25 +442,32 @@ def main() -> None:
     for name, tbl, kw in (
         ("now_simple", "simple", dict(side_passes=False)),
         ("straight_simple", "simple", dict(side_passes=True)),
-        ("bfi_simple", "simple", dict(side_passes=True, bog_baseflow=BFI)),
+        ("bfi45_simple", "simple", dict(side_passes=True, bog_baseflow=BFI)),
+        ("bfi122_simple", "simple", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS)),
         ("now_river", "river", dict(side_passes=False)),
         ("straight_river", "river", dict(side_passes=True)),
-        ("bfi_river", "river", dict(side_passes=True, bog_baseflow=BFI)),
-        ("bfi_downhill", "simple", dict(side_passes=True, bog_baseflow=BFI, downhill=True)),
+        ("bfi122_river", "river", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS)),
+        ("bfi122_dh", "simple", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS, downhill=True)),
     ):
         e = Engine(pp, ["detailed"], [tbl], ["off"], cover="grass", **kw)
-        for _ in range(8):
+        for _ in range(10):
             out = e.year(pw, keep=True)["months"]
         check_residual(e)
         fl = (e._base.reshape(-1, *pp.area.shape)[-1] > 0) & (pp.area > 0)
         q = fl.any(1) & (pp.area[:, h_bank] > 0)
         d_b, tab = out["deep"][0][q, h_bank], out["table"][0][q]
-        print(f"  {name:16s} bank winter {np.median(d_b[:, [11,0,1]].mean(1)):.3f} m, summer {np.median(d_b[:, 5:8].mean(1)):.3f} m; table Jan {np.median(tab[:, 0]):5.1f} mm, Jul {np.median(tab[:, 6]):5.1f} mm")
+        bslow = out["bog_slow"][0][q] if "bog_slow" in out else np.zeros_like(tab)
+        print(f"  {name:16s} bank W/S {np.median(d_b[:, [11,0,1]].mean(1)):.3f}/{np.median(d_b[:, 5:8].mean(1)):.3f} m; table Jan/Jul {np.median(tab[:, 0]):5.1f}/{np.median(tab[:, 6]):4.1f} mm; bog_slow Jan/Jul {np.median(bslow[:, 0]):5.1f}/{np.median(bslow[:, 6]):4.1f} mm")
 
-    # 5. MapGround(bog_water=True) on the Lake District 10x10 km shared box
+    # 5. MapGround(bog_water=True) on the Lake District 10x10 km shared box + save/resume check
     print("\n=== MAPGROUND(bog_water=True) LAKE DISTRICT 10x10 km BOX ===")
     mg = {}
-    for name, kw in (("now", {}), ("straight", dict(side_passes=True)), ("bfi", dict(side_passes=True, bog_baseflow=BFI))):
+    for name, kw in (
+        ("now", {}),
+        ("straight", dict(side_passes=True)),
+        ("bfi_45", dict(side_passes=True, bog_baseflow=BFI)),
+        ("bfi_122", dict(side_passes=True, bog_baseflow=BFI, bog_baseflow_days=SLOW_DAYS)),
+    ):
         g = MapGround(store, LAKES, rivers=network, evaporation="warmth", **kw)
         for y in range(4):
             out = g.forcing(range(y, y + 1))
@@ -408,11 +476,43 @@ def main() -> None:
         sent_m = g.mire.sent[0].mean(0) if g.mire is not None else np.zeros(12)
         mg[name] = (out, sent_m, eng_r, mire_r)
         print(f"  {name:10s} n_bogs={len(g.bogs)} res=({eng_r:.2e}, {mire_r:.2e}) mire Apr={sent_m[3]:.1f} Jun={sent_m[5]:.1f} Aug={sent_m[7]:.1f} Oct={sent_m[9]:.1f} JJA={sent_m[5:8].mean():.1f} DJF={sent_m[[11,0,1]].mean():.1f}")
-    for nm in ("straight", "bfi"):
+        if name == "bfi_122":
+            with tempfile.TemporaryDirectory() as td:
+                mem = Path(td) / "lakes.npz"
+                g.save(mem, 4)
+                out_cont = g.forcing(range(4, 5))
+                g2 = MapGround.again(g.settings(), store=store, rivers=network)
+                g2.load(mem)
+                out_res = g2.forcing(range(4, 5))
+                max_diff = max(float(np.nanmax(np.abs(out_cont[k] - out_res[k]))) for k in ("water_depth", "wetness", "aet_pet_tm"))
+                mire_diff = float(np.max(np.abs(g.mire.sent - g2.mire.sent)))
+                print(f"  save/resume check on bfi_122: max forcing diff={max_diff:.2e}, mire sent diff={mire_diff:.2e}")
+                if max_diff > 0.0 or mire_diff > 0.0:
+                    raise ValueError(f"save/resume mismatch: {max_diff}, {mire_diff}")
+    for nm in ("straight", "bfi_45", "bfi_122"):
         d_wd = float(np.nanmax(np.abs(mg[nm][0]["water_depth"] - mg["now"][0]["water_depth"])))
         d_wet = float(np.nanmax(np.abs(mg[nm][0]["wetness"] - mg["now"][0]["wetness"])))
         d_aet = float(np.nanmax(np.abs(mg[nm][0]["aet_pet_tm"] - mg["now"][0]["aet_pet_tm"])))
         print(f"  {nm:10s} - now max abs diff across Lakes habitats: water_depth={d_wd:.4f} m, wetness={d_wet:.4f}, aet_pet_tm={d_aet:.4f}")
+
+    # 6. Tight mineral hillslopes (clay_loam vs Svartberget 6 m/day till; side_passes x downhill)
+    print("\n=== TIGHT MINERAL HILLSLOPES (clay_loam vs 6.0 m/day till, side_passes x downhill) ===")
+    one3 = np.ones((1, 3))
+    hill_yr = {
+        "tas": np.full((1, 1, 12), 8.0),
+        "pr": np.array([[[150, 130, 110, 80, 70, 60, 65, 80, 100, 130, 150, 160.0]]]),
+        "pet": np.array([[[10, 15, 30, 50, 75, 85, 85, 70, 45, 25, 12, 8.0]]]),
+    }
+    for label, slab_k in (("clay_loam_0.048", None), ("till_6.0", np.full((1, 3), 6.0))):
+        pt = Places(["p"], ["upper_slope", "mid_slope", "lower_slope"], one3 / 3, np.array([[0.8, 1.0, 1.2]]), np.array([[20.0, 10.0, 2.0]]), 0 * one3, np.array([["clay_loam", "clay_loam", "clay_loam"]]), tight=np.ones((1, 3), bool), to_channel=np.array([300.0]), slope=np.array([[0.08, 0.06, 0.03]]), slab_k=slab_k)
+        for dh in (False, True):
+            for sp in (False, True):
+                e = Engine(pt, ["detailed"], ["simple"], ["off"], cover="grass", downhill=dh, side_passes=sp)
+                for _ in range(5):
+                    e.year(hill_yr)
+                check_residual(e)
+                s = e.sent[0, 0]
+                print(f"  {label:16s} dh={str(dh):5s} sp={str(sp):5s}: DJF={s[[11,0,1]].mean():5.1f} JJA={s[5:8].mean():4.1f} w/s={s[[11,0,1]].mean() / max(s[5:8].mean(), 1e-9):6.2f} tab_end={e.state['table'].item():5.1f} mm")
 
     print(f"\nDone in {time.time() - t0:.1f}s")
 
