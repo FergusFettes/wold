@@ -7,7 +7,7 @@ uv run python experiments/stream_mound.py pits IN STORE OUT.npz LANDIS_FOLDER   
 uv run python experiments/stream_mound.py score IN STORE WAYS COUNTRIES GROUND.npz TILL HD WARM SEEDS     as for rock_capacity.py; nothing is grown
 
 The old test lets each fifth shed the year's spare rain R if T x slope / L is over it, with L twice the square's mean way to a stream.
-Here the water under a slope between a stream and its divide stands at most R x (2 L - x) / (2 T) over that stream at x m from it (Dupuit's mound). Ground is tight
+Here the water under a slope between a stream and its divide stands at most R * x * (2 L - x) / (2 T) over that stream at x m from it (Dupuit's mound). Ground is tight
 where that is over the height the ground has. At the stream the two are one rule; on a flat top far above its stream the old one sees the flat and this one the height."""
 
 import sys
@@ -33,6 +33,7 @@ from wold.sources.ground import DRIFT_UNITS, flows
 RES, PAD, SPOT = 50.0, 30, 100.0  # m; pixels round a square; m between the spots of burns_low.py, for the check
 CUTS = np.array([0.1, 0.3, 0.5, 0.7, 0.9])  # where in a fifth its fall is read, so that part of it can be tight
 
+CODES = (3, 6), (6, 11), (11, 90)  # degrees; borings are coded 03, 07, 11, 15, 25 and none lower
 PITS, SOME = (0.255, -3.935, 0.227), "mound, held as often as pits say"  # `pits` below: log-odds of held soil on bare hills, with the slope's tangent, and where the mound makes it tight
 
 
@@ -254,7 +255,7 @@ def pits(path, store, found, folder):
         t = zs[name][:, 2] > 0
         u = xs[name][:, 2] > 0
         print(f"{name[7:]}: pits held {yes[u].mean():.3f} of {u.sum()} tight, {yes[~u].mean():.3f} of {(~u).sum()} not; borings by slope, tight then not:",
-              [(lo, *(f"{held[q].mean():.2f} of {q.sum()}" for q in (b & t, b & ~t) if q.any())) for lo, hi in ((3, 6), (6, 11), (11, 90)) for b in [(deg >= lo) & (deg < hi)]])
+              [(lo, *(f"{held[q].mean():.2f} of {q.sum()}" for q in (b & t, b & ~t) if q.any())) for lo, hi in CODES for b in [(deg >= lo) & (deg < hi)]])
     of, rng = [np.flatnonzero(region == b) for b in np.unique(region)], np.random.default_rng(18)
     draws, miss = [np.concatenate([of[j] for j in rng.integers(len(of), size=len(of))]) for _ in range(1000)], {}
     for name, z in zs.items():
@@ -268,7 +269,8 @@ def pits(path, store, found, folder):
     print("tight by mound better than tight by slope, 5 to 95 %:", np.percentile([less[d].mean() for d in draws], [5, 95]).round(4).tolist())
     for name in ("slope, and tight by slope", "slope, and tight by mound"):
         t = zs[name][:, 2] > 0
-        bands = [(deg >= lo) & (deg < hi) for lo, hi in ((3, 6), (6, 11), (11, 90))]
+        bands = [(deg >= lo) & (deg < hi) for lo, hi in CODES]
+        assert np.sum(bands, 0).all()  # so the weights add up to one
         more = [np.sum([b[d].mean() * (held[d][b[d] & t[d]].mean() - held[d][b[d] & ~t[d]].mean()) for b in bands]) for d in draws]
         print(f"{name[7:]}: held more often than the rest on like slopes by, 5 to 95 %:", np.nanpercentile(more, [5, 50, 95]).round(3).tolist())
 
@@ -294,11 +296,11 @@ def score(path, store, ways, countries, found, *archives):
     shut, perched, _ = rock_capacity.depths(g, *archives, till_side._till_mask(store, g.at))
     held = np.where(cool, g.held, 0)
     bare, slope = g.high & g.bare & cool, tight_leak.ground(store, till="first")["parts"][2]
-    share = {k: 1 / (1 + np.exp(-(PITS[0] + PITS[1] * slope + PITS[2] * k))) for k in (0, 1)}
+    odds = {k: 1 / (1 + np.exp(-(PITS[0] + PITS[1] * slope + PITS[2] * k))) for k in (0, 1)}
 
     def lay(t, cut, some=False):
         """Squares of bog. `some`: on bare hills tight ground holds its water as often as pits on ground tight by the mound do, and not always."""
-        full, rest = (np.where(bare & some, share[1], 1), np.where(bare & some, share[0], held))
+        full, rest = (np.where(bare & some, odds[1], 1), np.where(bare & some, odds[0], held))
         return (np.where(g.there, t * full * (shut >= cut) + (1 - t) * rest * (perched >= cut), 0) * g.free[:, None]).mean(-1)
 
     lead = lambda b, t, by: float(np.subtract(*right(b, t, by)))  # noqa: E731
@@ -315,6 +317,8 @@ def score(path, store, ways, countries, found, *archives):
                 near = [round(float(np.corrcoef(a, share[on])[0, 1]), 3) for a in b]
                 print(f"{k}: mapped {100 * label[on].mean():.2f} by half squares, {100 * share[on].mean():.2f} by ground; grown {(100 * b.mean(1)).round(2).tolist()}; lead by half squares, wettest {told[0]} drained {told[1]}; by ground, wettest {told[2]} drained {told[3]}; r {near}", flush=True)
             print("Wales, deep, on ground the old rule calls tight:", (100 * (np.where(g.tight[1] & g.there, t * (shut >= peat_deep.DEEP), 0) * g.free[:, None]).mean(-1)[:, south["Wales"]].mean(1)).round(2).tolist())
+            if rock == 1:  # would a deeper mark for peat than the map's 0.4 m mend the middle of Wales?
+                print("Wales 200 to 400 m, % of ground grown over 0.4, 0.5, 0.6 m:", [(100 * lay(t, cut, name == SOME)[:, middle].mean(1)).round(2).tolist() for cut in (peat_deep.DEEP, 0.5, 0.6)])
             if by is not first:
                 for k in ("Britain", "Scottish hills", "south, deep"):
                     on, label, _, cut = regions[k]
