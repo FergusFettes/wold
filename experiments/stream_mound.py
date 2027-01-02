@@ -11,6 +11,7 @@ where that is over the height the ground has. At the stream the two are one rule
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 
 import numpy as np
 import pan_nation
@@ -109,7 +110,7 @@ def ground(store, lines, pieces, out, processes, *more):
     sy, sx = (v.ravel() for v in np.meshgrid(s, s, indexing="ij"))
     t, got = time.time(), np.full((len(at), 5, 4 + len(CUTS)), np.nan, "f4")
     way = np.full(len(at), np.nan)
-    with ProcessPoolExecutor(int(processes)) as pool:
+    with ProcessPoolExecutor(int(processes), mp_context=get_context("spawn")) as pool:  # forks would each be counted with the whole map
         for name, (on, points) in trees.items():
             tree, here = cKDTree(points, balanced_tree=False, compact_nodes=False), np.intersect1d(np.flatnonzero(on), some)
             east = lambda d, here=here: (at[here, 1, None] * 1000 + d).ravel()  # noqa: E731
