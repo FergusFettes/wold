@@ -436,17 +436,30 @@ def map_slopes(got: dict, deal: dict, terrain: dict, panels: list) -> None:
             print(f"  {name:15s} {np.polyfit(wind, v, 1)[0]:+.2f} (90% of resamples {np.quantile(slopes, .05):+.2f} to {np.quantile(slopes, .95):+.2f})")
         for sub, mask in (("coastal <5 km", dsea < 5.0), ("inland >=15 km", dsea >= 15.0)):
             if mask.sum() >= 6:
-                sg, sm = np.polyfit(wind[mask], gust[mask], 1)[0], np.polyfit(wind[mask], flat[mask], 1)[0]
-                print(f"  {sub:15s} (n={int(mask.sum()):2d}): gust {sg:+.2f}, hourly mean {sm:+.2f}, gust over mean {sg - sm:+.2f}")
+                wm, gm, fm = wind[mask], gust[mask], flat[mask]
+                sg, sm = np.polyfit(wm, gm, 1)[0], np.polyfit(wm, fm, 1)[0]
+                m_idx = np.random.default_rng(42).integers(len(wm), size=(2000, len(wm)))
+                ww = wm[m_idx]
+                ww = ww - ww.mean(1, keepdims=True)
+                sr = (ww * (gm - fm)[m_idx]).sum(1) / (ww * ww).sum(1)
+                print(f"  {sub:15s} (n={int(mask.sum()):2d}): gust {sg:+.2f}, hourly mean {sm:+.2f}, gust over mean {sg - sm:+.2f} (90% {np.quantile(sr, .05):+.2f} to {np.quantile(sr, .95):+.2f})")
+        ld = np.log10(np.maximum(dsea, 0.1))
+        X = np.column_stack([np.ones_like(ld), ld])
+        w_r = wind - X @ np.linalg.lstsq(X, wind, rcond=None)[0]
+        X2 = np.column_stack([np.ones_like(ld), wind, ld])
+        ratio = gust - flat
+        r_r = ratio - X @ np.linalg.lstsq(X, ratio, rcond=None)[0]
+        print(f"  50-yr ratio corr: with log10(dsea) {np.corrcoef(ratio, ld)[0, 1]:+.2f}, with log(map) {np.corrcoef(ratio, wind)[0, 1]:+.2f}, partial | log10(dsea) {np.corrcoef(r_r, w_r)[0, 1]:+.2f}")
+        for name, v in (("gust | dsea", gust), ("mean | dsea", flat), ("ratio | dsea", ratio)):
+            b = np.linalg.lstsq(X2, v, rcond=None)[0][1]
+            boots = [np.linalg.lstsq(X2[k], v[k], rcond=None)[0][1] for k in idx]
+            print(f"  {name:15s} {b:+.2f} (90% of resamples {np.quantile(boots, .05):+.2f} to {np.quantile(boots, .95):+.2f})")
         gfs = np.array([
             float(np.median([got[name_to_src[r["name"]]][str(yr)]["gf"] for yr in r["years"] if got[name_to_src[r["name"]]][str(yr)]["gf"] is not None]))
             for r in rows
         ])
-        ld = np.log10(np.maximum(dsea, 0.1))
-        X = np.column_stack([np.ones_like(ld), ld])
         gf_r = gfs - X @ np.linalg.lstsq(X, gfs, rcond=None)[0]
-        w_r = wind - X @ np.linalg.lstsq(X, wind, rcond=None)[0]
-        print(f"  gust factor corr: with log10(dsea) {np.corrcoef(gfs, ld)[0, 1]:+.2f}, with log(map) {np.corrcoef(gfs, wind)[0, 1]:+.2f}, partial | log10(dsea) {np.corrcoef(gf_r, w_r)[0, 1]:+.2f}")
+        print(f"  hourly median gf corr: with log10(dsea) {np.corrcoef(gfs, ld)[0, 1]:+.2f}, with log(map) {np.corrcoef(gfs, wind)[0, 1]:+.2f}, partial | log10(dsea) {np.corrcoef(gf_r, w_r)[0, 1]:+.2f}")
 
 
 def coast_and_contrast(panels: list) -> None:
@@ -508,11 +521,15 @@ def coast_and_contrast(panels: list) -> None:
             r10 = float(np.sqrt(np.mean(np.log(storm.gust(pred, 0.9) / o10) ** 2)))
             extra = ""
             if name != "even":
-                qs = [np.quantile(
-                    np.sqrt(np.mean(np.log(pred[idx] / o50[idx]) ** 2, 1)) - np.sqrt(np.mean(np.log(p_even[idx] / o50[idx]) ** 2, 1)),
-                    [0.05, 0.5, 0.95],
-                ) for s in (42, 43, 44) for idx in [np.random.default_rng(s).integers(len(rows), size=(2000, len(rows)))]]
-                extra = f" delta50 {np.median([q[1] for q in qs]):+.4f} [{min(q[0] for q in qs):+.4f}, {max(q[2] for q in qs):+.4f}]"
+                parts = []
+                for s in (42, 43, 44):
+                    idx = np.random.default_rng(s).integers(len(rows), size=(2000, len(rows)))
+                    q = np.quantile(
+                        np.sqrt(np.mean(np.log(pred[idx] / o50[idx]) ** 2, 1)) - np.sqrt(np.mean(np.log(p_even[idx] / o50[idx]) ** 2, 1)),
+                        [0.05, 0.5, 0.95],
+                    )
+                    parts.append(f"s{s} {q[1]:+.4f} [{q[0]:+.4f}, {q[2]:+.4f}]")
+                extra = "  " + "  ".join(parts)
             print(f"    {name:20s} rms50 {e.rms50:.4f} rms10 {r10:.4f} both {e.both:2d}/{len(rows)} worst {max(e.worst50, e.worst10):.1%}{extra}")
 
 
