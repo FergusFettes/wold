@@ -88,6 +88,13 @@ inputs: >
   First-texture till split (#117) and undug streams throughout. No held data
   or Norwegian map opened.
 job: 20270101T230601Z-93b3-till-side
+conservation_replay: >
+  Job 20270102T000353Z-e71c-till-balance at 912597d repeated the grow
+  command above with a strict 1e-7 mm limit on every batch. Maximum
+  absolute water residuals across all six settings were 4.0131e-8,
+  3.6382e-8 and 4.4856e-8 mm (upper bounds rounded up, seeds 0-2).
+  The output matched the original archive byte for byte (SHA-256
+  c2905363ec5624cb7fed7270e4265ac9826b337748f376f315fd9c9a91f4f845).
 Cost: "compute box, 28 cores, 26 min (1,574 s), 27.5 GB peak, 3 seeds, 6 arms x 2,240 till squares (11,185 fifths); scoring 1 min locally"
 mapped_percent:
   GB: 17.06
