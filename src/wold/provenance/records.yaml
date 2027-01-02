@@ -541,6 +541,13 @@ rules:
     cite: ''
     read: own
     how: 'optional clay_first, judged on build auger borings (experiments/clay_first.yaml)'
+  mapped soil depth:
+    code: [engine.site.mapped_depth]
+    equation: 'mineral slope depth * THIN[depth_class] / soil_max_m; peat, water, riverbanks and floodplains unchanged'
+    status: prior
+    cite: ''
+    read: secondhand
+    how: 'optional depth_rule="mapped" in engine.site and thin="mapped" in MapGround, off by default; failed pre-set depth-to-rock marks on 1,962 build soil pits (miss 0.024 to 0.085 m, chalk 0.061 to 0.122 m; pits lean deep; dropped by those marks in experiments/thin_soils.yaml), while cutting depth miss on 49,952 build auger borings from 0.224 to 0.188 m (already recorded in experiments/thin_soils.yaml; borings lean thin); also scored on build soil-pit available water and 141 build basins (experiments/soil_depth_panel.yaml)'
   soil texture as named:
     code: [engine.site.named]
     equation: 'the coarsest texture named where yearly rain > COARSE_RAIN_MM, else the first; the lookup where none is named'

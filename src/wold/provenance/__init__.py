@@ -22,7 +22,7 @@ NOT_RULES = {
     "engine.water": {"CW", "T_SNOW", "T_RAIN", "DAY_SPREAD", "EASY", "MELT_RULES", "SNOW_RULES", "DAILY_SNOW_RULES"},
     "finer": {"BY_SQUARE"}, "history.drowned": {"UNITS", "UNITS_LAYER", "MATERIAL", "THICKNESS", "REST", "ALSO", "CLIMATE", "SET", "ICE_CLAY", "TILL", "SAND", "BARE", "BORROWED"}, "history.nation": {"FLOODPLAIN", "ARMS", "KEYS", "COMMANDS"},
     "rivernet": {"PIXEL_M", "ACROSS", "NORTH"},
-    "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES"},
+    "engine.weather": {"ADDED"}, "engine.storage": {"STRUCTURE"}, "engine.site": {"TEXTURE_RULES", "PEAT_RULES", "DEPTH_RULES"},
     "engine.params": {"P", "VALUE", "CHEM"},
     "engine.chemistry": {"LAYERS", "STORES", "FLUXES", "LOW", "HIGH"},
     "sources.ground": {"SPMM", "SPMM_URL", "HUTTON", "HUTTON_URL", "SOIL_TEXTURE", "SOIL", "TILE_M", "VMD", "RIVERS", "RIVERS_URL", "NAMES", "NAMES_URL", "HYDROLAKES", "WATER", "WATER_NEEDS", "BEDROCK", "SUPERFICIAL",

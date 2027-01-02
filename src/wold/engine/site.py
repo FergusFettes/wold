@@ -10,9 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
+from ..habitat import P as HABITAT
 from ..sources.climate import USUAL, asked_by
 from ..store import fetch, load_manifest
-from .core import BANK, Places
+from .core import BANK, FLOODED, Places
 from .held import PERCH_DEPTH_M, PERCH_LEAKS, PERCH_MIDDLE, lets_through, perch_shares
 from .params import (
     COARSE_RAIN_MM,
@@ -27,6 +28,7 @@ from .params import (
     RIVER_LAID,
     ROCK_TEXTURE,
     SQUARE_M,
+    THIN,
 )
 
 
@@ -49,6 +51,7 @@ def nitrogen(p: Places, covers, rocks) -> np.ndarray:
 
 TEXTURE_RULES = ("lookup", "named", "clay_first")
 PEAT_RULES = ("mapped", "hill")
+DEPTH_RULES = ("slope", "mapped")
 
 
 def hill_peat(spare, slope) -> np.ndarray:
@@ -87,11 +90,24 @@ def clay_first(usual: str | None, first: str, clay: float) -> str | None:
     return first if first in ("clay", "clay_loam") else "clay_loam"
 
 
-def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL) -> tuple[Places, dict]:
+def mapped_depth(depth: np.ndarray, depth_class: str, cover: str, habitats: Sequence[str]) -> np.ndarray:
+    """Scale mineral slope soil depths by the soil parent material map's depth class, keeping peat, riverbanks, floodplains and water as stored."""
+    out = np.asarray(depth, float)
+    if cover == "peat":
+        return out
+    most = HABITAT["soil_max_m"]
+    scale = THIN.get(depth_class, most) / most
+    if scale == 1.0:
+        return out
+    return np.where(np.isin(habitats, ("water", *FLOODED)), out, out * scale)
+
+
+def read(stores: list, points: list[tuple[str, float, float]], profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL, depth_rule: str = "slope") -> tuple[Places, dict]:
     """`texture_rule` says where topsoil texture comes from: "named", by the soil parent material map with the lookup for what it
     leaves out, or "lookup", by cover and rock alone. "clay_first" favours clay where the map also names lighter soil.
     Riverbanks and floodplains are always river-laid.
     `peat_rule` "hill" adds the peat that `hill_peat` expects to what the geology maps.
+    `depth_rule` "mapped" scales mineral slope soil depths by the store's `depth_class`, leaving peat, riverbanks and floodplains unchanged; "slope" keeps the stored slope-only depth.
     `evaporation`: which of the store's the fields have as `pet`, and tells bog from fen (sources.climate.EVAPORATION).
 
     The cell holding each (name, x, y), from the store beside it in `stores`, and its fields. Open water
@@ -109,7 +125,7 @@ def read(stores: list, points: list[tuple[str, float, float]], profile: str = "o
             yield root, name, m, {k: v[0, 0] for k, v in asked_by(fetch([x0, y0, x0 + res, y0 + res], profile, root).fields, evaporation).items()}
 
     wide = []
-    p, f = _places(cells(), texture_rule, peat_rule)
+    p, f = _places(cells(), texture_rule, peat_rule, depth_rule)
     if wide and len(wide) != len(points):
         raise ValueError(f"stores of cells under {SQUARE_M} m and of larger ones cannot be read together")
     return (replace(p, plain_m=np.array(wide)) if wide else p), f
@@ -129,10 +145,10 @@ def plain_width(share, manifest, res: float, bounds) -> np.ndarray:
     return SQUARE_M * (total[0] / np.maximum(total[1], 1e-9))[r[:, None], c[None]]
 
 
-def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL) -> tuple[Places, dict]:
+def read_cells(store: str | Path, bounds: Sequence[float], rows: Sequence[int] | np.ndarray, columns: Sequence[int] | np.ndarray, profile: str = "open", texture_rule: str = "named", peat_rule: str = "mapped", evaporation: str = USUAL, depth_rule: str = "slope") -> tuple[Places, dict]:
     """As `read`, for many cells of one store: `rows` and `columns` count from the north-west corner of `bounds`."""
     m, fields = load_manifest(store, profile), asked_by(fetch(bounds, profile, store).fields, evaporation)
-    p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule)
+    p, f = _places(((store, f"{i}_{j}", m, {k: v[i, j] for k, v in fields.items()}) for i, j in zip(rows, columns, strict=True)), texture_rule, peat_rule, depth_rule)
     if m["res"] >= SQUARE_M:
         return p, f
     return replace(p, plain_m=plain_width(fields["site_fraction[class]"], m, m["res"], bounds)[np.asarray(rows), np.asarray(columns)]), f
@@ -182,11 +198,13 @@ def perched(p: Places, middle: float = PERCH_MIDDLE[1], cover: Sequence[str] | N
     return parted(p, [(s, PERCH_DEPTH_M, leak) for s, leak in zip(shares, PERCH_LEAKS, strict=True)])
 
 
-def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
+def _places(cells, texture_rule: str, peat_rule: str, depth_rule: str = "slope") -> tuple[Places, dict]:
     if texture_rule not in TEXTURE_RULES:
         raise ValueError(f"unknown texture rule {texture_rule!r}; choose from {TEXTURE_RULES}")
     if peat_rule not in PEAT_RULES:
         raise ValueError(f"unknown peat rule {peat_rule!r}; choose from {PEAT_RULES}")
+    if depth_rule not in DEPTH_RULES:
+        raise ValueError(f"unknown depth rule {depth_rule!r}; choose from {DEPTH_RULES}")
     rows, out, names = [], [], []
     for root, name, m, f in cells:
         names.append(name)
@@ -208,7 +226,12 @@ def _places(cells, texture_rule: str, peat_rule: str) -> tuple[Places, dict]:
                 if "clay_named" not in f:
                     raise ValueError(f"{root}: clay_first needs clay_named")
                 own = clay_first(own, first, f["clay_named"])
-        rows.append((area / area.sum(), f["soil_depth[class]"], f["height_over_stream[class]"], [c["wetness"] for c in classes],
+        soil_depth = f["soil_depth[class]"]
+        if depth_rule == "mapped":
+            if "depth_class" not in m["fields"] or "depth_class" not in f:
+                raise ValueError(f"{root}: depth_rule='mapped' needs depth_class")
+            soil_depth = mapped_depth(soil_depth, called("depth_class"), cover, [c["name"] for c in classes])
+        rows.append((area / area.sum(), soil_depth, f["height_over_stream[class]"], [c["wetness"] for c in classes],
                      [own if own and c["name"] not in ("riverbank", "floodplain") else texture(rock, cover, c["name"]) for c in classes]))
         out.append(f | {"rock": rock, "cover": cover})
     area, depth, height, wet, tex = (np.stack(v) for v in zip(*rows, strict=True))

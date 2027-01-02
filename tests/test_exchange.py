@@ -758,6 +758,21 @@ def test_thin_soil_lies_on_bare_chalk_and_limestone_alone(ground, monkeypatch):
     assert np.allclose(thin.slow["soil_depth"][..., 2] / usual.slow["soil_depth"][..., 2], [[by, by, 1], [1, 1, 1]]) and np.array_equal(thin.slow["soil_depth"][..., :2], usual.slow["soil_depth"][..., :2])
     assert np.allclose(thin.engine.places.soil_depth[:, 2], 0.6 * np.array([by, by, 1, 1, 1])) and thin._how["thin"] and "thin" not in usual._how
 
+    for bad in ("typo", 1, 0):
+        with pytest.raises(ValueError, match="thin"):
+            ground(1, thin=bad)
+    f["superficial_class"][1, 2] = SUPERFICIAL.index("peat")
+    mapped, base = (ground(1, thin=v, awc_structure="moderate") for v in ("mapped", False))
+    assert mapped._how["thin"] == "mapped"
+    # [0,0] chalk/shallow -> by; [0,1] limestone/shallow -> by; [0,2] sandstone/shallow -> by
+    # [1,0] till/shallow -> by; [1,1] unknown -> 1; [1,2] peat/shallow -> 1
+    assert np.allclose(mapped.slow["soil_depth"][..., 2] / base.slow["soil_depth"][..., 2], [[by, by, by], [by, 1, 1]])
+    assert np.array_equal(mapped.slow["soil_depth"][..., :2], base.slow["soil_depth"][..., :2])
+    assert (mapped.static()["awc"][0, 2] < base.static()["awc"][0, 2]) and mapped.static()["awc"][1, 2] == pytest.approx(base.static()["awc"][1, 2])
+    monkeypatch.setattr(exchange, "manifest_mark", lambda _: "store")
+    rebuilt = exchange.MapGround.again(mapped.settings(), weather=mapped.weather)
+    assert rebuilt._how["thin"] == "mapped" and np.array_equal(rebuilt.slow["soil_depth"], mapped.slow["soil_depth"])
+
 
 def _gone_on(make, at, end, block, path, cover):
     """A run in one piece, and the same taken up at year `at` by a ground made anew; what both give from there."""
