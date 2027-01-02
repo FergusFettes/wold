@@ -11,7 +11,7 @@ from pyproj import Transformer
 from day_rain import WET, rain as daily_rain
 from day_spread import WINTER as RAIN_MONTHS
 from snow_days import ROOT, YEARS, winter
-from snow_drifts import engine_basins
+from snow_drifts import engine_basins, terrain_lift
 from snow_stations import DENSITY, LEAST_DAYS, LEAST_MONTHS, WINTER, days, depths, group
 
 from wold.engine import water as w
@@ -29,7 +29,16 @@ def daylight_scale(x, y):
     return day_length(np.atleast_1d(lat)) / 12
 
 
-def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, daylight=False, rain_heat=False, weighted=None):
+def lift_at(terrain, east, north):
+    """Sample the 1 km cell containing a station or the centre of a 5 km square."""
+    if terrain is None:
+        return None
+    col = np.floor_divide(east, 1000).astype(int)
+    row = terrain.shape[0] - 1 - np.floor_divide(north, 1000).astype(int)
+    return terrain.flat[np.ravel_multi_index((row, col), terrain.shape)]
+
+
+def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, daylight=False, rain_heat=False, weighted=None, terrain=None, excess_wind=False):
     if sum((tapered_transfer is not None, drift_melt is not None, spare_thaw, daylight, rain_heat, weighted is not None)) > 1:
         raise ValueError("choose one grid trial at a time")
     with np.load(folder / "haduk_5km_build.npz") as f:
@@ -47,12 +56,13 @@ def grid(folder, tapered_transfer=None, *, drift_melt=None, spare_thaw=False, da
         if not set(blocks) <= allowed or len(blocks) != 3893:
             raise ValueError("expected build squares only")
         scale = daylight_scale(f["e"], f["n"]) if daylight else None
+        lift = lift_at(terrain, f["e"], f["n"])
         z = f["height"].astype(float)
         t, p = (f[k].astype(float).reshape(-1, len(z)) for k in ("tas", "rainfall"))
         seen = winter(f["snowLying"].astype(float)).mean(0)
     assert all(np.isfinite(x).all() for x in (z, t, p, seen))
     bands = np.digitize(z, [200, 400])
-    exposure = w.snow_exposure(z)
+    exposure = w.snow_exposure(z, lift, excess_wind=excess_wind)
     rule = w.PatchRule(
         VALUE["melt_open"], w.SNOW_RELIEF_MM, 0.0, w.DAY_SPREAD, w.SNOW_LEAST_MM
     )
@@ -152,7 +162,7 @@ def persistence(folder):
     print("wet after wet", len(stations), np.mean(stations, axis=0))
 
 
-def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False):
+def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare_thaw=False, daylight=False, rain_heat=False, terrain=None, excess_wind=False):
     arms = (
         [(tapered_transfer, False), (tapered_transfer, True)]
         if tapered_transfer is not None
@@ -216,7 +226,8 @@ def stations(folder, tapered_transfer=None, *, draws=None, drift_melt=1.0, spare
             observed = np.array(
                 [q for k in np.flatnonzero(ok) for q in have[k] if q >= 1]
             )
-            exposure = w.snow_exposure(float(r["height_m"]))
+            lift = lift_at(terrain, float(r["x"]), float(r["y"]))
+            exposure = w.snow_exposure(float(r["height_m"]), lift, excess_wind=excess_wind)
             scale = daylight_scale(float(r["x"]), float(r["y"])) if daylight else None
             for seed in range(3):
                 if draws is None:
@@ -265,15 +276,18 @@ if __name__ == "__main__":
     mode = sys.argv[2] if len(sys.argv) > 2 else "snow"
     basins = folder / "BASINS.build.npz"
     flows = folder / "river_flows.csv"
-    transfer = float(sys.argv[3]) if len(sys.argv) > 3 else 0.7
-    if mode in ("weighted", "joined"):
+    transfer = float(sys.argv[3]) if len(sys.argv) > 3 and mode not in ("terrain", "excess") else 0.7
+    if mode in ("weighted", "joined", "terrain", "excess"):
+        terrain = terrain_lift(sys.argv[3]) if mode in ("terrain", "excess") else None
         rule = "drifts_joined" if mode == "joined" else "drifts_spells"
-        grid(folder, weighted=rule)
+        grid(folder, weighted=rule, terrain=terrain, excess_wind=mode == "excess")
         draws = [w.drift_weather(rule, 12 * len(YEARS), seed)[0] for seed in range(3)]
-        stations(folder, draws=draws)
-    elif mode in ("weighted_rivers", "joined_rivers"):
+        stations(folder, draws=draws, terrain=terrain, excess_wind=mode == "excess")
+    elif mode in ("weighted_rivers", "joined_rivers", "terrain_rivers", "excess_rivers"):
         engine_basins(
             basins, seasonal=flows, trials=[(transfer, w.SNOW_RELIEF_MM)],
+            terrain=sys.argv[4] if mode in ("terrain_rivers", "excess_rivers") else None,
+            excess_wind=mode == "excess_rivers",
             trial_rule="drifts_joined" if mode == "joined_rivers" else "drifts_spells",
         )
     elif mode == "rain_heat":
