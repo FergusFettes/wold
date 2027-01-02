@@ -288,6 +288,8 @@ class MapGround:
         self._given = {"store": store, "weather": weather, "grown": grown, "rivers": rivers, "coast": coast, "sweet": sweet, "squares": squares, "gley_ranks": gley_ranks}
         m = load_manifest(store, "open")
         west, south, east, north = m["bounds"]
+        if isinstance(weather, _AverageYear) and weather.store_mark != mark(m):
+            raise ValueError("average weather was made for another store")
         if m["res"] != CELL_M:
             raise ValueError(f"the store's cells are {m['res']} m, not {CELL_M}")
         by = (evaporation or USUAL) if weather is None else getattr(weather, "evaporation", None)
@@ -919,6 +921,28 @@ def aged(store: str | Path, bounds: Sequence[float], at: tuple[np.ndarray, np.nd
 
 
 @dataclass(frozen=True)
+class _AverageYear:
+    fields: dict[str, np.ndarray]
+    store_mark: str
+    origin: tuple[int, int]
+    degrees: float
+    rain: float
+    humidity: str
+    evaporation = "sun"
+
+    def settings(self) -> dict:
+        return {"degrees": self.degrees, "rain": self.rain, "humidity": self.humidity,
+                "evaporation": self.evaporation, "average": mark([self.store_mark, self.origin, self.fields])}
+
+    def __call__(self, year: int, rows, columns) -> dict[str, np.ndarray]:
+        i, j = rows - self.origin[0], columns - self.origin[1]
+        height, width = self.fields["tas"].shape[:2]
+        if ((i < 0) | (i >= height) | (j < 0) | (j >= width)).any():
+            raise ValueError("requested cells outside the average weather tile")
+        return {k: v[i, j] for k, v in self.fields.items()}
+
+
+@dataclass(frozen=True)
 class Warmed:
     """Weather for MapGround. Read monthly drivers at (year, rows, columns) and
     raise mean, minimum and maximum temperatures together by degrees Celsius.
@@ -939,6 +963,16 @@ class Warmed:
     def _check(degrees, humidity):
         if humidity not in ("relative", "vapour_pressure") or not np.isfinite(degrees):
             raise ValueError("give finite degrees and humidity 'relative' or 'vapour_pressure'")
+
+    @classmethod
+    def average(cls, tile: Tile, raw: Raw, degrees: float, *, rain: float = 1.0, humidity: str = "relative") -> _AverageYear:
+        """Repeat the checked monthly climate for MapGround on this tile or a smaller window."""
+        if tile.grid.res != CELL_M:
+            raise ValueError("average weather needs a 1 km tile")
+        bounds = tuple(tile.manifest["bounds"])
+        origin = round((bounds[3] - tile.grid.ymax) / CELL_M), round((tile.grid.xmin - bounds[0]) / CELL_M)
+        fields = cls.monthly(tile, raw, degrees, rain=rain, humidity=humidity)
+        return _AverageYear(fields, mark(tile.manifest), origin, degrees, rain, humidity)
 
     @classmethod
     def monthly(cls, tile: Tile, raw: Raw, degrees: float, *, rain: float = 1.0, humidity: str = "relative") -> dict[str, np.ndarray]:

@@ -277,3 +277,28 @@ def test_average_year_replays_the_sun_store(store, old_store):
     f["pet_sun"][land] += 1
     with pytest.raises(ValueError, match="reproduce"):
         monthly(tile, raw, 2)
+
+
+def test_average_weather_replays_ground_and_checks_the_window(store, old_store):
+    root, _, raw = store[:3]
+    west, south, east, north = BOX.bounds
+    bounds = west + 1000, south, east, north - 1000
+    tile = fetch(bounds, "open", root)
+    average = exchange.Warmed.average
+    control = average(tile, raw, 0)
+    with pytest.raises(ValueError, match="another store"):
+        exchange.MapGround(old_store, bounds, weather=control, shore=False)
+    plain = exchange.MapGround(root, bounds, block=2, shore=False)
+    ground = exchange.MapGround(root, bounds, block=2, weather=control, shore=False)
+    assert ground.pet_form == "sun"
+    expected = plain.forcing(range(2))
+    got = ground.forcing(range(2))
+    for k in ("pr", "pet", "tas", "water_depth", "aet_pet_tm"):
+        np.testing.assert_array_equal(got[k], expected[k])
+    with pytest.raises(ValueError, match="outside"):
+        control(0, np.array([0]), np.array([0]))
+    saved = ground.settings()
+    exchange.MapGround.again(saved, weather=average(tile, raw, 0))
+    for scenario in (average(tile, raw, 2), average(tile, raw, 0, rain=0.8)):
+        with pytest.raises(ValueError, match="weather"):
+            exchange.MapGround.again(saved, weather=scenario)

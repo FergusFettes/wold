@@ -245,7 +245,7 @@ rules:
     numbers: {0.0023: eq. 52, 17.8: eq. 52, 0.408: eq. 20, 0.033: eq. 23, 0.082: solar constant, 0.409: eq. 24, 1.39: eq. 24, 24: hours, 60: minutes, 365: days}
   warming at fixed relative humidity:
     cite: ""
-    code: [exchange.Warmed.__call__, exchange.Warmed.__post_init__, exchange.Warmed.settings, exchange.Warmed.monthly, exchange.Warmed._check, exchange.Warmed._demand]
+    code: [exchange.Warmed.__call__, exchange.Warmed.__post_init__, exchange.Warmed.settings, exchange.Warmed.monthly, exchange.Warmed.average, exchange._AverageYear.settings, exchange._AverageYear.__call__, exchange.Warmed._check, exchange.Warmed._demand]
     equation: 'ea(T + change) = ea(T) es(T + change) / es(T), or keep ea fixed'
     status: prior
     read: none

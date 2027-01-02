@@ -198,6 +198,21 @@ Supply the original HadUK-Grid 1981–2010 monthly averages for temperature
 Land beyond those grids also needs OS Terrain 50 for the height correction.
 The calculation checks FAO-56 against stored demand on land before applying
 the temperature change. It keeps the store's temperature and rain for the
-water balance, including any gap fills. The rain multiplier leaves air
-humidity unchanged. This gives the average year only. Annual departures
+water balance, including any gap fills. Where temperatures were filled,
+the store can differ from the HadUK temperature used for demand.
+The rain multiplier leaves air humidity unchanged. This gives the average
+year only. Annual departures
 and filling gaps off land remain the caller's responsibility.
+
+To repeat that average year through mapped water and tree forcing, use
+the same store and bounds for the tile and ground. A smaller window
+inside the tile also works.
+
+```python
+weather = wold.Warmed.average(tile, raw, degrees=2, rain=0.8)
+ground = wold.MapGround(store, bounds, weather=weather)
+```
+
+The weather records degrees, rain multiplier, humidity rule and a mark of
+the monthly fields and their position. Supply the same weather when
+reopening a run. Each year starts with the previous year's water stores.
