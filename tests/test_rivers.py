@@ -425,3 +425,26 @@ def test_mapped_summer_riffle(net):
             rivers.depth(1, 1, 0.001, **options, section_m=bad)
     with pytest.raises(ValueError, match="summer riffle"):
         rivers.depth(1, 1, 0.001, section_m=5)
+
+
+def test_a_squares_flood_days_come_from_the_whole_basin_of_its_largest_river():
+    """A river falls south through three squares, 12, 24 and 36 km2, chalk in the first alone. A brook of 4 km2 has a square of its own."""
+    from wold.rivernet import square_floods
+
+    def pixel(square):
+        return (20 * square + 5) * 13_200 + 5
+
+    lines = {"cell": np.array([pixel(0), pixel(5), pixel(1), pixel(2)]), "down": np.array([2, -1, 3, -1]), "area_km2": np.array([12.0, 4.0, 24.0, 36.0], "f4")}
+    lines["flow"] = np.repeat(lines["area_km2"][:, None] * 0.01, 12, 1)
+    bare, plain = np.zeros((1230, 660)), np.full((1230, 660), 0.1)
+    bare[0, 0] = 1
+    at = np.array([0, 1, 2, 5, 9]), np.zeros(5, int)
+    mm = 0.01 * rivers.YEAR_S / 1000
+    want = rivers.flood_days(np.array([1, 1 / 2, 1 / 3]), np.full(3, mm), np.full(3, 0.1))["days"]
+    got = square_floods(lines, *at, bare, plain)
+    np.testing.assert_allclose(got[:3], want)
+    assert np.isnan(got[3:]).all()  # too small a basin, and no river
+    bare[0, 0] = np.nan  # a third of the last basin off the map: none of the three is told
+    assert np.isnan(square_floods(lines, *at, bare, plain)).all()
+    with pytest.raises(ValueError, match="out of order"):
+        square_floods(lines | {"down": np.array([-1, 0, 3, -1])}, *at, bare, plain)

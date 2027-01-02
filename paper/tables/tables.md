@@ -78,6 +78,8 @@
 | engine.core.PIECES | pieces of work a thread; changes no result | prior | own | none | 8 |
 | engine.core.ALONE | places that one thread works by itself; changes no result | prior | own | none | 64 |
 | engine.core.EMPTY_MM | mm over a floor that count as none | prior | own | none | 1e-06 |
+| rivernet.FLOOD_KM2 | km2, the least basin whose flood days are told; the least gauge behind the rule drains 10.5 | prior | checks/data/flood_basins.csv | none | 10.0 |
+| rivernet.KNOWN | least share of a basin whose ground must be on the map | prior | own | none | 0.9 |
 | rivernet.PASSES | a square whose largest stream drains so many times the land the net gives it is one the net misses | prior | own | none | 2.0 |
 | exchange.ROOTED_M | m of soil that holds water for trees | prior | weald | none | 1.5 |
 | history.sea.KYR | thousands of years before 1950 of the sea levels | published | Scourse et al. 2024 | data | in the code |

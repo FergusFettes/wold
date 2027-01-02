@@ -1,0 +1,63 @@
+status: building
+issue: 11
+base: 8664f89
+question: >
+  Every floodplain hands the trees 2.2 flood days a year and every bank 2.0, whatever river runs by. Does giving
+  each square the days of its own river come nearer the gauges, and does it change the wood?
+change: >
+  MapGround(river_floods=True), off by default. Bank and floodplain of a square take rivers.flood_days of the largest
+  river in it, from bare chalk, runoff and floodplain share averaged over its whole basin. The rule is the fitted one
+  of river_width_floods.yaml, not refitted. Rivers draining under 10 km2 (least gauge 10.5) keep the class's number.
+run: |
+  uv run python experiments/river_floods_ground.py LINES STORE
+  uv run --with WEALD_FOLDER python experiments/river_floods_trees.py LINES STORE 100
+inputs: >
+  LINES britain-recorded-3f8ee24f.npz. STORE gb-v1/natural, whole, from the public data set, evaporation by warmth.
+  Build and spent gauges only (checks/data/flood_days.csv). weald at 1f77e15.
+cost: "local CPU, 13 s and 23 s, 2 GB"
+gauges:
+  method: >
+    The number on the floodplain of the square each gauge stands in, as MapGround hands it over, against the days
+    counted at the gauge. The largest river of the square is not always the gauged one, so this scores worse
+    than the rule on matched basins (spent 0.75). On build both rules are in sample. 90% from 2000 area
+    bootstraps for each of seeds 1, 2, 3.
+  columns: [part, gauges, told, one_factor, river_factor, one_within_2, river_within_2, median_log_error_ratio, low90, high90, mean_log_error_ratio, mean_low90, mean_high90]
+  rows:
+    - [build, 139, 139, 1.435, 1.301, 0.755, 0.849, 0.73, 0.61, 1.00, 0.73, 0.59, 0.88]
+    - [spent, 89, 87, 1.483, 1.376, 0.764, 0.742, 0.81, 0.56, 1.22, 0.84, 0.67, 0.99]
+  over_10_days_a_year: {build: "seen at 5, told at 3, both 3", spent: "seen at 7, told at 9, both 5"}
+country:
+  squares: {land: 239521, told: 61057}
+  bank_and_floodplain_km2: 22330
+  share_told: 0.687
+  share_by_days: {"0 to 2.2": 0.263, "2.2 to 3.5": 0.199, "3.5 to 10": 0.171, "10 to 30": 0.038, "30 up": 0.015}
+  area_weighted_mean_days_where_told: 4.66
+trees:
+  method: >
+    Twelve squares drawn by lot in each band of told days, each over 5% floodplain. weald size classes from bare ground, 100
+    years, british15+riparian, seed of all kinds, no storm nor scour. Both arms share weather, water and seeds. Only
+    flood_days differs. Squares count alike. `moved` is half the summed change in shares of trunk area, points,
+    mean of seeds 1 to 3. `luck` is the same between seeds.
+  columns: [ground, band_days, told_mean, one_m2_ha, river_m2_ha, moved, luck, main_changes_percent]
+  rows:
+    - [floodplain, 0 to 3.5, 2.0, 39.4, 39.4, 0.0, 0.3, none]
+    - [floodplain, 3.5 to 10, 4.9, 44.8, 44.6, 9.0, 0.2, "lime 9 to 0, elm 15 to 19"]
+    - [floodplain, 10 to 30, 19.5, 44.6, 40.0, 23.0, 0.6, "pine 25 to 15, beech 7 to 0, white willow 23 to 30, alder 20 to 25"]
+    - [floodplain, 30 to 100, 44.6, 41.7, 32.7, 39.0, 0.4, "pine 26 to 0, beech 7 to 0, white willow 31 to 48, alder 26 to 40"]
+    - [riverbank, 0 to 3.5, 2.0, 45.5, 45.5, 0.0, 2.9, none]
+    - [riverbank, 3.5 to 10, 4.9, 43.7, 43.4, 18.5, 10.2, "lime 13 to 0, elm 21 to 28"]
+    - [riverbank, 10 to 30, 19.5, 49.6, 48.5, 37.4, 5.9, "beech 24 to 0, lime 13 to 0, elm 24 to 38"]
+    - [riverbank, 30 to 100, 44.6, 36.9, 36.1, 48.2, 4.3, "beech 23 to 0, lime 13 to 0, elm 25 to 50, oak 17 to 33"]
+  reading: >
+    Under one number no flood limit in weald acts, for the least is 3.5 days (weald experiments/flood_range.yaml). With each
+    river's own, 22% of Britain's bank and floodplain passes it. Below it the two arms are the same to the last digit.
+limits:
+  - "No card changes. 3.7 stands as failed: the spent interval on the median includes a loss, and slightly fewer gauges fall within a factor of two."
+  - "The long floods rest on few rivers. Three build gauges have over half bare chalk, and the error on spent ones is still about 3 times (river_width_floods.yaml)."
+  - "Lent to Scotland and Wales, where no gauge was used."
+  - "weald counts days of the whole year against its limits. At the gauges the middle river has 89% of them in October to March, and a winter flood may harm less. So the change of wood is an upper end."
+  - "No tree survey was used. The woods show that the setting acts, not that they are right."
+  - "Every year has the river's mean days. Years do not differ. The water in the soil does not follow the floods."
+next: >
+  Hand over the days of April to September as a field of their own, and let weald judge its limits by them, before
+  river_floods is put forward as a default.
