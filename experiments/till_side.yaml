@@ -230,3 +230,16 @@ next: >
   on all build squares, keeping the British map target. Check whether
   cool English hills without tight ground also fall short at 10 cm
   before attributing any British deficit to drainage there.
+follow_up_rock_capacity:
+  scope: >
+    The cool rule takes a curve fitted on pits above 200 m without mapped
+    drift below that elevation and onto drift. The growth runs used one
+    scalar clogging rate each and were combined afterwards. Only the unit
+    test exercised mixed clogging rates within one call.
+  comparisons: >
+    bog_starts.yaml exp_off_notill already gave 13.1 to 13.2% with till
+    clogging towards 6 m/day. The 0.2 mm/day unclogged trial here beats
+    the slope rival in the reported regions except Wales, where it trails
+    by 8.80, 8.68 and 8.05 points. Against hd_6.0_shut, the unclogged
+    Scottish hill gains over the wettest rival have 90% block intervals
+    crossing zero in seeds 0 and 1 (see Scot_hills_vs_hd_6.0_shut).

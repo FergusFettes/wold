@@ -1,0 +1,98 @@
+issue: 18
+status: building
+decision: >
+  Keep the release rules. Cutting the rock's carrying capacity to a third
+  puts British cover inside 15.2 to 19.2% and Scottish hills within one
+  point of 44.50%. But it grows over five times the deep peat mapped in
+  Wales, where it also loses to the wettest ground. England still lacks
+  deep peat. No one reduction tested solves both.
+change: >
+  Start from till_side.yaml's till_6.0_noclog_shut_cool. In pit_layer.Ground
+  divide the pumped rock flow by 1, 3 or 10 before comparing drainage with
+  annual surplus, keeping drift flow and the downward limit unchanged.
+  Use the shut soil on parts unable to drain the surplus. Elsewhere in
+  the cool zone use the pits' fraction with a 0.35 m layer leaking 0.2
+  mm/day. Cross all three with replacing that layer by the native shut
+  soil on the same fraction. This changes the soil as well as the leak.
+  The divisors are sensitivity cases from pit_layer.yaml, not measured
+  corrections. The pit fit extends beyond hills without mapped drift.
+  No parameters fitted to the peat map.
+run: uv run python experiments/rock_capacity.py IN STORE WAYS COUNTRIES TILL HD WARM SEEDS
+inputs: >
+  Base 307ff7f. As in till_side.yaml, SHA256 prefixes 82186b8e940f,
+  5ad4ea01b5fa (manifest), ee010ae818fe, 93c1fb14536c, c2905363ec56,
+  d686952b4379, 5698848a67fb, cfe9f2fd93b7 respectively. Peat map
+  5d787fb1a5f3. Reuse the same sun growths by terrain fifth, with undug
+  stream distances in the drainage test. Only the assignment of growths
+  to ground changes. Compare the Norway rule from blanket.yaml on Britain
+  alone. Release lacks its warmest-month limit through history, washing,
+  fifths, tight and pit layers and altitude-dependent side speeds.
+scores: >
+  Seeds 0, 1, 2 in order. British comparison uses 10 cm grown and at least
+  half the square mapped peaty on part 1. Map definitions differ by nation.
+  Deep comparison uses 40 cm and excludes 36 English squares in sealed probe
+  blocks as in peat_deep.yaml. Leads are percentage points of predicted
+  area mapped, over an equal area ranked by wetness or by sun surplus
+  less slope drainage. The +2.2 marks apply to Britain and the combined
+  southern deep comparison. National scores are diagnostic.
+# Each row gives mapped %, grown %, lead over wettest, lead over slope drainage.
+third:
+  GB: [17.062, [16.530, 16.715, 16.858], [8.92, 8.62, 8.60], [2.97, 2.84, 2.80]]
+  England: [6.750, [3.003, 3.054, 3.014], [-0.75, -1.08, -1.23], [1.49, 1.85, 1.00]]
+  Wales: [1.821, [13.712, 13.934, 13.962], [-0.68, -0.67, -0.66], [-1.63, -1.60, -1.60]]
+  Scotland: [38.270, [39.510, 39.903, 40.379], [7.11, 6.94, 6.80], [1.27, 1.20, 1.35]]
+  Scottish_hills: [44.501, [43.772, 44.497, 45.065], [4.86, 4.69, 4.67], [-1.20, -1.22, -1.34]]
+deep_third: # mapped %, grown %, lead over wettest
+  England: [2.704, [1.853, 1.862, 1.846], [12.36, 12.06, 12.16]]
+  Wales: [1.821, [9.762, 9.733, 9.982], [-2.06, -1.80, -2.02]]
+  combined: [2.573, [3.021, 3.024, 3.048], [6.75, 6.74, 6.56]]
+paired_third_minus_pumped_points:
+  GB_cover: [2.194, 2.227, 2.267]
+  from_England: [0.400, 0.407, 0.423]
+  from_Wales: [0.598, 0.607, 0.611]
+  from_Scotland: [1.196, 1.213, 1.234]
+  GB_wettest_lead: [-1.83, -1.94, -1.84]
+  Scottish_hill_cover: [2.997, 3.012, 3.148]
+  Welsh_deep_cover: [4.480, 4.369, 4.507]
+blocks: >
+  Resample 50 km blocks 1000 times with replacement, drawing the rival's
+  area afresh. For the third minus pumped change in lead over wettest,
+  5th to 95th percentiles in Britain (146 blocks) are [-3.62, -0.23],
+  [-3.67, -0.26], [-3.58, -0.23] points. On Scottish hills (43 blocks)
+  they are [-3.16, 0.47], [-2.97, 0.55], [-2.92, 0.57]. On those hills
+  the third trails the slope rival in each seed but every block interval
+  for that lead spans zero.
+# GB cover at 10 cm, English and Welsh cover at 40 cm separately.
+sensitivity:
+  pumped: [[14.336, 14.488, 14.591], [1.358, 1.356, 1.361], [5.282, 5.364, 5.475]]
+  pumped_shut: [[15.123, 15.279, 15.438], [1.645, 1.641, 1.635], [6.727, 6.792, 6.978]]
+  third_shut: [[17.058, 17.234, 17.410], [1.982, 1.988, 1.967], [10.120, 10.145, 10.402]]
+  tenth: [[18.326, 18.502, 18.704], [2.209, 2.218, 2.178], [11.276, 11.357, 11.542]]
+  tenth_shut: [[18.508, 18.680, 18.885], [2.230, 2.234, 2.199], [11.276, 11.357, 11.542]]
+pumped_gap: >
+  Of Britain's missing 2.73, 2.57, 2.47 points, England contributes
+  2.503, 2.482, 2.520, Wales offsets 0.549, 0.562, 0.561 and Scotland
+  contributes 0.772, 0.654, 0.512. Cool English hills outside tight
+  ground account for 1.444, 1.438, 1.450 points when each square's
+  label is shared equally among its fifths. That division is accounting
+  only. The map cannot locate the peat within the square.
+english_ceiling: >
+  On the 247 cool English hills, 188 squares are at least half mapped.
+  Even counting every eligible fraction as bog gives 143.32 square
+  equivalents at pumped capacity and 178.54 at a third (214.63 at a
+  tenth). At pumped capacity the 176.8 non-tight square equivalents
+  can supply at most 73.74. Changing peat growth alone cannot close
+  that coverage gap under these weights. This compares fractional
+  predictions with binary map labels, not two measured areas.
+welsh_floor: >
+  Keep only Welsh fifths already tight at pumped capacity and give every
+  other fifth zero. These alone grow 3.782, 3.782, 3.886% deep peat against
+  1.821% mapped. Decreasing rock transmissivity can only decrease or leave
+  unchanged the drainage term in pit_layer.Ground. Thus no such decrease,
+  even varying by rock, can repair Wales while retaining the same shut
+  growths and drift. This bound applies to these seeds and squares.
+next: >
+  Park reductions in rock capacity. Test whether the tight classification
+  survives using the local gradient to the undug stream instead of surface
+  slope in the transmissivity calculation. Count Welsh deep peat on the
+  formerly tight fifths and retain the English and Scottish comparisons.
