@@ -39,6 +39,7 @@ def w_hours(year: int) -> int:
     4,392 hours when that February has 29 days and 4,368 otherwise."""
     return 4392 if calendar.isleap(year + 1) else 4368
 CANDIDATE = {"rise": 1.10, "shelter": 0.15}  # frozen in midas_gusts.yaml before any test look
+EVEN = CANDIDATE | {"shake_wind": 24.0}  # the same with turbulence alike in every region, frozen in shake_forecast there
 Y10, Y50 = float(-np.log(-np.log(0.9))), float(-np.log(-np.log(0.98)))
 
 
@@ -179,6 +180,10 @@ def forecast(climate25, climate20, whole20) -> None:
         print(f"  {name}: forecast marks met {passed}, worst at either period "
               f"default {max(default.worst10, default.worst50):.1%}, candidate {worst:.1%}, "
               f"station mean {simple:.1%}, candidate below 10% everywhere {candidate.all_below}")
+        even = errors(storm.fifty_year_gust(x, y, lift, **EVEN), o50, o10)
+        limit = 0.10 if name == "climate" else 0.11
+        print(f"  {name}: even shake rms50 {even.rms50:.4f}, joint {even.both}/{len(rows)}, candidate {candidate.rms50:.4f}, {candidate.both}; "
+              f"shake marks met {even.rms50 <= limit and even.rms50 < candidate.rms50}")
 
 
 def minimax(p50, o50, o10):
@@ -190,21 +195,21 @@ def minimax(p50, o50, o10):
     return 2 / (a + b), (b - a) / (a + b)
 
 
-def compare_skyline(rows, candidate, sky, o50, o10):
+def compare_rule(rows, candidate, sky, o50, o10, name="skyline"):
     """Paired changes against the frozen candidate on build stations only."""
     delta50 = np.abs(np.log(sky / o50)) - np.abs(np.log(candidate / o50))
     delta10 = np.abs(np.log(storm.gust(sky, .9) / o10)) - np.abs(np.log(storm.gust(candidate, .9) / o10))
     for r, a, b in zip(rows, delta50, delta10, strict=True):
-        print(f"  skyline {r['name']} change in absolute log error 50/10 {a:+.4f} {b:+.4f}")
+        print(f"  {name} {r['name']} change in absolute log error 50/10 {a:+.4f} {b:+.4f}")
     for reg in sorted({r["reg"] for r in rows}):
         mask = np.array([r["reg"] != reg for r in rows])
         if mask.any():
             old, new = (errors(p[mask], o50[mask], o10[mask]) for p in (candidate, sky))
-            print(f"  skyline excluding {reg}: delta rms50 {new.rms50 - old.rms50:+.4f}, joint {new.both - old.both:+d}")
+            print(f"  {name} excluding {reg}: delta rms50 {new.rms50 - old.rms50:+.4f}, joint {new.both - old.both:+d}")
     # Separate local shelter from a change in the overall wind level.
     bands = np.array([r["reg"] for r in rows])
     if len(np.unique(bands)) > 1:
-        for label, pred in (("candidate", candidate), ("skyline", sky)):
+        for label, pred in (("candidate", candidate), (name, sky)):
             adjusted = pred.copy()
             for band in np.unique(bands):
                 train = bands != band
@@ -214,7 +219,7 @@ def compare_skyline(rows, candidate, sky, o50, o10):
     for seed in (42, 43, 44):
         idx = np.random.default_rng(seed).integers(len(rows), size=(2000, len(rows)))
         old, new = (np.sqrt(np.mean(np.log(p[idx] / o50[idx]) ** 2, axis=1)) for p in (candidate, sky))
-        print(f"  skyline seed {seed} delta rms50 p05/50/95", np.quantile(new - old, [.05, .5, .95]))
+        print(f"  {name} seed {seed} delta rms50 p05/50/95", np.quantile(new - old, [.05, .5, .95]))
 
 
 def score(rows: list[dict], label: str, *, building: bool = False) -> None:
@@ -245,7 +250,9 @@ def score(rows: list[dict], label: str, *, building: bool = False) -> None:
     if building:
         inputs = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift", "horizon"))
         sky = show("skyline", skyline_gust(*inputs))
-        compare_skyline(rows, candidate, sky, o50, o10)
+        compare_rule(rows, candidate, sky, o50, o10)
+        even = show("even shake", [gust(r, **EVEN) for r in rows])
+        compare_rule(rows, candidate, even, o50, o10, "even shake")
         # Whatever the cap, shelter leaves non-negative lifts alone.
         exposed = np.array([r["lift"] >= 0 for r in rows])
         unit = np.array([gust(r, rise=1., shelter=CANDIDATE["shelter"]) for r in rows])
@@ -372,7 +379,7 @@ def terrain_of(stations: list[dict], keep: Path, *, building=False) -> dict:
     return out
 
 
-def period_rises(rows, references, *, fit_tail=False, power=0):
+def period_rises(rows, references, *, fit_tail=False, power=0, rule=CANDIDATE):
     """Estimate a common level and a year-matched level outside each target's band."""
     pooled, matched, missing = [], [], []
     counts = []
@@ -382,7 +389,7 @@ def period_rises(rows, references, *, fit_tail=False, power=0):
             raise ValueError("no reference stations outside the target band")
         unit = storm.fifty_year_gust(
             *[np.array([r[k] for r in donors]) for k in ("x", "y", "lift")],
-            rise=1., shelter=CANDIDATE["shelter"],
+            **rule | {"rise": 1.},
         )
         records = [dict(zip(r["years"], r["arr"], strict=True)) for r in donors]
         years = sorted(set().union(*records))
@@ -405,6 +412,26 @@ def period_rises(rows, references, *, fit_tail=False, power=0):
     if fit_tail:
         print(f"  minimum reporting stations per covered reference year {min(counts, default=0)}")
     return np.array(pooled), np.array(matched), missing
+
+
+def map_slopes(got: dict, deal: dict, terrain: dict, panels: list) -> None:
+    """Does a wind map twice as strong in the log mean a 50-year gust, and a 50-year hourly mean, twice as strong?
+    Least squares of each on the log of the map, the hill's share taken off, and 2,000 station resamples."""
+    hourly = {s: {y: d | {"gust": d["mean"], "w_n": min(d["w_n"], d["w_mean_n"]), "s_n": min(d["s_n"], d["s_mean_n"])} for y, d in v.items()} for s, v in got.items()}
+    for label, rows, least, era in panels:
+        mean = {r["name"]: r["g50"] for r in panel(hourly, deal, terrain, least, era)}
+        rows = [r for r in rows if r["name"] in mean]
+        x, y, lift, g50 = (np.array([r[k] for r in rows]) for k in ("x", "y", "lift", "g50"))
+        wind = np.log(storm.region(x, y))
+        gust = np.log(g50 / storm.on_hill(lift, shelter=CANDIDATE["shelter"]))
+        flat = np.log([mean[r["name"]] for r in rows]) - np.log1p(np.clip(storm.VALUE["hill_shear"] * lift, -CANDIDATE["shelter"], storm.VALUE["hill_most"]))
+        idx = np.random.default_rng(42).integers(len(rows), size=(2000, len(rows)))
+        print(f"map slopes, {label}: {len(rows)} stations, typical map wind {np.exp(wind.mean()):.2f} m/s")
+        for name, v in (("gust", gust), ("hourly mean", flat), ("gust over mean", gust - flat)):
+            w, t = wind[idx], v[idx]
+            w = w - w.mean(1, keepdims=True)
+            slopes = (w * t).sum(1) / (w * w).sum(1)
+            print(f"  {name:15s} {np.polyfit(wind, v, 1)[0]:+.2f} (90% of resamples {np.quantile(slopes, .05):+.2f} to {np.quantile(slopes, .95):+.2f})")
 
 
 def compare_periods(rows, references):
@@ -439,6 +466,12 @@ def compare_periods(rows, references):
             d10 = abs(np.log(storm.gust(local[i], .9) / o10[i])) - abs(np.log(storm.gust(tail[i], .9) / o10[i]))
             print(f"  {label} {r['name']} change in absolute log error 50/10 {d50:+.4f} {d10:+.4f}")
         compare_levels(rows, tail, local, o50, o10, label)
+        if power == 1:
+            even = storm.fifty_year_gust(*[np.array([r[k] for r in rows]) for k in ("x", "y", "lift")], **EVEN | {"rise": 1.})
+            even = even * period_rises(rows, references, fit_tail=True, power=power, rule=EVEN)[1]
+            e = errors(even, o50, o10)
+            print(f"  {label} with even shake joint {e.both} rms50 {e.rms50:.4f} worst50/10 {e.worst50:.1%} {e.worst10:.1%}")
+            compare_levels(rows, local, even, o50, o10, f"{label} with even shake")
 
 
 def compare_levels(rows, frozen, new, o50, o10, label):
@@ -479,6 +512,7 @@ def main(folder: Path, part: str) -> None:
     ]
     if part == "build":
         winter_refs = panel(got, deal, terrain, 20, winter=True)
+        map_slopes(got, deal, terrain, [("climate_25", climate25, 25, (1980, 2009)), ("whole_30", panels[2][1], 30, None), ("whole_20", whole20, 20, None), ("modern", panels[4][1], 20, (1999, 2024))])
     for label, rows in panels:
         score(rows, label, building=part == "build")
         if part == "build" and rows:

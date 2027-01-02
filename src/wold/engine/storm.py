@@ -59,15 +59,21 @@ def near_sea(distance_km: ArrayLike) -> np.ndarray:
     return np.asarray(np.interp(np.log10(np.clip(d, COAST_KM[0], COAST_KM[-1])), np.log10(COAST_KM), COAST_EXPOSURE), float)
 
 
-def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float | None = None, *, coast_km: ArrayLike | None = None, shelter: float = 0.0) -> np.ndarray:
+def fifty_year_gust(x: ArrayLike, y: ArrayLike, lift: ArrayLike, rise: float | None = None, *, coast_km: ArrayLike | None = None, shelter: float = 0.0, shake_wind: float | None = None) -> np.ndarray:
     """The gust passed on average once in 50 years where the ground stands `lift` into the wind (`lift`, a store's hill_lift).
     `rise` is the wind over low ground against the UK map (default `gust_rise`, or 1.0 when opt-in `coast_km` supplies
-    distance to the sea in km through `near_sea`). `shelter` caps the fractional loss of mean wind from negative lift."""
-    if coast_km is None:
-        scale = VALUE["gust_rise"] if rise is None else rise
-        return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift, shelter=shelter)
-    scale = 1.0 if rise is None else rise
-    return VALUE["gust_factor"] * scale * region(x, y) * on_hill(lift, shelter=shelter) * near_sea(coast_km)
+    distance to the sea in km through `near_sea`). `shelter` caps the fractional loss of mean wind from negative lift.
+    By default turbulence adds the same share of the mean wind in every region. With `shake_wind` (m/s on the wind map)
+    it adds the same speed in every region, that of a place with this mean wind, so gusts differ less across Britain."""
+    scale = rise if rise is not None else VALUE["gust_rise"] if coast_km is None else 1.0
+    wind = region(x, y)
+    gust = VALUE["gust_factor"] * scale * wind * on_hill(lift, shelter=shelter)
+    if shake_wind is not None:
+        if not (np.isfinite(shake_wind) and shake_wind > 0):
+            raise ValueError("shake_wind must be a wind speed above zero")
+        shake = VALUE["gust_shake"]
+        gust = gust + VALUE["gust_factor"] * scale * shake / (1 + shake) * (shake_wind - wind)
+    return gust if coast_km is None else gust * near_sea(coast_km)
 
 
 def fifty_year_gust_by_altitude(x, y, height) -> np.ndarray:

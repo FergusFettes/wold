@@ -318,3 +318,89 @@ distance_weights:
     Nine stations still miss at least one mark. Sharing storms can help
     reconstruct those years without improving forecasts for other years.
     The release default and frozen forecast stay unchanged pending swarm#59.
+
+even_shake:
+  status: building, 2027-01-02
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER build
+  cost: CPU, under a minute with both caches
+  inputs: Same MIDAS Open build delivery a21a57cdfc29 and terrain as skyline. No test or sealed records read.
+  question: Is the contrast of the wind map between the windy north-west and the calm south-east right for gusts?
+  found: >
+    Slope of the log 50-year value on the log of the wind map, the hill's share taken off. At 1 the
+    records rise across Britain as fast as the map. 90% of 2000 station resamples in brackets.
+  slopes: # gust, 50-year hourly mean, gust over mean
+    climate_25: ["0.52 (0.20 to 0.77)", "0.84 (0.39 to 1.21)", "-0.32 (-0.56 to -0.07)"]
+    whole_30: ["0.64 (0.45 to 0.82)", "0.92 (0.61 to 1.22)", "-0.28 (-0.46 to -0.12)"]
+    whole_20: ["0.67 (0.47 to 0.85)", "1.04 (0.72 to 1.35)", "-0.37 (-0.56 to -0.19)"]
+    modern_1999_2024: ["0.71 (0.54 to 0.86)", "1.09 (0.71 to 1.41)", "-0.38 (-0.60 to -0.15)"]
+  reading: >
+    Hourly means agree with the map's contrast and gusts do not. The fault is the fixed gust factor:
+    1.52 times the map takes turbulence to grow in step with the mean wind in every region.
+  rule: >
+    fifty_year_gust(shake_wind=24): turbulence adds the same speed everywhere, 0.566 times a mean
+    wind of 24 m/s on the map. On flat land G50 = 1.52 rise (v + 0.566 * 24) / 1.566. Its slope
+    at 24 m/s is 1 / 1.566 = 0.64, not fitted. The 24 is the geometric mean map wind at the 66
+    stations (23.96), so the meaning of the rise hardly changes. Rise 1.10 and shelter 0.15 as frozen.
+  # Stations, joint passes candidate / even shake, RMS50 candidate / even shake,
+  # worst miss at either period (%) candidate / even shake.
+  fixed:
+    climate_25: [21, 17, 18, 0.083, 0.072, 18.0, 14.5]
+    climate_20: [29, 24, 25, 0.082, 0.069, 18.0, 14.5]
+    whole_30: [36, 30, 29, 0.080, 0.072, 19.0, 17.0]
+    whole_20: [66, 48, 48, 0.094, 0.088, 24.7, 29.4]
+    modern_1999_2024: [48, 26, 33, 0.101, 0.097, 24.7, 29.4]
+    winters_1999_2012: [39, 23, 24, 0.108, 0.102, 22.2, 20.0]
+  # The rise of each rule fitted outside each 200 km northing band, as in skyline.
+  # Joint passes candidate / even shake, RMS50 candidate / even shake.
+  regional_fit:
+    climate_25: [15, 18, 0.0840, 0.0673]
+    climate_20: [22, 25, 0.0825, 0.0643]
+    whole_30: [28, 30, 0.0818, 0.0697]
+    whole_20: [48, 50, 0.0971, 0.0879]
+    modern_1999_2024: [39, 39, 0.0819, 0.0744]
+    winters_1999_2012: [24, 24, 0.1025, 0.0927]
+  paired: # change in RMS50 against the candidate at the same rise: medians for seeds 42, 43, 44, then lowest 5th and highest 95th percentile
+    climate_25: [-0.0118, -0.0113, -0.0114, -0.0207, +0.0005]
+    climate_20: [-0.0135, -0.0133, -0.0130, -0.0208, -0.0035]
+    whole_30: [-0.0088, -0.0088, -0.0088, -0.0179, +0.0010]
+    whole_20: [-0.0057, -0.0057, -0.0057, -0.0129, +0.0013]
+    modern_1999_2024: [-0.0041, -0.0041, -0.0042, -0.0128, +0.0047]
+    winters_1999_2012: [-0.0058, -0.0055, -0.0057, -0.0144, +0.0029]
+  paired_note: >
+    Only climate_20 excludes zero for all seeds. Leaving any one northing band out of scoring keeps
+    the change below zero on every panel but modern (+0.0023 without the band at 800 to 1000 km).
+    Panels overlap and stations share storms, so the six are not six tests.
+  with_distance_weights: >
+    On top of the year-matched level of distance_weights (power 1), RMS50 falls on all six panels, from 0.0708 to
+    0.0643 on climate_25 and 0.0788 to 0.0745 on whole_20. Joint passes go 19 to 18 and 57 to 57.
+  worse: >
+    Wisley in Surrey stays the worst miss on whole_20 and modern. The candidate was 24.7% too strong there
+    and the new rule is 29.4%, since it raises gusts where the map is calm. Against the old curves of check 5.4 (read by eye, spent) at rise 1.10 and shelter 0.15 the
+    worst 50-year miss goes from 13.0 to 13.7% at Eskdalemuir, Larkhill from 7.0 to 3.7% low and Tiree from 4.9 to 10.5% low.
+    With the default rise of 1.04 Tiree falls to 15.4% low, so at that rise it should not be used for that check.
+  other_masts: >
+    Quine's five hill masts, already seen and not used here, errors at rise 1.04 by the hill's shape (base_wind.yaml):
+    +5, +14, +7, +2, +29% become +3, +11, +7, +3, +25%. The errors stay on the strong side.
+  tried_and_dropped: >
+    Roughness of the ground about each station from ESA WorldCover 2021 along the storm bearings, over
+    fetches of 0.3 to 10 km, with the Eurocode's terrain factor. It tracks the ratio of gust to mean
+    (correlation -0.37 to -0.83 at every fetch but the shortest on climate_25) but not the gust left over: correlation -0.12 to +0.28 in all,
+    and near zero on whole_20. So no term for roughness was added.
+  effect: >
+    At rise 1.04 on flat land the 50-year gust rises 4.1% at Oxford and falls 3.4% by the Cairngorms, 6.0% on Skye
+    and 7.4% in Shetland. Years between gusts of 40 m/s: Oxford 505 to 273, Cairngorms 28 to 43, Skye 10 to 21.
+  limits: >
+    The cause is not shown. Windier stations may simply have smoother ground about them. 24 m/s is set by these stations.
+    The shape was chosen after the fitted slopes were seen on the same stations.
+  decision: >
+    An option on the storm rule, MapGround and FineGround (gust_shake_wind), off by default.
+    The frozen candidate and its forecast stay as written. The forecast below is for the same look.
+
+shake_forecast: # written 2027-01-02, before any MIDAS test station was delivered to this box or read
+  rule: storm.fifty_year_gust(x, y, lift, rise=1.10, shelter=0.15, shake_wind=24.0), spread unchanged
+  run: uv run python experiments/midas_gusts.py MIDAS_FOLDER test   # prints it beside the first candidate
+  marks:
+    - mark panel (climate, 25 years or more, or 20 if under ten stations hold 25), root mean square log error at 50 years at most 0.10 and below the first candidate's
+    - whole record, 20 years or more, at most 0.11 and below the first candidate's
+  expected: both marks met, 0.065 to 0.085 on the mark panel, 65 to 85% of stations within 10% at both periods, not every station
+  if_it_fails: the option stays off and the first candidate is judged by its own marks alone
