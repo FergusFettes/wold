@@ -1654,3 +1654,42 @@ def test_clay_first_keeps_names_and_the_river_lookup():
     for rule, hill in (("named", "sandy_loam"), ("clay_first", "clay_loam")):
         p, _ = _places(rows, rule, "mapped")
         assert p.texture.tolist() == [[hill, "silt_loam", "silt_loam"]]
+
+
+def test_mapped_depth_scales_mineral_slopes_and_keeps_river_and_peat():
+    from wold.engine.site import _places, mapped_depth
+    from wold.sources.ground import DEPTH_CLASS
+
+    names = ["water", "riverbank", "floodplain", "lower_slope", "upper_slope"]
+    d = np.array([0.0, 1.5, 1.5, 1.2, 0.9])
+    np.testing.assert_allclose(mapped_depth(d, "shallow", "none_mapped", names), [0.0, 1.5, 1.5, 0.4, 0.3])
+    np.testing.assert_allclose(mapped_depth(d, "intermediate", "till", names), [0.0, 1.5, 1.5, 0.8, 0.6])
+    np.testing.assert_allclose(mapped_depth(d, "shallow", "peat", names), d)
+    np.testing.assert_allclose(mapped_depth(d, "unknown", "none_mapped", names), d)
+    m = {
+        "classes": [{"name": k, "treeless": k == "water", "wetness": 0} for k in names],
+        "fields": {
+            "texture_first": {"enum": ["unknown", "loam"]},
+            "texture_coarsest": {"enum": ["unknown", "loam"]},
+            "superficial_class": {"enum": ["none_mapped", "peat"]},
+            "bedrock_class": {"enum": ["unknown", "sandstone"]},
+            "depth_class": {"enum": list(DEPTH_CLASS)},
+        },
+    }
+    base = {
+        "pr": np.full(12, 80.0), "texture_first": 1, "texture_coarsest": 1,
+        "bedrock_class": 1, "superficial_class": 0,
+        "site_fraction[class]": np.array([0.0, 0.1, 0.2, 0.4, 0.3]),
+        "soil_depth[class]": d.copy(), "height_over_stream[class]": np.ones(5),
+    }
+    with pytest.raises(ValueError, match="depth_class"):
+        _places([("store", "cell", m, base)], "named", "mapped", "mapped")
+    with pytest.raises(ValueError, match="depth rule"):
+        _places([("store", "cell", m, base)], "named", "mapped", "typo")
+    mineral = base | {"depth_class": float(DEPTH_CLASS.index("shallow"))}
+    peat = base | {"superficial_class": 1, "depth_class": float(DEPTH_CLASS.index("shallow"))}
+    p_slope, _ = _places([("store", "min", m, mineral), ("store", "peat", m, peat)], "named", "mapped", "slope")
+    p_mapped, _ = _places([("store", "min", m, mineral), ("store", "peat", m, peat)], "named", "mapped", "mapped")
+    np.testing.assert_allclose(p_slope.soil_depth, [d, d])
+    np.testing.assert_allclose(p_mapped.soil_depth[0], [0.0, 1.5, 1.5, 0.4, 0.3])
+    np.testing.assert_allclose(p_mapped.soil_depth[1], d)

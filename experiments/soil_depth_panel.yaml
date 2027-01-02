@@ -1,0 +1,171 @@
+status: building
+base: e909190
+question: How much does using the BGS soil parent material depth class across all mineral slopes move soil depth, available water, rivers and dry-year demand met?
+run: OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 uv run python experiments/soil_depth_panel.py STORE LANDIS_FOLDER LEAK_FLOWS RIVER_LINES 32
+input: >
+  Local natural/open store (manifest SHA256 5ad4ea01b5fa1a30455ee8df8e2fd2714f6d3b8e76035d8d8b4c2c96dd96af3c).
+  River lines from wold-gb v2 (SHA256 42889e6ad168cac71e5fd6d997230d15a91dff81ccc0ea6527801259f7a9571a).
+  Soil depth classes from the BGS Soil Parent Material Model (1 km, OGL v3).
+  Data originated from the Cranfield University, Land Information System LandIS® Portal,
+  AUGERsite, AUGERprofile, NSIsite and NSIfeatures, as Public Data 2026, subject to the Open Licence
+  (https://tinyurl.com/2r7tcrnm). Only build files; no points exported.
+  Public CC-BY build rows of WoSIS 2023-12 (checks/data/wosis_gb_profiles.csv, wosis_gb_split.csv).
+  Daily mean flows from Environment Agency Hydrology (OGL v3, October 2000 to September 2020, river_leak build only).
+rule: >
+  Pass depth_rule="mapped" to engine.site.read or read_cells, or thin="mapped" to MapGround.
+  Scales mineral slope soil depths by THIN[depth_class] / 1.5 where depth_class is known,
+  keeping peat, water, riverbanks and floodplains unchanged. Release defaults stay pinned
+  (depth_rule="slope", thin=False).
+footprint: >
+  Of 230,292 British land cells (land_fraction >= 0.5), thin=True (bare chalk and limestone)
+  scales 5.78% and mapped scales 35.34%. Across the 7,188 distinct sampled basin cells, mean
+  mineral slope soil depth falls from 1.228 m to 1.040 m with 37.4% of cells scaled.
+cheaper_check: >
+  Two draws per basin (788 cells, 19 s) moved median dry-year forest demand met from 78.9% to
+  74.3% under uniform storage and from 81.1% to 76.8% under moderate texture storage, with water
+  residuals below 1e-7 mm.
+cost: 31 s wall, 30.4 CPU s, 1,845 MiB peak, three paired seeds (32 draws per basin).
+borings: >
+  49,952 build auger borings in 273 squares of 20 km and 29 blocks of 100 km, weighted by 20 km
+  square, depths capped at 1.0 m (same sample as thin_borings.py). Borings give described ends,
+  which lean thin; England and Wales only.
+# n, best single depth (m), slope miss (m), chalk_limestone miss (m), mapped miss (m), 100 km draw win rate for mapped vs slope
+boring_depth_miss_m:
+  all: [49952, 0.215, 0.224, 0.203, 0.188, 1.000]
+  bare_chalk: [3946, 0.247, 0.487, 0.281, 0.281, 1.000]
+  bare_limestone: [1921, 0.276, 0.354, 0.282, 0.282, 1.000]
+  other_bare: [25350, 0.217, 0.224, 0.224, 0.198, 0.979]
+  bare_coal_bearing: [1325, 0.141, 0.137, 0.137, 0.302, 0.027]
+  on_drift: [18735, 0.152, 0.151, 0.151, 0.144, 0.899]
+lithomorphic_group3_rank:
+  all_mineral: {slope: 0.616, chalk_limestone: 0.772, mapped: 0.734, mapped_beats_slope: 1.000}
+  bare_rock: {slope: 0.551, chalk_limestone: 0.752, mapped: 0.677, mapped_beats_slope: 1.000}
+nsi_available_water:
+  n: 2110
+  blocks_20km: 314
+  note: >
+    Profile available water capacity to 1.2 m (AP_WHEAT, median 116.0 mm, constant-median MAE 32.0 mm)
+    and 0.7 m (AP_POTATOS, median 102.0 mm, constant-median MAE 23.2 mm). AP_WHEAT weights subsoil
+    below 50 cm at half and both deduct stones, whereas wold assumes no stones and full rooting to cap.
+  # MAE mm, MedAE mm, bias mm, Pearson r
+  ap_wheat:
+    slope_uniform: [67.2, 60.0, 54.6, 0.061]
+    mapped_uniform: [55.2, 51.0, 29.6, 0.184]
+    slope_moderate: [97.2, 91.0, 82.4, -0.000]
+    mapped_moderate: [77.3, 74.3, 53.8, 0.156]
+    mapped_better_20km_draws: {uniform: 1.000, moderate: 1.000}
+  ap_potatos:
+    slope_uniform: [23.3, 12.0, 1.6, 0.010]
+    mapped_uniform: [24.6, 13.4, -4.7, 0.059]
+    slope_moderate: [39.8, 29.7, 21.1, -0.023]
+    mapped_moderate: [37.8, 28.6, 14.1, 0.030]
+    mapped_better_20km_draws: {uniform: 0.000, moderate: 1.000}
+wosis_public_build_41:
+  n: 68
+  note: Public CC-BY build rows only (EU-SPADE not on disk). Gleyed recall stays 0.000 (0 of 16).
+  slope: {right: 0.618, shallow: 0.000, deep: 0.951, peat: 0.750}
+  mapped: {right: 0.529, shallow: 0.429, deep: 0.732, peat: 0.750}
+water: >
+  Same 141 build basins, 32 draws per basin, seeds 13, 14, 15 and 7,188 distinct cells as
+  storage_panel.py, using local warmth evaporation (the local natural/open store carries warmth
+  and Hargreaves PET, not pet_sun). Crosses depth_rule (slope, mapped) with awc_structure
+  (None, moderate) for both grass and forest, plus mapped with chalk's deep rock store
+  (DEEP["chalk"] = 370 mm on bare chalk slopes) to separate unbuffered bare chalk from other
+  shallow soils. Five repeats of average weather then a 60% rain dry year; water residuals stay
+  below 1e-7 mm in every arm. Bruntland Burn's hill_leak setup fixes soil depth at 0.6 m and does
+  not read store soil depth.
+reference:
+  observed_summer_median_mm: 65.44
+  constant_median_summer_ae_mm: 39.94
+  summer_ae_range_mm: {grass: [40.23, 41.18], forest: [39.92, 42.15]}
+# Per seed (13, 14, 15), median paired basin difference (A minus B). Points are percentage points.
+paired_forest:
+  mapped_unif_minus_slope_unif:
+    annual_mm: [2.013, 1.964, 2.104]
+    summer_mm: [0.000, -0.002, -0.002]
+    summer_ae_mm: [0.000, 0.002, 0.002]
+    normal_demand_met_points: [-0.491, -0.492, -0.518]
+    dry_demand_met_points: [-1.929, -1.786, -1.938]
+    lro_20_areas_dry_points: [-2.989, -1.334]
+    smaller_summer_error_count: [24, 22, 17]
+  mapped_mod_minus_slope_mod:
+    annual_mm: [1.481, 1.446, 1.320]
+    summer_mm: [0.000, 0.000, 0.000]
+    summer_ae_mm: [0.000, 0.000, 0.000]
+    normal_demand_met_points: [-0.341, -0.350, -0.345]
+    dry_demand_met_points: [-1.641, -1.464, -1.588]
+    lro_20_areas_dry_points: [-3.115, -1.137]
+    smaller_summer_error_count: [28, 28, 23]
+  mapped_mod_minus_slope_unif:
+    annual_mm: [1.341, 1.184, 1.242]
+    summer_mm: [-0.034, -0.024, -0.021]
+    summer_ae_mm: [0.034, 0.024, 0.021]
+    normal_demand_met_points: [-0.373, -0.338, -0.310]
+    dry_demand_met_points: [-1.174, -1.508, -1.074]
+    lro_20_areas_dry_points: [-2.341, -0.234]
+    smaller_summer_error_count: [50, 50, 56]
+  mapped_chalk_mod_minus_slope_chalk_mod:
+    annual_mm: [1.170, 1.123, 1.229]
+    summer_mm: [0.000, 0.000, 0.000]
+    summer_ae_mm: [0.000, 0.000, 0.000]
+    normal_demand_met_points: [-0.282, -0.327, -0.282]
+    dry_demand_met_points: [-1.533, -1.319, -1.369]
+    lro_20_areas_dry_points: [-2.072, -1.012]
+    smaller_summer_error_count: [25, 29, 22]
+  mapped_chalk_mod_minus_slope_unif:
+    annual_mm: [0.984, 0.418, 0.346]
+    summer_mm: [-0.037, -0.023, -0.027]
+    summer_ae_mm: [0.037, 0.023, 0.027]
+    normal_demand_met_points: [-0.268, -0.131, -0.119]
+    dry_demand_met_points: [-0.375, -0.661, -0.255]
+    lro_20_areas_dry_points: [-1.603, 0.500]
+    smaller_summer_error_count: [49, 52, 54]
+paired_grass:
+  mapped_unif_minus_slope_unif:
+    annual_mm: [1.885, 2.018, 2.551]
+    summer_mm: [-0.022, -0.014, -0.022]
+    summer_ae_mm: [0.022, 0.014, 0.022]
+    normal_demand_met_points: [-0.344, -0.354, -0.461]
+    dry_demand_met_points: [-1.194, -1.180, -1.214]
+    lro_20_areas_dry_points: [-1.941, -0.896]
+    smaller_summer_error_count: [11, 16, 13]
+  mapped_mod_minus_slope_mod:
+    annual_mm: [1.841, 1.859, 2.220]
+    summer_mm: [-0.011, -0.013, -0.016]
+    summer_ae_mm: [0.011, 0.013, 0.016]
+    normal_demand_met_points: [-0.324, -0.323, -0.371]
+    dry_demand_met_points: [-1.109, -0.950, -1.080]
+    lro_20_areas_dry_points: [-1.983, -0.726]
+    smaller_summer_error_count: [16, 20, 15]
+  mapped_mod_minus_slope_unif:
+    annual_mm: [1.011, 1.124, 0.772]
+    summer_mm: [-0.034, -0.020, -0.006]
+    summer_ae_mm: [0.034, 0.020, 0.011]
+    normal_demand_met_points: [-0.169, -0.214, -0.118]
+    dry_demand_met_points: [-0.689, -0.847, -0.398]
+    lro_20_areas_dry_points: [-1.414, -0.031]
+    smaller_summer_error_count: [52, 55, 61]
+  mapped_chalk_mod_minus_slope_chalk_mod:
+    annual_mm: [1.637, 1.485, 1.660]
+    summer_mm: [-0.014, -0.008, -0.013]
+    summer_ae_mm: [0.014, 0.008, 0.013]
+    normal_demand_met_points: [-0.288, -0.251, -0.298]
+    dry_demand_met_points: [-1.038, -0.849, -0.920]
+    lro_20_areas_dry_points: [-1.417, -0.639]
+    smaller_summer_error_count: [14, 19, 16]
+  mapped_chalk_mod_minus_slope_unif:
+    annual_mm: [0.131, 0.077, 0.296]
+    summer_mm: [-0.041, -0.023, -0.014]
+    summer_ae_mm: [0.041, 0.023, 0.014]
+    normal_demand_met_points: [-0.021, -0.012, -0.046]
+    dry_demand_met_points: [-0.186, 0.078, 0.114]
+    lro_20_areas_dry_points: [-0.928, 0.585]
+    smaller_summer_error_count: [50, 55, 59]
+decision: >
+  Keep off by default. Mapped soil depth consistently improves boring depth error (0.224 to 0.188 m,
+  beating thin=True on chalk and limestone at 0.203 m and best single depth at 0.215 m) and NSI
+  AP_WHEAT error (67.2 to 55.2 mm uniform; 97.2 to 77.3 mm moderate), but worsens bare coal-bearing
+  rock (0.137 to 0.302 m) and drops WoSIS build deep-class recall (0.951 to 0.732). In water runs,
+  mapped depth lowers dry-year forest demand met by 1.46 to 1.94 percentage points (1.32 to 1.53 points
+  even with chalk's deep rock store), more than offsetting the +1.25 to +1.31 point gain from
+  moderate texture storage alone. Summer flow errors remain above the constant baseline.

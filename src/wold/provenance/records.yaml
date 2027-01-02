@@ -541,6 +541,13 @@ rules:
     cite: ''
     read: own
     how: 'optional clay_first, judged on build auger borings (experiments/clay_first.yaml)'
+  mapped soil depth:
+    code: [engine.site.mapped_depth]
+    equation: 'mineral slope depth * THIN[depth_class] / soil_max_m; peat, water, riverbanks and floodplains unchanged'
+    status: prior
+    cite: ''
+    read: secondhand
+    how: 'optional depth_rule="mapped" in engine.site and thin="mapped" in MapGround, off by default; judged on build auger borings, build soil pits and build basins (experiments/soil_depth_panel.yaml)'
   soil texture as named:
     code: [engine.site.named]
     equation: 'the coarsest texture named where yearly rain > COARSE_RAIN_MM, else the first; the lookup where none is named'
