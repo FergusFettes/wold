@@ -594,3 +594,36 @@ def test_joined_wetness_replays_across_year_and_whole_repeated_months(persistenc
         part, state = snow_days_weather(1, start_month=i, ar_prev=state, joined=True, **args)
         np.testing.assert_array_equal(part.rain[0], whole.rain[i])
     assert state == end
+
+
+def test_excess_wind_keeps_drift_threshold_and_changes_transport():
+    heights = np.array([150., 200., 300., 500.])
+    lift = np.broadcast_to([-.05, 0., .05], (4, 3))
+    exposure = snow_exposure(heights, lift, excess_wind=True)
+    np.testing.assert_array_equal(exposure[:2], 0.)
+    np.testing.assert_allclose(exposure[:, 1], snow_exposure(heights))
+    assert 0 < exposure[2, 0] < .5 < exposure[2, 2] < 1
+    assert exposure[3, 2] == 1
+    p = _test_places([300.])
+    with pytest.raises(ValueError, match="hill_lift"):
+        Engine(p, ["simple"], ["off"], ["off"], snow="drifts_spells", snow_excess_wind=True)
+    p.hill_lift = np.array([-.05])
+    with pytest.raises(ValueError, match="daily snow"):
+        Engine(p, ["simple"], ["off"], ["off"], snow_excess_wind=True)
+    ordinary = Engine(p, ["simple"], ["off"], ["off"], snow="drifts_spells", cover="grass")
+    trial = Engine(p, **dict(ordinary.settings(), snow_excess_wind=True))
+    assert trial.settings()["snow_excess_wind"]
+    for engine in (ordinary, trial):
+        engine.year(_cold_climate(1))
+        assert np.abs(engine.residual()).max() < 1e-7
+    assert np.any(trial.snow_bare < ordinary.snow_bare)
+
+
+def test_snow_terrain_lookup_uses_north_up_cells_and_rejects_wraparound():
+    from snow_build import lift_at
+
+    terrain = np.arange(6).reshape(2, 3)
+    assert lift_at(terrain, 2500., 500.) == 5
+    np.testing.assert_array_equal(lift_at(terrain, [500., 1000.], [1000., 999.]), [0, 4])
+    with pytest.raises(ValueError):
+        lift_at(terrain, -1., 500.)

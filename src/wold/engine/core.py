@@ -46,7 +46,7 @@ from .params import (
     VALUE,
 )
 
-_COMPILED_WITH = "8d9bcb5b874b"  # scripts/compiled_with.py
+_COMPILED_WITH = "ba04b47cb52b"  # scripts/compiled_with.py
 
 SOIL = ("off", "simple", "fine", "detailed")
 TABLE = ("off", "simple", "river", "limited", "lent")
@@ -801,6 +801,8 @@ class Engine:
 
     awc_structure: str | None = None  # None keeps uniform mineral storage. Otherwise use JP069 by texture and subsoil structure.
 
+    snow_excess_wind: bool = False  # terrain scales only wind above the threshold for drifting
+
     def __post_init__(self):
         if self.awc_structure is not None and self.awc_structure not in storage.STRUCTURE:
             raise ValueError(f"unknown awc_structure {self.awc_structure!r}, choose from {storage.STRUCTURE}")
@@ -829,6 +831,8 @@ class Engine:
         if self.table_shape not in TABLE_SHAPES:
             raise ValueError(f"no table shape {self.table_shape!r}: {', '.join(TABLE_SHAPES)}")
         self._thaw_scale = None
+        if self.snow_excess_wind and (self.snow not in eq.DAILY_SNOW_RULES or p.hill_lift is None):
+            raise ValueError("snow_excess_wind requires daily snow and hill_lift")
         if self.snow_rain_heat and self.snow not in eq.DAILY_SNOW_RULES:
             raise ValueError("snow_rain_heat requires daily snow")
         if self.snow_daylight:
@@ -1243,7 +1247,7 @@ class Engine:
                 scale = np.roll(scale, -self._snow_month % 12, axis=1)
             self._snow_month += M
             lift = None if p.hill_lift is None else np.where(np.isfinite(p.hill_lift), p.hill_lift, 0.0)
-            exposure = eq.snow_exposure(p.elevation, lift)
+            exposure = eq.snow_exposure(p.elevation, lift, excess_wind=self.snow_excess_wind)
             if exposure.ndim == 1:
                 exposure = exposure[:, None]
             transfer = np.ascontiguousarray(self.snow_transfer * exposure[None, :, :] * (1.0 - trees), float)

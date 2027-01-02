@@ -879,3 +879,150 @@ joined_spells:
     build_basins. Keep the same cells, seasonal observations and seeds.
     Compare both medians and the five flagged gauges against monthly
     snow. Earlier shelter gains used a different panel and rain rule.
+
+terrain_wind:
+  status: building
+  code: 2c39b98
+  question: |
+    Does terrain shelter rescue seasonal river flow with drifts_spells?
+    Compare against monthly snow, and against height alone in joined_spells
+    (reset). The leave-one-band-out rain diagnostic there came in b6fc296.
+    For clarity on the earlier daylight trial, under TWICE the cold median
+    beat monthly on every seed but rose against wet_60 on seed 1.
+  change: |
+    Terrain applies the local wind factor to the whole wind as before.
+    It can make a low ridge drift or shelter even a high valley completely.
+    Excess applies it only above the onset of drifting. Multiply (height in
+    metres minus 200) / 200 by max(0, 1 + hill_shear times hill_lift),
+    then clip to [0, 1]. This keeps the flat-ground onset and lets the
+    exposure reach one sooner on ridges. A sensitivity prior, off by
+    default. Same weather, ordinary melt, relief 240 mm, no canopy.
+  run: |
+    Use the build exports and scoring methods above. Store manifest SHA256
+    5ad4ea01b5fa1a30455ee8df8e2fd2714f6d3b8e76035d8d8b4c2c96dd96af3c.
+    Run experiments/snow_build.py BUILD MODE STORE for terrain and excess,
+    then BUILD MODE_rivers TRANSFER STORE with 0.6 and 0.7 for each mode.
+    One thread. Seeds 0, 1, 2 in order. Use site fractions to average
+    hill_lift within 1 km cells, as in snow_drifts.build_basins. Missing
+    contributions count as zero. Use the cell at each grid centre or
+    station with the original height. This samples local terrain, not an
+    average over 5 km. Check here against store heights for all 38,177
+    river cells. Every hundredth cell first, seed 0 at 60%, gave 13.5,
+    12.8 and 13.4 middle-band days for height, terrain and excess.
+  grid:
+    terrain_60: [[0.7932, 0.8065, 1.2721], [0.7600, 0.7854, 1.2830], [0.8307, 0.8040, 1.2242]]
+    excess_60: [[0.7965, 0.8434, 1.2132], [0.7632, 0.8217, 1.2220], [0.8348, 0.8427, 1.1554]]
+    terrain_70: [[0.7929, 0.7605, 1.2131], [0.7599, 0.7448, 1.2170], [0.8305, 0.7697, 1.1658]]
+    excess_70: [[0.7965, 0.8097, 1.1361], [0.7632, 0.7858, 1.1407], [0.8348, 0.8099, 1.0799]]
+    high_excess_minus_terrain_60: [-0.0589, -0.0610, -0.0688]
+    high_excess_minus_terrain_70: [-0.0770, -0.0763, -0.0859]
+    high_excess_minus_height_60: [0.0059, 0.0120, 0.0058]
+    excess_omit_one_square_range_60: [[0.7444, 0.8541], [0.7706, 0.9090], [1.0594, 1.2344]]
+    excess_omit_one_square_range_70: [[0.7444, 0.8541], [0.7429, 0.8718], [0.9913, 1.1611]]
+  stations:
+    columns: Medians of days then depth in cm on covered days, 16 upland stations.
+    observed: [19.11, 7.28]
+    terrain_60: [[14.38, 15.33, 13.74], [6.06, 6.58, 6.97]]
+    excess_60: [[14.53, 15.65, 14.23], [6.57, 6.84, 7.22]]
+    terrain_70: [[12.58, 13.31, 12.74], [5.50, 5.98, 6.33]]
+    excess_70: [[13.16, 13.90, 13.06], [5.99, 5.91, 6.48]]
+    excess_minus_terrain_60: [[0.15, 0.32, 0.49], [0.51, 0.26, 0.25]]
+    glens_observed: [14.55, 6.16]
+    glens_days_all_four: [17.02, 14.28, 16.33]
+    glens_cm_terrain_both: [9.80, 14.65, 14.94]
+    glens_cm_excess_60: [8.63, 11.73, 12.31]
+    glens_cm_excess_70: [8.51, 11.48, 12.31]
+  rivers:
+    comparisons: |
+      Change in median error factor, negative is better. Same monthly
+      controls as above. Height differences use the rounded reset deltas.
+      Counts and individual changes use monthly as the reference.
+    transfer_60:
+      WAITS_all:
+        terrain_minus_monthly: [0.00696, 0.00385, 0.00297]
+        excess_minus_monthly: [0.00711, 0.0038, 0.00306]
+        excess_minus_terrain: [0.00015, -5.0e-05, 9.0e-05]
+        excess_minus_height: [-6.0e-05, 3.0e-05, -2.0e-05]
+      WAITS_cold:
+        terrain_minus_monthly: [0.01808, 0.00314, 0.00112]
+        excess_minus_monthly: [0.01725, 0.00318, 0.00098]
+        excess_minus_terrain: [-0.00083, 4.0e-05, -0.00013]
+        excess_minus_height: [0.00014, -0.00011, 5.0e-05]
+      TWICE_all:
+        terrain_minus_monthly: [0.00504, -0.0, -0.0]
+        excess_minus_monthly: [0.005, -0.00015, -0.0]
+        excess_minus_terrain: [-3.0e-05, -0.00015, 0.0]
+        excess_minus_height: [0.0, 7.0e-05, -0.0]
+      TWICE_cold:
+        terrain_minus_monthly: [-0.02237, -0.0148, -0.01344]
+        excess_minus_monthly: [-0.02179, -0.01206, -0.01022]
+        excess_minus_terrain: [0.00058, 0.00274, 0.00322]
+        excess_minus_height: [-0.00012, -0.00036, -0.00046]
+      terrain_WAITS_cold_improved: [14, 14, 14]
+      terrain_WAITS_five_minus_monthly:
+        "2002": [0.02752, 0.03383, 0.03045]
+        "7002": [0.08493, 0.03798, 0.04634]
+        "16003": [0.01727, 0.03335, 0.03356]
+        "27047": [0.03808, 0.04758, 0.04692]
+        "27096": [0.02484, 0.03037, 0.02842]
+      excess_WAITS_cold_improved: [14, 14, 14]
+      excess_WAITS_five_minus_monthly:
+        "2002": [0.02656, 0.03201, 0.02864]
+        "7002": [0.08423, 0.03683, 0.0451]
+        "16003": [0.01826, 0.03509, 0.03521]
+        "27047": [0.03908, 0.0495, 0.04846]
+        "27096": [0.02541, 0.03138, 0.02907]
+    transfer_70:
+      WAITS_all:
+        terrain_minus_monthly: [0.0068, 0.00368, 0.00286]
+        excess_minus_monthly: [0.007, 0.00386, 0.00298]
+        excess_minus_terrain: [0.0002, 0.00018, 0.00012]
+        excess_minus_height: [-8.0e-05, -8.0e-05, -2.0e-05]
+      WAITS_cold:
+        terrain_minus_monthly: [0.01557, 0.00814, 0.00627]
+        excess_minus_monthly: [0.01445, 0.00829, 0.00602]
+        excess_minus_terrain: [-0.00112, 0.00015, -0.00026]
+        excess_minus_height: [0.00017, -0.00025, -1.0e-05]
+      TWICE_all:
+        terrain_minus_monthly: [0.00174, -0.0029, -0.00185]
+        excess_minus_monthly: [0.00138, -0.00291, -0.00191]
+        excess_minus_terrain: [-0.00036, -2.0e-05, -5.0e-05]
+        excess_minus_height: [8.0e-05, 1.0e-05, 0.0]
+      TWICE_cold:
+        terrain_minus_monthly: [-0.02547, -0.01371, -0.00985]
+        excess_minus_monthly: [-0.02578, -0.01291, -0.00787]
+        excess_minus_terrain: [-0.00031, 0.0008, 0.00198]
+        excess_minus_height: [-4.0e-05, -0.00023, -0.00025]
+      terrain_WAITS_cold_improved: [14, 14, 14]
+      terrain_WAITS_five_minus_monthly:
+        "2002": [0.03117, 0.03827, 0.03493]
+        "7002": [0.07626, 0.0288, 0.03687]
+        "16003": [0.0215, 0.03768, 0.03769]
+        "27047": [0.04248, 0.05315, 0.05276]
+        "27096": [0.02806, 0.03512, 0.03345]
+      excess_WAITS_cold_improved: [14, 14, 14]
+      excess_WAITS_five_minus_monthly:
+        "2002": [0.02983, 0.03587, 0.03245]
+        "7002": [0.07536, 0.02733, 0.03534]
+        "16003": [0.02283, 0.03981, 0.03974]
+        "27047": [0.04388, 0.05585, 0.05472]
+        "27096": [0.02884, 0.03651, 0.03443]
+  decision: |
+    Keep off and stop varying wind exposure for the river fault. All
+    three grid bands pass with excess on every seed at both transfers.
+    The low band can miss on dropping a square, and so can the middle
+    at 70%. At 60% the upland stations still lack 3.46 to 4.88 days,
+    while glen depth is too great. No inference about deer.
+    Both WAITS medians worsen against monthly in all twelve comparisons.
+    Fourteen cold gauges improve each time but all five flagged gauges
+    worsen. With excess, 148, 149 and 149 gauges fall within factor 1.5
+    at either transfer against 148 monthly. TWICE improves the cold
+    median throughout but loses on all gauges for seed 0. It changes
+    both the soil table and rock delay and is not a fix. Grid and
+    engine water checks passed at 1e-7. No held-out snow or flow used.
+  next: |
+    Keep excess at 60% and cross the soil table (off or simple) with
+    the two rock delays (WAITS or TWICE) in engine_basins.score. Compare
+    each with monthly under its own routing on the same seeds. If the
+    gain follows the soil table, test routing only the soil drainage
+    through it and keeping fast runoff separate, without a second wait.
