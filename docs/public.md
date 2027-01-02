@@ -97,7 +97,7 @@ With `rivers`, today's mapped bog keeps the water of open bog whatever stands on
 older run still give that run. Without `rivers` trees meet mapped bog as dry ground. What a tree does to a bog's water is not told.
 
 With `rivers`, `river_floods=True` gives bank and floodplain the flood days of the largest river in their square, from the bare chalk, runoff and floodplain of its whole basin, in place of one number for every river. Off by
-default. Squares whose river drains under 10 km² keep that number. About a tenth of these days fall in April to September (`experiments/river_floods_ground.yaml`).
+default. Squares whose river drains under 10 km² keep that number. The extra class field `flood_days_apr_sep` gives mean days per year in April to September. It takes 11% of annual days even on small rivers. Permanent water gets all 183 days. The fixed share badly understates some long floods (`experiments/summer_floods.yaml`).
 
 ### A model of your own
 

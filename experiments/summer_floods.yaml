@@ -1,0 +1,41 @@
+status: building
+issue: 11
+base: cfe6dde
+question: How many days above bank fall in April to September, when trees are in leaf?
+run: NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/summer_floods.py LINES STORE
+inputs: >
+  As in river_floods_ground.yaml, britain-recorded-3f8ee24f.npz and gb-v1/natural
+  with warmth evaporation. Only build and spent gauges in flood_days.csv,
+  flood_basins.csv and flood_gauges.csv. No new fit to the gauges.
+method: >
+  MapGround with river_floods gives the floodplain 1 minus the existing winter
+  share (0.89) times annual days. Compare with annual days times 1 minus each
+  gauge's winter share from the rounded survey file. The constant is the build
+  median of those seasonal observations (0.25917 days). Annual is what a tree
+  would count if it took all floods as growing-season floods.
+errors_days_per_year:
+  columns: [part, gauges, median_seen, annual_median_absolute, constant_median_absolute, seasonal_median_absolute, constant_mean_absolute, seasonal_mean_absolute]
+  rows:
+    - [build, 139, 0.259, 1.694, 0.148, 0.112, 0.446, 0.400]
+    - [spent, 89, 0.285, 2.075, 0.152, 0.154, 1.788, 1.804]
+paired: >
+  Mean absolute error minus the constant's, resampling whole hydrometric areas
+  2000 times per seed. Outer limits of the three 90% intervals (1, 2, 3)
+  give -0.046 [-0.078, -0.023] build and +0.016 [-0.049, +0.088] spent.
+long_floods:
+  selection: All spent gauges above five April to September days, chosen after looking.
+  columns: [gauge, seen, seasonal, seasonal_given_true_annual]
+  rows:
+    - [38016, 35.41, 0.30, 9.41]
+    - [38017, 81.60, 3.28, 15.78]
+    - [42008, 8.25, 3.15, 5.97]
+    - [42009, 16.93, 2.90, 7.36]
+reading: >
+  The seasonal field does no better than one number on spent gauges.
+  Even with perfect annual totals the fixed winter share misses the longest
+  floods. These are days above a flow threshold, not observed inundation
+  at a tree. No change to check 3.7 or to weald's use of annual days.
+next: >
+  Test whether the fraction of annual flow in April to September predicts
+  the share of flood days in those months, against the fixed 11%, first
+  with gauged monthly flows and then with the modelled river months.

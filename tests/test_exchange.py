@@ -947,6 +947,10 @@ def test_each_river_gives_its_own_flood_days(ground, monkeypatch, tmp_path):
     assert (on.slow["flood_days"][..., 0] == 365).all()
     a, b = off.forcing(range(1)), on.forcing(range(1))
     assert [k for k in a if not np.array_equal(a[k], b[k])] == ["flood_days"]
+    assert b.keys() - a.keys() == {"flood_days_apr_sep"}
+    summer = b["flood_days_apr_sep"]
+    assert (summer[..., 0] == 183).all()
+    np.testing.assert_allclose(summer[..., 1:], b["flood_days"][..., 1:] * 0.11)
     np.testing.assert_array_equal(exchange.MapGround.again(on.settings(), weather=on.weather).slow["flood_days"], on.slow["flood_days"])
     with pytest.raises(ValueError, match="give `rivers`"):
         ground(1, river_floods=True)
