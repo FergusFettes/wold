@@ -253,7 +253,7 @@ One number has been corrected since: the rate at which water passes down through
 | of | measured | published | adapted | prior | fitted |
 |---|---|---|---|---|---|
 | rules | 19 | 25 | 43 | 53 | 0 |
-| constants | 49 | 34 | 5 | 50 | 0 |
+| constants | 49 | 35 | 5 | 50 | 0 |
 | tables | 32 | 39 | 20 | 143 | 1 |
 
 **So close to half of wold is assumed.** Chapter 11 looks at which of those assumptions matter. By chapter:
@@ -261,12 +261,12 @@ One number has been corrected since: the rate at which water passes down through
 | Chapter | Rules, numbers and tables | Assumed | Share |
 |---|---|---|---|
 | 4, the maps | 198 | 106 | 54 % |
-| 5, water | 168 | 71 | 42 % |
+| 5, water | 169 | 71 | 42 % |
 | 6, weather and storms | 24 | 11 | 46 % |
 | 7, acidity and nitrogen | 24 | 12 | 50 % |
 | 8, through time | 80 | 32 | 40 % |
 | 9, under a forest | 19 | 14 | 74 % |
-| all | 513 | 246 | 48 % |
+| all | 514 | 246 | 48 % |
 
 **The record also says how each source was read.** *Source*: we read the passage itself. *Secondhand*: we read it as quoted in another work, and the text says so. *Unread*: we saw only an abstract or a search result. *Own*: our own rule or fit. *Standard*: found in any textbook. *Data*: a data set, not a claim. Relying on sources known only at second hand is a weakness in itself (`GAP 18`). Some rules were carried over from landsim, an earlier landscape model by the same author. A landsim rule with no source of its own counts as assumed.
 
@@ -1810,7 +1810,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 
 **mean travel under uniform recharge** (prior; read: own). `double_slope uses 2s in the slope term for loose peat and slabs, keeping L in mound flow` integration only. Water travelling downslope from uniformly distributed starting points travels L/2 on average.
 
-**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope` only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml).
+**soil over full ground** (adapted; read: own). `a floor at the foot of the soil; water over it leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, D the soil, s the slope` only where a place says it drains too slowly for its rain (`tight`). The drainage time of a slab beside a stream, and Darcy's law down the same strip. With side_passes (off by default), what leaves sideways over any shut floor (bog, fen, floodplain, ground too slow for its rain) goes to the next ground down, with `downhill`, or to the stream, and not to the place's water table (experiments/side_flow.yaml). With bog_baseflow beside side_passes (0 by default), that share of bog side flow still joins the water table (experiments/bog_side_flow.yaml).
 
 **tight layer in the subsoil** (adapted; read: own). `water stands on the layer; K_layer t sinks to the table, the rest leaves in Sy / (K (pi^2 D / (4 L^2) + s / S)), over the surface it runs off. D the soil over the layer, S the slope_length where given or L, L the local slab_length where given or twice the mean distance to a channel, s the slope` off unless a place names the layer, its depth and its leak (`engine.site.parted`). Darcy's law down through the layer at a gradient of one. With pressure_leak (off by default), add saturated thickness divided by D to that gradient. This assumes a freely draining layer of thickness D (prior, experiments/pressure_leak.yaml). With spill_last (off by default), rain comes evenly through a step and the leak and sideways flow are taken as it comes, solved exactly, before the rest spills; otherwise a step's rain lands at once and spills first (experiments/spill_last.yaml). With within_step beside it (off by default), over any floor but loose peat, a step's rain fills the soil before any drains, and soil under water takes back what roots draw as they draw it and less as the level falls, in small parts of the step; otherwise it takes back all it lacks as the step begins (experiments/take_back.yaml). With split_soil (off by default), soil over a layer shallower than its foot is a store of its own, which fills and drains onto the layer, and below it only the leak wets the soil. Roots draw on each part by its fullness and its share of the roots, by the root depth curve (experiments/split_soil.yaml).
 
@@ -2041,6 +2041,7 @@ Readers for two climates whose makers state no terms are in the code and are not
 | bog_held | 0.33 | published | source | JP069 2025 table 14: water a humified peat holds for plants, share of its volume |
 | bog_yield | 0.17 | published | source | van der Schaaf 1999 section 6.2.4: 0.15 to 0.20 below the loose peat |
 | bog_k | 0.038016 | adapted | source | Morris et al. 2022 model 1 with its term for hyperoceanic climates, blanket peat at 0.5 m, on 3 samples of such peat; without the term 1.25e-8 m/s, 28 times more; 0.15 g/cm3 and von Post 7 are priors; mm a day |
+| bog_bfi | 0.232 | published | source | Boorman, Hollis and Lilly 1995 table 3.4, HOST class 29 raw peat: base-flow share of runoff from 575 British catchments, s.e. 0.034; classes 26 and 27 are 0.247 and 0.229 |
 | fen_yield | 0.12 | published | secondhand | Gilman et al. 1990 in Holman et al. 2026 p. 23: 0.10 to 0.14, peat of the Somerset Levels; secondhand |
 | fen_supply_mm | 10.0 | published | source | Gilvear et al. 1997 table 5: groundwater into Catfield Fen, 9 to 13 mm a month December to May; one site; run 0 to 40 |
 | open_demand | 0.4 | prior | none | prior: water demand of open ground over that of a closed canopy, weald's value |

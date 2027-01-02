@@ -1,0 +1,115 @@
+# Bog slow-water mechanisms beside `side_passes=True` (issue #167). Label: building
+status: building
+issue: 167
+question: >
+  PR #170 added `Engine(side_passes=True)` (off by default) so side flow over a shut floor no longer waits twice in the 45-day table,
+  but left it off because winter-over-summer worsened at 40 of 43 boggy build rivers and riverbanks dried out under `table="simple"`.
+  Does a sourced slow-water mechanism for bogs — (A) vertical catotelm seepage into the table, or (B) routing the sourced HOST raw-peat
+  baseflow share (`bog_bfi = 0.232`, Boorman et al. 1995 Table 3.4) into the square's water table — or pairing `side_passes=True` with
+  `rock_table=True` / `passes=2.0`, resolve the summer-flow drop without harming the six open British bogs?
+run: "uv run python experiments/bog_side_flow.py STORE NETWORK BASINS HADUK MONTHLY_BUILD"
+cost: "4 min, 2 cores, <2 GB RAM, 4,000 paired bootstrap draws (seed 0)"
+data: >
+  Tier-1 dev-panel only: 195 build gauges from checks/data/river_gauges.csv (43 with bog > 10%, 11 with bog > 30%),
+  20 years of build HadUK 5 km monthly anomalies + Makkink (1957) PET from stored `rsds`, the six spent British bogs
+  (experiments/bogs.yaml), 1,000 mapped peat squares, and the Lake District 10x10 km shared box. No test or sealed data touched.
+rule: >
+  `Engine(side_passes=True, bog_baseflow=0.232)` (default 0.0, off). On open bog (`loose > 0`), `bog_baseflow` of lateral outflow
+  `leak` enters the square's water table (`gain`) while `1 - bog_baseflow` passes downhill (`downhill=True`) or straight to the stream.
+  Non-bog shut floors (floodplain, tight mineral ground) ignore `bog_baseflow`. Sourced value: `VALUE["bog_bfi"] = 0.232`
+  (Boorman, Hollis & Lilly 1995 Table 3.4, HOST class 29 raw peat BFI, s.e. 0.034; classes 26 and 27 are 0.247 and 0.229).
+  Also fixed a latent bug in `core.py` where `_shed` with `spill_last=False` did not subtract `down` when `loose > 0` and `sink > 0`.
+
+rivers_build_20yr_makkink:  # months out, winter/summer times out (share <= 1.5), days late, April/Oct/JJA over measured
+  bog_over_10_pct_43:
+    now:            {months: 0.182, ws_out: 1.302, within_1_5: 0.74, late_d: 22.3, apr: 1.49, oct: 0.80, jja: 0.78}
+    straight:       {months: 0.163, ws_out: 1.354, within_1_5: 0.65, late_d: 19.1, apr: 1.38, oct: 0.84, jja: 0.76}
+    bfi_0_232:      {months: 0.165, ws_out: 1.343, within_1_5: 0.67, late_d: 20.2, apr: 1.41, oct: 0.84, jja: 0.76}
+    bfi_band:       "0.198 (0.164 / 1.344 / 65%) to 0.266 (0.165 / 1.341 / 67%): insensitive across HOST 29 ±1 s.e."
+    rock_now:       {months: 0.207, ws_out: 1.211, within_1_5: 0.81, late_d: 31.6, apr: 1.55, oct: 0.75, jja: 1.03}
+    rock_straight:  {months: 0.179, ws_out: 1.198, within_1_5: 0.86, late_d: 25.5, apr: 1.49, oct: 0.82, jja: 1.00}
+    rock_bfi:       {months: 0.184, ws_out: 1.229, within_1_5: 0.86, late_d: 26.2, apr: 1.50, oct: 0.81, jja: 1.01}
+    pass2_now:      {months: 0.178, ws_out: 1.248, within_1_5: 0.86, late_d: 22.2, apr: 1.49, oct: 0.79, jja: 0.81}
+    pass2_straight: {months: 0.158, ws_out: 1.283, within_1_5: 0.72, late_d: 18.6, apr: 1.38, oct: 0.84, jja: 0.79}
+    pass2_bfi:      {months: 0.162, ws_out: 1.278, within_1_5: 0.77, late_d: 19.4, apr: 1.40, oct: 0.84, jja: 0.79}
+    leak_0_038:     {months: 0.163, ws_out: 1.353, within_1_5: 0.65, late_d: 19.2, apr: 1.39, oct: 0.84, jja: 0.76}
+    leak_0_16:      {months: 0.163, ws_out: 1.346, within_1_5: 0.67, late_d: 20.0, apr: 1.40, oct: 0.84, jja: 0.77}
+    leak_0_50:      {months: 0.163, ws_out: 1.310, within_1_5: 0.77, late_d: 20.4, apr: 1.42, oct: 0.83, jja: 0.78}
+    leak_1_08:      {months: 0.170, ws_out: 1.261, within_1_5: 0.91, late_d: 21.6, apr: 1.44, oct: 0.80, jja: 0.81}
+    paired_deltas_90ci:
+      straight_less_now:           "months -0.0141 (-0.0174..-0.0102, 41/43); log(w/s) +0.0214 (+0.0156..+0.0377, 1/43)"
+      bfi_less_now:                "months -0.0112 (-0.0139..-0.0081, 42/43); log(w/s) +0.0175 (+0.0125..+0.0293, 1/43)"
+      bfi_less_straight:           "months +0.0025 (+0.0020..+0.0032, 6/43); log(w/s) -0.0046 (-0.0075..-0.0031, 42/43)"
+      rock_straight_less_rock_now: "months -0.0178 (-0.0250..-0.0144, 42/43); log(w/s) -0.0158 (-0.0276..-0.0097, 29/43)"
+      rock_bfi_less_rock_now:      "months -0.0140 (-0.0194..-0.0113, 42/43); log(w/s) -0.0141 (-0.0224..-0.0081, 29/43)"
+      rock_bfi_less_rock_straight: "months +0.0035 (+0.0026..+0.0050, 5/43); log(w/s) +0.0032 (+0.0011..+0.0059, 15/43)"
+  bog_over_30_pct_11:
+    now:            {months: 0.135, ws_out: 1.381, within_1_5: 0.73, late_d: 15.7, apr: 1.49, oct: 0.93, jja: 0.75}
+    straight:       {months: 0.120, ws_out: 1.450, within_1_5: 0.55, late_d: 10.3, apr: 1.23, oct: 1.05, jja: 0.72}
+    bfi_0_232:      {months: 0.120, ws_out: 1.434, within_1_5: 0.55, late_d: 12.0, apr: 1.29, oct: 1.02, jja: 0.72}
+    rock_now:       {months: 0.137, ws_out: 1.137, within_1_5: 0.91, late_d: 16.1, apr: 1.49, oct: 0.93, jja: 0.87}
+    rock_straight:  {months: 0.111, ws_out: 1.158, within_1_5: 0.91, late_d: 10.3, apr: 1.23, oct: 1.04, jja: 0.83}
+    rock_bfi:       {months: 0.121, ws_out: 1.161, within_1_5: 0.91, late_d: 12.6, apr: 1.29, oct: 1.01, jja: 0.84}
+    pass2_now:      {months: 0.133, ws_out: 1.319, within_1_5: 0.91, late_d: 15.6, apr: 1.49, oct: 0.93, jja: 0.78}
+    pass2_straight: {months: 0.117, ws_out: 1.396, within_1_5: 0.55, late_d: 10.4, apr: 1.23, oct: 1.05, jja: 0.72}
+    pass2_bfi:      {months: 0.119, ws_out: 1.392, within_1_5: 0.73, late_d: 12.0, apr: 1.29, oct: 1.01, jja: 0.72}
+    paired_deltas_90ci:
+      straight_less_now:           "months -0.0141 (-0.0372..-0.0053, 10/11); log(w/s) +0.0485 (+0.0241..+0.0690, 0/11)"
+      bfi_less_now:                "months -0.0131 (-0.0306..-0.0048, 11/11); log(w/s) +0.0376 (+0.0184..+0.0927, 0/11)"
+      bfi_less_straight:           "months -0.0006 (-0.0012..+0.0046, 6/11); log(w/s) -0.0108 (-0.0292..-0.0090, 11/11)"
+      rock_straight_less_rock_now: "months -0.0146 (-0.0311..-0.0070, 11/11); log(w/s) +0.0468 (+0.0241..+0.0563, 3/11)"
+      rock_bfi_less_rock_straight: "months +0.0010 (-0.0014..+0.0041, 5/11); log(w/s) -0.0099 (-0.0108..-0.0057, 8/11)"
+
+all_195_build_avg_year_makkink:
+  now:           "all 0.242/1.975 (27%), rest152 0.288/2.224 (22%), bog43 0.189/1.556 (44%)"
+  straight:      "all 0.238/2.047 (26%), rest152 0.288/2.314 (21%), bog43 0.174/1.579 (44%)"
+  bfi:           "all 0.240/2.037 (26%), rest152 0.288/2.301 (21%), bog43 0.174/1.575 (44%)"
+  rock_now:      "all 0.273/1.397 (56%), rest152 0.288/1.537 (48%), bog43 0.198/1.216 (84%)"
+  rock_straight: "all 0.261/1.395 (57%), rest152 0.285/1.503 (50%), bog43 0.170/1.202 (81%)"
+  rock_bfi:      "all 0.261/1.384 (57%), rest152 0.285/1.500 (50%), bog43 0.175/1.198 (81%)"
+
+six_open_british_bogs_20yr_makkink:  # mean / mean-annual-lowest depth below ground, m
+  measured:   {whim: "0.106/--", whixall: "0.100/--", whitendale: "0.102/--", portmoak: "0.220/0.34", cross_lochs: "0.076/0.18", auchencorth: "0.035/0.35"}
+  now:        {whim: "0.044/0.16", whixall: "0.178/0.35", whitendale: "0.016/0.09", portmoak: "0.090/0.23", cross_lochs: "0.033/0.14", auchencorth: "0.079/0.20"}
+  straight:   {whim: "0.044/0.16", whixall: "0.182/0.35", whitendale: "0.016/0.09", portmoak: "0.090/0.23", cross_lochs: "0.033/0.14", auchencorth: "0.079/0.20"}
+  bfi:        {whim: "0.044/0.16", whixall: "0.182/0.35", whitendale: "0.016/0.09", portmoak: "0.090/0.23", cross_lochs: "0.033/0.14", auchencorth: "0.079/0.20"}
+  leak_0_038: {whim: "0.045/0.17", whixall: "0.189/0.36", whitendale: "0.016/0.09", portmoak: "0.093/0.24", cross_lochs: "0.033/0.15", auchencorth: "0.082/0.21"}
+  leak_0_16:  {whim: "0.055/0.20", whixall: "0.213/0.40", whitendale: "0.018/0.10", portmoak: "0.104/0.26", cross_lochs: "0.039/0.17", auchencorth: "0.092/0.24"}
+  leak_0_50:  {whim: "0.094/0.30", whixall: "0.335/0.62", whitendale: "0.027/0.14", portmoak: "0.145/0.36", cross_lochs: "0.063/0.25", auchencorth: "0.131/0.33"}
+  leak_1_08:  {whim: "0.256/0.60", whixall: "0.534/0.74", whitendale: "0.054/0.24", portmoak: "0.311/0.70", cross_lochs: "0.130/0.45", auchencorth: "0.297/0.64"}
+
+riverbanks_1000_peat_squares:  # median riverbank depth (winter / summer, m) and square table store (Jan / Jul, mm)
+  now_simple:      "bank 0.000 / 0.368 m; table 136.4 / 18.5 mm (artificial winter flooding from bog side flow mounding the flat table)"
+  straight_simple: "bank 0.631 / 0.644 m; table 1.1 / 0.1 mm (matches table='river')"
+  bfi_simple:      "bank 0.370 / 0.557 m; table 32.8 / 4.4 mm (keeps table non-empty without winter flooding)"
+  now_river:       "bank 0.648 / 0.648 m; table 134.5 / 19.9 mm"
+  straight_river:  "bank 0.648 / 0.648 m; table 0.0 / 0.0 mm"
+  bfi_river:       "bank 0.648 / 0.648 m; table 32.8 / 4.6 mm"
+  bfi_downhill:    "bank 0.313 / 0.522 m; table 36.4 / 6.4 mm"
+
+mapground_lakes_10km:  # MapGround(bog_water=True, rivers=network), 14 bog squares, 4 years
+  residuals: "engine <= 1.9e-11 mm, mire <= 1.1e-11 mm on all three arms"
+  mire_sent_mm:
+    now:      "Apr 181.6, Jun 126.6, Aug 127.2, Oct 334.5 (JJA 123.5, DJF 311.3)"
+    straight: "Apr 161.4, Jun 97.5, Aug 151.5, Oct 350.0 (JJA 121.6, DJF 313.7)"
+    bfi:      "Apr 166.1, Jun 104.3, Aug 145.9, Oct 346.4 (JJA 122.1, DJF 313.1)"
+  habitat_diffs_vs_now: "max abs diff across all classes: water_depth 0.0976 m (floodplains), wetness 0.0211, aet_pet_tm 0.0000"
+
+verdict: >
+  1. Vertical catotelm seepage fails the joint bog-and-river check: sourced intact-bog rates (0.038 mm/d Morris 2022 hyperoceanic;
+     <=0.16 mm/d Streefkerk & Casparie / Eggelsmann) barely move bog rivers (w/s 1.354 -> 1.346), whereas rates large enough to restore
+     summer flow (0.50–1.08 mm/d) dry out lowland and upland open bogs (Whixall 0.178 -> 0.335/0.534 m vs 0.100 m measured;
+     Auchencorth 0.079 -> 0.131/0.297 m vs 0.035 m measured).
+  2. Routing the sourced HOST class 29 baseflow share (`bog_baseflow=0.232`, Boorman et al. 1995 Table 3.4) to the square's water table
+     beside `side_passes=True` preserves all six open British bogs identically, keeps the table non-empty on peat squares, improves winter/summer
+     over plain `side_passes=True` at 42/43 boggy build rivers (11/11 with bog > 30%), and keeps most of the monthly gain over `now` (42/43),
+     but on a uniform 45-day table recovers only ~20% of the summer-flow drop (w/s still worse than `now` at 42/43).
+  3. The riverbank drying seen in PR #170 under `table="simple"` was removal of an artificial table mound (0.000 -> 0.631 m, matching
+     `table="river"` at 0.648 m).
+  4. Under `rock_table=True`, plain `side_passes=True` (`rock_straight`) beats `rock_now` on BOTH monthly error (0.207 -> 0.179, 42/43;
+     0.137 -> 0.111 on bog > 30%, 11/11) AND winter/summer (1.211 -> 1.198, 29/43, 86% within 1.5, JJA 1.00), showing that the summer-flow
+     deficit on boggy basins comes mainly from the uniform 45-day mineral table rather than a missing slow store inside the bog itself.
+next_step: >
+  Keep `side_passes=False` and `bog_baseflow=0.0` as the pinned release defaults. Once the 1 km HadUK `sunny` monthly averages are staged
+  (swarm#69) and the mineral water-table default (`rock_table` / `passes`) is decided, run a pre-registered 2x2 confirmation on check 3.16
+  (`side_passes x rock_table`, with `bog_baseflow=0.0` vs `0.232`) to decide the release default.
