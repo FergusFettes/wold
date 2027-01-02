@@ -126,3 +126,7 @@ nearest river correction:
     area across Britain. The original verdict stands. Rebuild all four
     arms together with the inputs requested in FergusFettes/swarm#60.
   run: "uv run pytest -q tests/test_plain_river.py -k 'unserved or fallback' (under a second of test execution on CPU)"
+
+run again with both corrections: >
+  2 January 2027, experiments/plain_days.yaml. The arm is 34 points apart (31 to 36) for the 33 above, still NOT MET. The pits' rank is not
+  rescored, as the 50 m kinds are not on that machine. Wells on dry river ground speak against gravel under every plain.

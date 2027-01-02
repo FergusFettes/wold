@@ -1826,3 +1826,36 @@ def test_gley_rule_likely_attaches_share_and_preserves_default():
         _places(rows, "named", "mapped", "slope", "none", ranks)
     with pytest.raises(ValueError, match="gley_ranks"):
         _places(rows, "named", "mapped", "slope", "likely", None)
+
+
+def test_gravel_floor_opens_plains_by_rock_or_cover_only():
+    from wold.engine.stream import gravel_floor
+
+    p = Places(["a", "b", "c", "d"], ["floodplain", "lower_slope"], np.array([[0.2, 0.8]] * 3 + [[0.0, 1.0]]), np.ones((4, 2)), np.ones((4, 2)), np.zeros(4), np.full((4, 2), "silt_loam"), rock=["chalk", "mudstone_shale", "mudstone_shale", "chalk"])
+    got = gravel_floor(p, ["alluvium", "river_terrace", "alluvium", "alluvium"])
+    k = TEXTURES["silt_loam"][2]
+    np.testing.assert_array_equal(got, [[k, 0], [k, 0], [0, 0], [0, 0]])
+    with pytest.raises(ValueError, match="mapped cover"):
+        gravel_floor(p, ["sand pit"] * 4)
+    with pytest.raises(ValueError, match="bedrock"):
+        gravel_floor(replace(p, rock=None), ["alluvium"] * 4)
+
+
+def test_mounded_lifts_gravel_water_to_the_steady_strip_and_never_over_the_ground():
+    from wold.engine.stream import mound, mounded
+
+    flat = lambda v: np.full((6, 3, 12), float(v))  # noqa: E731
+    half, under = np.array([50.0, 200.0, 50.0]), flat(1.5)
+    under[:, 2] = np.inf  # no river
+    got = mounded(under, flat(1.0), flat(0.02), half, 60.0)
+    np.testing.assert_allclose(got[-1, :2], (1.5 - mound(1.0, 0.02, half[:2], 60.0))[:, None].repeat(12, 1))
+    assert np.isinf(got[:, 2]).all()
+    assert mounded(under, flat(1.0), flat(5.0), half, 60.0)[:, :2].max() == 0  # the rest seeps out
+    dry = mounded(under, flat(-1.0), flat(0.0), half, 60.0)  # grass draws it under the river
+    assert (dry[-1, :2] > 1.5).all()
+    late = flat(0.0)
+    late[1:] = 1.0  # a wide plain follows a wetter year slowly, and keeps its level over the new year
+    wide = mounded(under, late, flat(0.0), np.full(3, 450.0), 60.0)[:, 0].ravel()
+    assert (np.diff(wide[11:]) < 0).all()
+    with pytest.raises(ValueError, match="one shape"):
+        mounded(under, flat(1.0)[:1], flat(0.0), half)

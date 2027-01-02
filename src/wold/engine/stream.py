@@ -36,6 +36,9 @@ PIXEL_M, FAR_M = 50, 5000  # the lines' pixels; prior: streams further off are n
 WEST, NORTH, ACROSS = 0, 1_230_000, 13_200  # the lines' grid (rivers.BRITAIN)
 BARE_CHALK_BANKFULL = (7.7, 1.95)  # measured: bankfull over mean flow at <5% and >=40% bare chalk, build gauges (experiments/bare_chalk_floor.yaml)
 
+OPEN_ROCK = ("chalk", "limestone", "sandstone", "conglomerate_breccia", "unconsolidated_tertiary")  # assumed: rock that feeds and drains a plain over it (experiments/gravel_floor.yaml)
+OPEN_COVER = ("glaciofluvial_sand_gravel", "river_terrace")  # assumed: loose deposits that do
+
 
 @dataclass
 class Streams:
@@ -178,6 +181,49 @@ def chalk_floor(places: Places, *, cover: Sequence[str] | None = None, tight_mm:
         limited = np.minimum(through[tight], tight_mm)
         through[tight] = limited + fraction * (through[tight] - limited)
     return through
+
+
+def gravel_floor(places: Places, cover: Sequence[str]) -> np.ndarray:
+    """Places.through (mm a day) for plains that trade water with the ground below, up and down: occupied floodplains where the map shows
+    open rock (OPEN_ROCK) or an open loose deposit (OPEN_COVER), at their soil's own rate. Other plains stay shut. Give `Engine` the
+    level from `mounded` as `head`, and leave `upward_floor` off. Gravel under mapped alluvium is not on the map, so it is missed."""
+    from ..sources.ground import SUPERFICIAL
+
+    if places.rock is None or len(places.rock) != len(places.names):
+        raise ValueError("gravel_floor needs bedrock for each place")
+    if np.shape(cover) != (len(places.names),) or not np.isin(cover, SUPERFICIAL).all():
+        raise ValueError("need one mapped cover name per place")
+    under = np.isin(places.rock, OPEN_ROCK) | np.isin(cover, OPEN_COVER)
+    on = under[:, None] & (np.asarray(places.habitats) == "floodplain") & (places.area > 0)
+    through = np.zeros(places.area.shape)
+    through[on] = [TEXTURES[k][2] for k in places.texture[on]]
+    return through
+
+
+def mound(rain, hill, half_m, transmits: float, at_m=None) -> np.ndarray:
+    """How far (m) ground water in a strip of gravel stands over its river, steady: `rain` that reaches it from above, mm a day, and `hill` coming in at the back, m2 a day for a
+    metre of river. The strip is `half_m` wide from river to hill. The mean over the strip, or the height `at_m` from the river."""
+    b, a = np.asarray(half_m, float), np.asarray(rain, float) / 1000
+    if at_m is None:
+        return (a * b**2 / 3 + np.asarray(hill) * b / 2) / transmits
+    x = np.asarray(at_m, float)
+    return (a * (b * x - x**2 / 2) + np.asarray(hill) * x) / transmits
+
+
+def mounded(under, rain, hill, half_m, transmits: float = VALUE["mound_transmits"]) -> np.ndarray:
+    """`under_plain`'s depth, (years, places, 12), less the mound that the plain's own rain and the hill's water make in the gravel. `rain`, mm a day, and `hill`, m2 a day for
+    a metre of river, have the same shape; `half_m` is (places,). The mound follows its steady height by `lag`, carried from month to month and year to year, and starts
+    at the first year's mean. What would stand over the ground seeps out. Where `under` is infinite, no river, it stays so."""
+    under, rain, hill, half = (np.asarray(v, float) for v in (under, rain, hill, half_m))
+    if not (under.shape == rain.shape == hill.shape) or half.shape != under.shape[1:2] or not transmits > 0:
+        raise ValueError("need under, rain and hill of one shape, a half width for each place and transmits over zero")
+    over = mound(rain, hill, half[:, None], transmits)
+    keep, level = np.exp(-DAYS / np.maximum(lag(half, transmits=transmits), 1e-6)), over[0].mean(-1)
+    for y in range(len(over)):
+        for m in range(12):
+            level = over[y, :, m] + (level - over[y, :, m]) * keep
+            over[y, :, m] = level
+    return np.maximum(under - np.where(np.isfinite(under), over, 0), 0)
 
 
 def bankfull_ratio(chalk, ends=BARE_CHALK_BANKFULL, area_ratio=1.0, slope_ratio=1.0, powers=(0.0, 0.0), geometric: bool = False):

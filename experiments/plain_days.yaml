@@ -1,0 +1,78 @@
+# Water from below on plains, by the map, judged on dip wells in farmland as well as on river meadows (issue #4), after plain_sourced.yaml
+status: building
+issue: 4
+question: "Is a dry plain in the dry east a fault of wold? And does any rule for water from below mend the wet meadows without drowning the plains that wells show to be dry?"
+run: "uv run python experiments/plain_days.py ground|score|tubes|hunworth, as its first lines say. Half a minute each on two cores"
+label: "building: every place here has been read before. 60 m2 a day was picked after seeing the tubes, the meadow and the wells"
+data:
+  wells: >
+    Robson and Thomasson 1977, build half, as in wet_days.yaml: days a year with water within 40 and 70 cm. Its 21 open-land places on wold's
+    floodplain, in four squares of 20 km, 24 site-years from 1963 to 1973. Nine have no drain seen and 13 are drained; one place has both.
+    In copyright: counts, middles and scores only
+  tubes: "the five floodplains of plain_river.yaml. Boxford from river_soil_water.yaml, the rest CARRI, doi 10.5285/70109fe8-a415-4aeb-8184-d82f7c334fe2, Open Government Licence"
+  meadow: "Hunworth, as in hunworth.yaml"
+  weather: >
+    The Met Office's grids are not on this machine. Years come from its nine regions' open series, and evaporation by the sun from
+    pan_nation_inputs.py. It gives back plain_mound.yaml's mound of 300 everywhere: tubes 0.17 and 0.21 m for 0.17 and 0.22, Hunworth 0.28 and
+    0.29 for 0.25 and 0.27. All arms below share it
+
+first, the 33 points again:  # plain_sourced.py arm and mix with the river carried over the new year and measured from the square's centre
+  asked in: "FergusFettes/swarm#60. Store, river lines and pits were on this machine after all; only the 50 m kinds were not, and those serve the pits' rank alone. So no rank is given"
+  floors alone, wet under 650 mm, over 800, driest band: {shut: "3, 98, 1 %", 300: "64, 64, 59", 60: "57, 92, 51", 1500: "59, 44, 36"}
+  the arm, 0.65 at 300: "42 and 76 %, 34 points apart (31 to 36) for 33 before. Still NOT MET, limit 30. Driest band 42 %, met"
+  so: "the two faults in the river mended in January moved it by one point. The verdict stands"
+
+the river's level against its plain:  # middle floodplain square by band of rain, 2,000 squares a band, no well read
+  by its depth at bankfull, as the rule has it: "0.42 to 0.66 m in winter, 0.60 to 0.84 in summer"
+  by the River Habitat Survey's bank for a channel so wide: "0.9 to 1.4 m over the water of the survey's day"
+  by the store's own height of the plain over its stream: "1.7 to 2.0 m"
+  so: "wold holds three heights that differ by three times. Each was tried as the river's level"
+
+arms: "as plain_river.py: open floor both ways, the river, and the mound of the plain's rain and the hill's water by T, m2 a day. 2 m of silt where the floor is open at the wells. `By the map`: open only where the rock or the loose deposit mapped is open, engine.stream.gravel_floor"
+
+result:
+  wells, 21 places:
+    measured: "middle 0 and 5 days within 40 and 70 cm, mean 8 and 31. Water within 70 cm for 60 days a year or more at 4 of 21"
+    mean miss, days within 40 | 70 cm:
+      shut, as now: "10 | 35"
+      everywhere, 300: "93 | 192"
+      everywhere, 60: "75 | 142"
+      everywhere, 300, river by the survey's bank: "24 | 98"
+      everywhere, 300, river by the store's height: "38 | 109"
+      half and half, 0.65 at 300: "60 | 123"
+      by the map, 30, 60, 90: "8 | 35, all three"
+      by the map, 150 and 300: "8 | 42 and 8 | 52"
+      by the map, 60, river by the survey's bank: "8 | 35"
+    less shut's within 70 cm, nine in ten by squares: "everywhere at 300, +157 (+117 to +196). By the map at 60, 0 (-2 to 0)"
+    care: "the map opens 4 of these places, so there the candidate is mostly the shut floor. It shows no harm, and is no proof of good"
+  meadow, mean miss in summer and winter, and October 2009, m:  # the well was never under 0.73 m
+    shut, as now: "0.24, 0.29; 1.34"
+    by the map, 30: "0.27, 0.04; 0.70"
+    by the map, 60: "0.28, 0.08; 0.64"
+    by the map, 90: "0.28, 0.11; 0.63"
+    by the map, 300: "0.28, 0.29; 0.63"
+    by the map, 60, river by the survey's bank: "0.89, 0.56; 1.25"
+  tubes, mean miss in summer and winter, m:
+    shut, as now: "0.47, 0.57"
+    everywhere, 300: "0.17, 0.21"
+    by the map, 60: "0.33, 0.43"
+    by the map, 300: "0.30, 0.39"
+    everywhere, 300, river by the survey's bank: "0.71, 0.56"
+    by the map, 60, each site left out: "summer 0.33 0.34 0.30 0.34 0.37 for shut's 0.37 0.52 0.46 0.51 0.48; winter 0.51 0.50 0.34 0.35 0.45 for 0.52 0.67 0.51 0.52 0.62"
+  gate, by the map at 60: "32 % wet under 650 mm, 95 % over 800, driest band 25 %. FAILS both marks"
+
+what it shows:
+  the gate's second mark: >
+    `No band of rain under a third wet` leaned on gley, which cannot tell when. At wells on river ground in the dry east 4 of 21 had water within
+    70 cm for two months a year. So today's plains there are mostly dry, as the shut floor has them, and a rule is not to be thrown out for leaving
+    them dry. The mark's other half stands: nothing here bears on the wet west, where the shut floor is 98 % wet
+  open everywhere: "falls. It is nearest at the tubes, which were put beside rivers, and far too wet on farmland"
+  the river's level: "neither measured height serves. The survey's bank halves the fault of the open floor on farmland and triples it at the meadow. What parts the two is whether the ground below is open by the map, and not how high the bank is"
+  the candidate: "open by the map, mound of 60. Like the shut floor on farmland, and nearer at the meadow's winters and the tubes. Hunworth's summers are 0.04 m worse"
+  where the gain is: "winter at the tubes is mended at Boxford alone; with it left out 0.51 for 0.52. So, with Hunworth, two chalk valleys, as found before (#89)"
+limits:
+  - "wold's ground is without people. These wells stand by rivers dug, banked and drained, so they may be drier than a wild plain. They judge today's plains, and the gate's gley may be older"
+  - "no drain seen is not proof of none. Crops are run as grass"
+  - "four squares of 20 km, all in dry clay country"
+changed in the model: "engine.stream.gravel_floor, mound and mounded, and mound_transmits 60. Nothing calls them by default"
+Cost: "everything on two cores of the agent box, under 6 minutes in all; no rented machine"

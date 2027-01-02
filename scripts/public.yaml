@@ -315,6 +315,7 @@ waits:
   experiments/plain_river.*: the same, by plain_gate.py
   experiments/plain_mound.*: the same, by plain_gate.py
   experiments/plain_unserved.py: leans on plain_river
+  experiments/plain_days.*: the same
   experiments/side_flow.*: leans on checks/engine_rivers.py, which stays
   experiments/hill_held.*: works on single soil pits and borings, which stay till orch says otherwise
   experiments/hill_ground.*: works on a soil map under its makers' copyright, by the peat map's parts

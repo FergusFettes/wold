@@ -1045,6 +1045,13 @@ rules:
     cite: experiments/upward_wood.yaml
     read: own
     how: An optional restriction on upward flow. The choice of chalk was fitted to building results. It retains support at Hunworth, Boxford and Upavon while excluding the gravel and sandstone where the simulated woods thinned. Local rock alone cannot tell us where springs rise. The optional limit uses the same cover classes as bare_chalk and a user-supplied conductivity. A user may leave a fraction of tight ground open in parallel under the same head. The fraction is assumed (experiments/bare_chalk_floor.yaml)
+  gravel and open rock under a plain:
+    code: [engine.stream.gravel_floor, engine.stream.mound, engine.stream.mounded]
+    equation: 'through = soil conductivity K, up and down, on floodplain over OPEN_ROCK or OPEN_COVER. Over the river the mean of the strip stands (r b2 / 3 + Q b / 2) / T, r the rain that reaches the gravel, Q the hill water a metre of river, b the half width; it follows by exp(-t / lag) and is cut at the ground'
+    status: prior
+    cite: 'steady flow to a stream from a strip with even recharge, standard; experiments/plain_days.yaml'
+    read: standard
+    how: Off unless a run asks. Where it opens is by the map, since bored holes gave no better rule, and opening every plain makes measured farmland wells far too wet. T was picked on places already read, all building. No held place has judged it
   ground water under a plain:
     code: [engine.stream.under_plain, engine.stream.lag]
     equation: 'river below the plain = deep * (bankfull^b - (roughness * Q/Qm)^b); the ground water follows it by exp(-t / lag), lag = 4 S b2 / (pi2 T)'
@@ -1541,6 +1548,8 @@ tables:     # lookup tables and single constants in the modules
   engine.stream.DEEP_M: {status: prior, cite: '', what: 'm of ground that water spreads through from a stream'}
   engine.stream.SEASON_D: {status: prior, cite: '', what: 'days it spreads for'}
   engine.stream.FAR_M: {status: prior, cite: '', what: 'm, streams further off are not looked for'}
+  engine.stream.OPEN_ROCK: {status: prior, read: none, cite: experiments/gravel_floor.yaml, what: 'assumed: rocks that feed and drain the floodplain over them, by mapped name'}
+  engine.stream.OPEN_COVER: {status: prior, read: none, cite: experiments/gravel_floor.yaml, what: 'assumed: loose deposits that do'}
   engine.stream.BARE_CHALK_BANKFULL: {status: measured, read: own, cite: experiments/bare_chalk_floor.yaml, what: 'bankfull over mean flow at <5% bare chalk (7.69, n=111) and >=40% bare chalk (1.95, n=3), build gauges'}
   sources.ground.DAMMED: {status: prior, cite: '', what: names of how a lake was given back}
   sources.ground.SAME_LAKE: {status: prior, cite: '', what: "share of today's reservoir over which a lake keeps today's outline"}

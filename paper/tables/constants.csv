@@ -66,6 +66,7 @@ hill_shear,2.0,published,source,"Taylor and Lee 1984, as revised by Walmsley et 
 hill_most,1.2,published,source,"Taylor and Lee 1984 (Climatological Bulletin 18(2), p. 8): probable upper bound of the share gained"
 gravel_yield,0.2,prior,none,prior: specific yield of sand and gravel under a floodplain
 gravel_transmits,300.0,prior,none,"prior: m2 a day, some 3 m of gravel at 100 m a day; 100 to 1,000 shown (experiments/gravel_floor.yaml)"
+mound_transmits,60.0,fitted,secondhand,"fitted: m2 a day, for the mound in `mounded`. Picked from 30 to 1,500 on spent wells and tubes (experiments/plain_days.yaml)"
 flood_winter,0.89,measured,own,"measured: share of the days over a natural bank that fall in October to March, 139 English gauges (experiments/floods.yaml)"
 flood_power,3.0,measured,own,"measured: days over a natural bank go as the winter's flow over its mean to this power, 139 English gauges (experiments/floods_years.py)"
 gust_spread,0.075,measured,own,"measured: fitted to Forestry Commission Bulletin 114 fig. 2.12, read by eye (Larkhill 0.074, Eskdalemuir 0.080, Tiree 0.071): Gumbel scale over the 50-year gust"
