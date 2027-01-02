@@ -338,3 +338,23 @@ def test_a_version_has_a_plain_name(folder, monkeypatch):
     person(monkeypatch)
     with pytest.raises(release.ReleaseError, match="a version is"):
         release.publish(folder, "a", "main", ask=lambda _: release.word_for(folder), send=Hall(folder))
+
+
+@pytest.mark.parametrize(("settings", "count"), [
+    ({"width_rule": "hey", "heights": "water", "beds": "even"}, 5),
+    ({"width_rule": "rhs", "heights": "water", "beds": "even"}, 4),
+    ({"width_rule": "rhs", "heights": "water", "beds": "pixel"}, 3),
+    ({"width_rule": "rhs", "heights": "ground", "beds": "even"}, 2),
+    ({}, 3),  # Before the heights option, heights started at the ground.
+])
+def test_release_counts_stream_height_assumptions_like_the_card(store, tmp_path, settings, count):
+    from wold import card
+
+    manifest = {k: v for k, v in store[1].items() if k not in ("heights", "width_rule", "beds")} | settings
+    folder = tmp_path / "open"
+    folder.mkdir()
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    field = "`height_over_stream[class]`"
+    part = release.from_store(tmp_path, "natural", COMMIT)
+    assert f"{field} rests on {count} assumed numbers." in part["guessed"]
+    assert f"- {field} ({count})" in card.render(manifest)

@@ -56,6 +56,15 @@ def priors(field: str, water: str, *, valleys: bool = False, width_rule: str = "
     return n, out
 
 
+def store_priors(field: str, m: dict) -> tuple[int, list[str]]:
+    """Use the cut's settings. Stores predating the heights option used ground."""
+    return priors(
+        field, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()),
+        width_rule=m.get("width_rule") or "hey", heights=m.get("heights") or "ground",
+        beds=m.get("beds") or "even",
+    )
+
+
 def faults(m: dict) -> list[str]:
     period = sorted({p for v in m["fields"].values() for p in v.get("period", [])})
     out = [f"Climate is one average year ({', '.join(period)}). Terrain, coast and geology are today's.",
@@ -115,8 +124,7 @@ def render(m: dict) -> str:
     ]
     detail = []
     for k, v in m["fields"].items():
-        n, what = priors(k, m["water"], valleys="valleys" in m.get("call", {}).get("more", ()), width_rule=m.get("width_rule") or "hey",
-                         heights=m.get("heights") or "water", beds=m.get("beds") or "even")
+        n, what = store_priors(k, m)
         src = ", ".join(sorted(v["sources"])) or "none"
         cover = "missing" if v["status"] == "missing" else f"{100 * v['land_coverage']:.2f} %"
         lines.append(f"| `{k}` | {v['units']} | {cover} | {v.get('land_cells_missing', '')} | {n or ''} | {src} |")

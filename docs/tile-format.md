@@ -26,6 +26,7 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 |---|---|
 | `format`, `wold`, `profile`, `region` | Format version, package version, licence profile, source set |
 | `water`, `floodplain`, `heights` | Water mode (`present`, `natural` or `wild`), floodplain rule (`path` or `level`) and what heights over the stream count from (`water` or `ground`; absent means `ground`) in this cut |
+| `width_rule`, `beds` | Bankfull width from the Hey rule (`hey`) or the River Habitat Survey fit (`rhs`). Bed levels smoothed along the channel (`even`) or taken from each pixel (`pixel`). Older stores omit these keys and use `hey` and `even`. |
 | `licence` | `name`, `redistribute` (true, false or `non-commercial only`), the sources that force it, and `restrictions`: terms a source's own licence adds |
 | `crs`, `res`, `bounds`, `shape` | EPSG code, cell size in metres, `[xmin, ymin, xmax, ymax]`, `[rows, cols]` |
 | `lattice` | `y0`, `x0`, `NY`, `NX`: pass straight to weald's `Grid`, so random draws do not depend on the box |
@@ -33,8 +34,8 @@ tiles, no overviews. Bands are described as `field` or `field.index`. Row 0 is t
 | `groups` | Band order per group: a list of `{field, index}`; `index` is null, a month (0 = January) or a class |
 | `classes` | Habitat classes in band order, with weald's `SiteClass` values |
 | `call`, `code` | Everything `cut` was told, enough to run it again (`wold recut`), and the version and commit that did |
-| `habitat`, `habitat_params` | Terrain used, diagnostics, and every threshold with its source or `prior` |
-| `sources` | Title, version, licence, and the raw files read with their sha256 |
+| `habitat`, `habitat_params` | Terrain used, diagnostics, and the parameters used by the cut with their sources or `prior`. Some unused parameters may also appear. |
+| `sources` | Title, version, licence, raw files with their sha256, and `fitted_params` for survey fits used without reading the survey files |
 | `blocks` | `group`, `path`, `row`, `col`, `bounds`, `bytes`, `sha256` |
 
 `status` is `present` (every land cell has a value), `partial` or `missing`. A missing field has no band; it is
