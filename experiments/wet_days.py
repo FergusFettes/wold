@@ -137,7 +137,7 @@ def years_at(x, y, dtr):
 class Side:
     """The ground of each place and wold's days there, with no well read."""
 
-    def __init__(self, rows, store, units, lines):
+    def __init__(self, rows, store, units, lines, evaporation="sun"):
         from wold.engine.site import read_cells
         from wold.grid import Grid
         from wold.history.guard import BRITAIN
@@ -150,7 +150,7 @@ class Side:
         self.at = sorted({r["place"] for r in rows})
         x, y = np.array(self.at).T
         r, c = (1229 - y // 1000).astype(int), (x // 1000).astype(int)
-        self.p, self.g = read_cells(store, BRITAIN, r, c)
+        self.p, self.g = read_cells(store, BRITAIN, r, c, evaporation=evaporation)
         slope = np.tan(np.radians(np.nan_to_num(self.g["slope"].astype(float))))
         self.p = replace(self.p, to_channel=to_channel(lines, np.c_[r, c]), slope=np.repeat(slope[:, None], self.p.area.shape[1], 1))
         named = fetch(BRITAIN, "open", units).fields  # the store by the sun was cut before these two were kept
